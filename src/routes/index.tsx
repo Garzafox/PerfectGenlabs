@@ -1,5 +1,8 @@
 import { useMemo } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import { CartDrawer } from '#/drawers/CartDrawer'
+import { Scrim } from '#/drawers/Drawer'
+import { Toast } from '#/drawers/Toast'
 import { PRODUCTO } from '#/data/productos'
 import { ordenProductos, validarBusqueda } from '#/lib/orden'
 import { SECCION } from '#/lib/secciones'
@@ -61,6 +64,9 @@ function Inicio() {
           </main>
           <Footer />
           <MobileBar />
+          <Scrim />
+          <Toast />
+          <CartDrawer />
           <Anuncio />
         </UiProvider>
       </CarritoProvider>
