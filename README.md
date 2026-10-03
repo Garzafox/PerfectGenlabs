@@ -23,6 +23,23 @@ pnpm dev                                   # or: pnpm build && pnpm preview
 pnpm check:copy http://localhost:3000/     # report in .cumplimiento/
 ```
 
+## Deploy
+Dokploy (project **Perfect Genlabs**) builds the `Dockerfile` and serves it behind Traefik with Let's Encrypt certificates.
+Each environment's app tracks a branch and redeploys on every push to it:
+
+| Branch | URL | How it moves |
+|---|---|---|
+| `main` | — | PRs merge here; CI (`ci.yml`) typechecks, builds and builds the image |
+| `staging` | https://staging.perfect-genlabs.com | Fast-forwarded to `main` once CI passes (`promote-staging.yml`) |
+| `production` | https://perfect-genlabs.com | Fast-forwarded to `staging` by hand: Actions → **Release staging to production** (`release.yml`) |
+
+Both promotions are fast-forward only: a commit pushed straight to `staging` or `production` makes the next promotion fail
+instead of being overwritten. To roll back, push the previous commit (recorded in the release run's summary) to `production`.
+
+```bash
+docker build -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs   # the image Dokploy runs
+```
+
 ## Structure
 | Path | What |
 |---|---|

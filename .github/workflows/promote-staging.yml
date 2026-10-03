@@ -1,0 +1,43 @@
+# Promotion of `main` to `staging`.
+#
+# Branch flow:  main  →  staging  →  production
+#
+# Dokploy's staging app tracks the `staging` branch with autoDeploy on, so the
+# push at the end of this job is the deploy. It waits for CI (ci.yml) to pass
+# on `main` instead of re-running the checks, and `workflow_run` fires on
+# failure too: that is why the job's `if` checks the conclusion.
+
+name: Promote main to staging
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: promote-staging
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Fast-forward staging to main
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The exact commit CI verified. With workflow_run the default
+          # checkout is the default branch's tip, which may be newer.
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
+          fetch-depth: 0
+
+      # Fast-forward, without --force. If `staging` diverged from `main` this
+      # fails on purpose: someone committed straight to staging.
+      - name: Fast-forward staging
+        run: git push origin HEAD:staging
