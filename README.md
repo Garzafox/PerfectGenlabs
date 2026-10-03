@@ -1,4 +1,4 @@
-# Perfect Genlabs
+# Perfect Genlabs · prototype branch (throwaway)
 
 Website for Perfect Genlabs, a Mexican brand of *suplementos alimenticios* (San Pedro Garza García, N. L.).
 Built with **[TanStack Start](https://tanstack.com/start)** (React, file-based routing, SSR via Nitro) and **plain CSS** (no Tailwind).

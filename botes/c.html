@@ -1,0 +1,327 @@
+<!-- PROTOTYPE bottle round · variant C: Mostrador (R3F) — throwaway, see ../BRIEF-BOTES.md. The owner's group photo
+     (assets/new-branding/linea-completa-reference.jpg) recreated in real time: four tubs on a glossy black counter. -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botes · C · Mostrador</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Kanit:ital,wght@1,900&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- kit import map (botes/_kit/README §1) + postprocessing for the optional depth of field, with the same ?deps= set -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "three": "https://esm.sh/three@0.169.0",
+    "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/",
+    "@react-three/fiber": "https://esm.sh/@react-three/fiber@8.17.10?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1",
+    "@react-three/drei": "https://esm.sh/@react-three/drei@9.117.3?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1,@react-three/fiber@8.17.10",
+    "@react-three/drei/core/MeshReflectorMaterial.js": "https://esm.sh/@react-three/drei@9.117.3/core/MeshReflectorMaterial.js?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1,@react-three/fiber@8.17.10",
+    "postprocessing": "https://esm.sh/postprocessing@6.36.4?deps=three@0.169.0"
+  }
+}
+</script>
+<style>
+@font-face{font-family:"PGL Tina";src:url(../assets/fonts/tina.woff2) format("woff2");font-display:swap}
+:root{
+  --board:#0A0A09; --deep:#050505; --line:#2B2B28; --card:#121211; --edge:#3A3A35;
+  --y:#FCEF00; --red:#D8263A; --paper:#F1F0EA; --ink:#0B0B0A; --mute:#A4A49B; --w:#fff;
+  --brand:'Kanit', system-ui, sans-serif;
+  --z:'PGL Tina', 'Kanit', sans-serif;
+  --bf:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --body:'Sofia Sans', system-ui, sans-serif;
+  --gut:clamp(16px, 2.8vw, 40px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --leo-sp:url(../assets/new-branding/leopard-spots.svg);
+  --leo-wr:url(../assets/new-branding/leopard-wrap.svg);
+  --foil:repeating-linear-gradient(115deg,#1B2F8F 0px,#2F6BFF 70px,#8FE6FF 110px,#3A54E8 150px,#7A5CFF 210px,#2A8FD8 260px,#1B2F8F 320px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--board);color:var(--w);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:var(--y)}
+h1,h2,h3,p,ul,ol,figure,dl{margin:0}
+ul,ol{padding:0;list-style:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1360px, 100% - 2*var(--gut));margin-inline:auto}
+.eyebrow{display:flex;align-items:center;gap:10px;font:800 14px/1 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.eyebrow::before{content:"";width:28px;height:4px;background:var(--y);flex:none}
+.hd{font:italic 900 clamp(28px,3.2vw,46px)/1 var(--brand);text-transform:uppercase;letter-spacing:-.01em;margin-top:10px}
+.hd em{font-style:inherit;color:var(--y)}
+.lede{color:#CFCFC6;max-width:70ch;margin-top:10px;font-size:15.5px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+
+/* product names in PGL Tina with C's accents (copied from round3/c.html) */
+.z{font-family:var(--z);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:0;font-kerning:normal;line-height:1.3;color:#fff;-webkit-text-stroke:var(--zs,.06em) #111;paint-order:stroke fill;display:inline-block;white-space:nowrap;padding:.08em 0 .1em}
+.z-let{font-feature-settings:"liga" 0,"rlig" 0}
+.za-t{text-shadow:-.03em 0 0 var(--red),.03em 0 0 var(--red)}
+.za-y{color:var(--y)}
+.zr{color:var(--red)}
+
+/* ---------- 1 · mostrador (hero + line-up in one scene) ---------- */
+.hero{position:relative;height:100svh;min-height:600px;max-height:1100px;padding:0;border:0;overflow:hidden;background:#0d0a08;isolation:isolate}
+.scene,.still{position:absolute;inset:0}
+.scene{z-index:1;touch-action:pan-y;opacity:0;transition:opacity .6s ease}
+.scene.on{opacity:1}
+.scene canvas{display:block}
+.still{z-index:0}
+.still img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.hero-top{position:absolute;z-index:3;left:0;right:0;top:0;padding-top:clamp(16px,3vh,30px);pointer-events:none;background:linear-gradient(#0d0a08cc,#0d0a0800)}
+.hero-top .hd{font-size:clamp(30px,4vw,56px);margin-top:8px}
+.hero-top .lede{font-size:14.5px;max-width:52ch;margin-top:6px;color:#C9C5BC}
+.hero-ui{position:absolute;z-index:3;left:0;right:0;bottom:0;padding-bottom:clamp(14px,3vh,28px);pointer-events:none;background:linear-gradient(#0d0a0800,#0d0a08d9 55%)}
+.hero-ui .wrap{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.hero-ui button,.hero-ui .seg,.focus{pointer-events:auto}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border:1px solid #4A463F;background:#121110d9;font:800 15px/1 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:#E8E8E0;transition:background-color .15s,color .15s,border-color .15s;backdrop-filter:blur(6px)}
+.seg button[aria-pressed="true"]{background:var(--y);color:var(--ink);border-color:var(--y)}
+.seg button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.seg.sub button{min-height:40px;font-size:14px}
+.focus{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.focus[hidden]{display:none}
+.focus .z{font-size:clamp(30px,3.4vw,44px)}
+.focus .net{font:800 15px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:#CFCBC2}
+.hint{font:600 13.5px/1.3 var(--body);color:#B9B4AA}
+.toggles{position:absolute;z-index:3;right:var(--gut);top:clamp(16px,3vh,30px);display:flex;gap:6px}
+.toggles button{min-height:36px;padding:0 10px;border:1px solid #4A463F;background:#121110cc;font:800 12.5px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:#D8D4CA}
+.toggles button[aria-pressed="true"]{border-color:var(--y);color:var(--y)}
+.toggles[hidden],.go3d[hidden]{display:none}
+.go3d{pointer-events:auto;min-height:40px;padding:0 14px;border:1px solid var(--y);color:var(--y);background:#121110cc;font:800 14px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase}
+.fps{position:absolute;z-index:3;right:var(--gut);bottom:10px;font:600 11px/1 ui-monospace,monospace;color:#8C877D;pointer-events:none}
+/* still mode: the product the user picked, as a framed still over the scene photo */
+.stillcard{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-56%);width:min(420px,78vw);padding:8px;background:var(--leo-sp) 0 0/210px,var(--leo-wr) 0 0/210px,var(--foil)}
+.stillcard img{width:100%;height:auto;aspect-ratio:300/290;background:var(--paper)}
+.stillcard[hidden]{display:none}
+
+/* ---------- 2 · C's product card (frame markup + CSS copied from round3/c.html) ---------- */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:22px}
+.tile{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--card);border:1px solid var(--edge);padding:12px 12px 14px;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s var(--ease)}
+.tile:has(.see:focus-visible){border-color:var(--y)}
+.tile:active{transform:scale(.992)}
+.stage{flex:1;min-height:170px;display:flex;padding:6px;background:var(--leo-sp) 0 0/210px,var(--leo-wr) 0 0/210px,var(--foil);position:relative}
+.stage-in{flex:1;position:relative;background:var(--paper);overflow:hidden;aspect-ratio:300/290}
+.stage-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 93%;transition:transform .35s var(--ease)}
+.stage-in img.back{opacity:0;transition:opacity .25s,transform .35s var(--ease)}
+.stage-in img.back:not([src]){visibility:hidden}
+.see{position:absolute;left:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;background:var(--ink);color:var(--y);font:800 14px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;transition:background-color .15s,color .15s}
+.see svg{width:15px;height:15px}
+.see::after{content:"→";transition:transform .2s var(--ease)}
+.see:focus-visible{background:var(--y);color:var(--ink)}
+@media (hover:hover){
+  .tile:hover{border-color:var(--y);background:#171715}
+  .tile:hover .stage-in img{transform:translateY(-6px) rotate(-2.5deg)}
+  .tile:hover .see{background:var(--y);color:var(--ink)}
+  .tile:hover .see::after{transform:translateX(3px)}
+}
+.slab{background:#000;margin-top:-4px;padding:2px 12px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;clip-path:polygon(0 6%,18% 0,46% 5%,72% 0,100% 4%,100% 100%,0 100%)}
+.slab h3{margin:0;font:inherit}
+.slab .pname{font-size:clamp(26px,2.15vw,32px);margin:0}
+.slab .flv{font-size:20px;--zs:.05em}
+.spec{font:700 14px/1.2 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:-4px}
+.spec b{color:var(--y);font-weight:800}
+
+/* ---------- 3 · ficha técnica ---------- */
+.ficha{background:var(--deep)}
+.ficha dl{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px 24px;margin:18px 0 0;font-size:14.5px}
+.ficha dt{font:800 14px/1.3 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ficha dd{margin:0;color:#D6D6CE}
+.ficha code{font-size:13px;color:#EDEDE5;overflow-wrap:anywhere}
+
+@media (max-width:1179px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:700px){
+  .hero{min-height:640px}
+  .hero-top .lede{display:none}
+  .seg button{padding:0 11px;font-size:14px;min-height:42px}
+  .focus .z{font-size:32px}
+  .ficha dl{grid-template-columns:1fr;gap:2px}
+  .ficha dd{margin-bottom:10px}
+  .tiles{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:87%;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1 * var(--gut));padding:0 var(--gut) 4px;scroll-padding:0 var(--gut);scrollbar-width:none}
+  .tiles::-webkit-scrollbar{display:none}
+  .tile{scroll-snap-align:start;padding:10px 10px 12px;gap:8px}
+  .see{left:12px;top:12px}
+  .toggles{top:auto;bottom:auto;top:14px}
+}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{transition:none!important;animation:none!important} }
+/* bake modes (?bake=...): canvas only, used to render the stills and the comparar.py captures */
+html.bake body>*:not(.hero){display:none}
+html.bake .hero{height:100vh;max-height:none;min-height:0}
+html.bake .hero>*:not(.scene){display:none}
+html.bake .scene{transition:none}
+</style>
+</head>
+<body>
+
+<!-- 1 · mostrador: hero + line-up in one real-time scene -->
+<section class="hero" id="hero" aria-labelledby="h-hero">
+  <picture class="still" id="still">
+    <source media="(max-aspect-ratio: 9/10)" srcset="c/escena-alto.webp">
+    <img src="c/escena-ancho.webp" alt="Los cuatro botes de Perfect Genlabs (Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry) sobre un mostrador negro brillante, con su reflejo">
+  </picture>
+  <div class="scene" id="scene" aria-hidden="true"></div>
+  <img class="stillcard" id="stillcard" alt="" hidden>
+  <header class="hero-top"><div class="wrap">
+    <p class="eyebrow">Ronda de botes · variante C</p>
+    <h1 class="hd" id="h-hero">Mostrador</h1>
+    <p class="lede">Los cuatro botes en 3D sobre un mostrador negro, como en la foto. Todos miden 10.5 × 9 cm.</p>
+  </div></header>
+  <div class="toggles" id="toggles" hidden>
+    <button type="button" id="tDof" aria-pressed="false">Desenfoque</button>
+  </div>
+  <div class="hero-ui"><div class="wrap">
+    <div class="focus" id="focus" hidden aria-live="polite">
+      <span id="fname"></span><span class="net" id="fnet"></span>
+      <div class="seg sub" role="group" aria-label="Vista">
+        <button type="button" data-side="0" aria-pressed="true">Ver frente</button>
+        <button type="button" data-side="1" aria-pressed="false">Ver reverso</button>
+        <button type="button" id="back">Volver a la línea</button>
+      </div>
+    </div>
+    <div class="seg" id="segP" role="group" aria-label="Producto"></div>
+    <p class="hint" id="hint">Toca un bote para traerlo al frente y verle el reverso.</p>
+    <button type="button" class="go3d" id="go3d" hidden>Ver en 3D</button>
+  </div></div>
+  <p class="fps" id="fps"></p>
+</section>
+
+<!-- 2 · in C's card -->
+<section aria-labelledby="h-card">
+  <div class="wrap">
+    <p class="eyebrow">En la tarjeta de C</p>
+    <h2 class="hd" id="h-card">Tamaño <em>real</em> de tarjeta</h2>
+    <p class="lede">El marco de la tarjeta de producto de la página C con el bote del mismo modelo 3D, fotografiado en el estudio de la escena. Pasa el mouse para ver el reverso.</p>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<!-- 3 · ficha técnica -->
+<footer class="ficha" aria-labelledby="h-ficha">
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Ficha técnica</p>
+      <h2 class="hd" id="h-ficha" style="font-size:clamp(24px,2.4vw,34px)">Cómo está hecho</h2>
+      <dl>
+        <dt>Técnica</dt>
+        <dd>React Three Fiber 8 sin build (import map del kit). Cuerpo y tapa con <code>LatheGeometry</code> de <code>medidas.json</code>; etiqueta en un cilindro abierto con u = 0.5 al frente. <code>MeshPhysicalMaterial</code>: cuerpo mate (rugosidad 0.78), tapa más brillante (0.38) y encima el termoencogible: una capa aditiva sólo-especular (IOR 1.75) con arrugas en el mapa de normales, en el costado y en un disco aparte para la cara de arriba; etiqueta satinada (0.55) con los bordes azules de las manchas metálicos (0.7), más lisos (0.24) y con iridiscencia, todo desde la máscara <code>-rim</code>. Mostrador con <code>MeshReflectorMaterial</code> de drei (reflejo borroso por profundidad). Luz de interiores cálida: entorno de paneles emisivos (plafón, cuarto del fondo, ventana y el reflejo del plafón en el mostrador, que es lo que reflejan los costados de la tapa) horneado una vez con <code>PMREMGenerator</code>, + un foco suave; fondo de cocina pintado en canvas y desenfocado. <code>NeutralToneMapping</code>. Paralaje con el puntero y el scroll. Desenfoque de profundidad opcional (postprocessing 6.36, <code>DepthOfFieldEffect</code> + tone mapping neutral en el mismo pase; el envoltorio @react-three/postprocessing 2.16 funcionaba con el mismo ?deps= pero traía 1.2 MB extra).</dd>
+        <dt>Peso total</dt>
+        <dd id="ftWeight">—</dd>
+        <dt>Texturas</dt>
+        <dd>Etiquetas 2048 × 572 WebP (≈ 265 KB c/u) + máscara empacada 2048 × 572 WebP sin pérdida (R borde, G rugosidad, B metal; ≈ 63 KB). El bote que pasa al frente carga su etiqueta 4096 × 1144 (≈ 580 KB) para que el reverso se lea. Fondo y arrugas: generados en canvas, 0 bytes.</dd>
+        <dt>Costo por cuadro</dt>
+        <dd id="ftCost">Medido en GPU real (Chrome headless, ANGLE Metal, Apple M3 Max) sin límite de cuadros: 1440 × 900 con lienzo a 1.75× (2520 × 1575 px) ≈ 390–510 fps, o sea 2–2.6 ms por cuadro; con desenfoque 150–250 fps (4–7 ms). Teléfono 390 × 844 a 2× (reflejo a 512 px): 490–730 fps (1.4–2 ms); con desenfoque ≈ 370–530. Con vsync normal va fijo a la frecuencia de la pantalla. Lo caro es el reflejo: el mostrador vuelve a dibujar la escena desde abajo (1024 px, 512 en teléfono) y la difumina, así que cada cuadro son 2 pasadas (≈ 23 llamadas de dibujo, 39 k triángulos cada una). En una laptop con gráficos integrados espere unas 6–10 × más. El lienzo deja de dibujar cuando el mostrador sale de la pantalla.</dd>
+        <dt>Movimiento reducido</dt>
+        <dd>Con <code>prefers-reduced-motion</code> se muestra la foto fija de la escena (sin GPU) y un botón "Ver en 3D". Si se activa: sin paralaje, sin animaciones (los botes saltan a su lugar) y render sólo cuando algo cambia (<code>frameloop="demand"</code>).</dd>
+        <dt>Sin WebGL</dt>
+        <dd>Queda la foto fija de la escena (render del mismo modelo, WebP ancho y alto según la pantalla). Los botones de producto muestran la foto fija del bote, frente o reverso. Las tarjetas son imágenes siempre (frente; el reverso se pide al pasar el mouse).</dd>
+      </dl>
+    </div>
+  </section>
+</footer>
+
+<script>
+/* ---------- plain DOM: data, product switch, cards (work with or without WebGL) ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const P = [
+  { id:'creatina', name:'Creatina', full:'Creatina sin sabor', flavor:'Sin sabor', n:60, net:'300 g', por:5 },
+  { id:'electrolitos', name:'Electrolitos', full:'Electrolitos Citrus Punch', flavor:'Citrus Punch', n:50, net:'400 g', por:8, red:true },
+  { id:'colageno', name:'Colágeno', full:'Colágeno sin sabor', flavor:'Sin sabor', n:30, net:'201 g', por:6.7 },
+  { id:'colageno-berry', name:'Colágeno', full:'Colágeno sabor Berry', flavor:'Sabor Berry', n:30, net:'300 g', por:10, red:true },
+];
+const ACC = { electrolitos:{cls:'za-t', idx:[4,9]}, colageno:{cls:'za-y', idx:[3,4,7]} };
+function zname(i, extra=''){
+  const a = ACC[P[i].id], s = P[i].name.toUpperCase();
+  if(!a) return `<span class="z pname ${extra}">${s}</span>`;
+  return `<span class="z z-let pname ${extra}">${[...s].map((ch,k)=>a.idx.includes(k) ? `<span class="${a.cls}">${ch}</span>` : ch).join('')}</span>`;
+}
+const zflv = i => `<span class="z flv ${P[i].red?'zr':''}">${P[i].flavor.toUpperCase()}</span>`;
+const LABEL_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="1.5" width="12" height="13"/><path d="M4.5 5h7M4.5 8h7M4.5 11h4"/></svg>';
+
+/* shared state between the DOM controls and the 3D scene */
+window.store = { focus:-1, side:0, mode:'init', listeners:new Set(),
+  set(o){ Object.assign(this, o); this.listeners.forEach(f=>f(this)); } };
+const store = window.store;
+
+$('#segP').innerHTML = P.map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="false">${p.full}</button>`).join('');
+$('#segP').addEventListener('click', e=>{ const b = e.target.closest('[data-p]'); if(!b) return; const i = +b.dataset.p;
+  store.set(store.focus === i ? { focus:-1, side:0 } : { focus:i, side:0 }); });
+$$('#focus [data-side]').forEach(b=>b.addEventListener('click', ()=>store.set({ side:+b.dataset.side })));
+$('#back').addEventListener('click', ()=>store.set({ focus:-1, side:0 }));
+addEventListener('keydown', e=>{ if(e.key === 'Escape' && store.focus >= 0) store.set({ focus:-1, side:0 }); });
+store.listeners.add(s=>{
+  $$('#segP [data-p]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.p === s.focus));
+  $('#focus').hidden = s.focus < 0; $('#hint').hidden = s.focus >= 0 || s.mode === 'still';
+  if(s.focus >= 0){ const p = P[s.focus];
+    $('#fname').innerHTML = zname(s.focus); $('#fnet').textContent = `${p.flavor} · ${p.n} porciones · ${p.net}`; }
+  $$('#focus [data-side]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.side === s.side));
+  // still mode: show the product's baked still (front/back) over the scene photo
+  const sc = $('#stillcard');
+  sc.hidden = !(s.mode === 'still' && s.focus >= 0);
+  if(!sc.hidden){ sc.src = `c/${P[s.focus].id}-${s.side ? 'reverso' : 'frente'}.webp`; sc.alt = `${P[s.focus].full}, ${s.side ? 'reverso' : 'frente'}`; }
+});
+
+/* C's cards: baked stills of the same 3D model (front; back on hover/tap) */
+$('#tiles').innerHTML = P.map((p,i)=>`<article class="tile" data-tile="${i}" aria-labelledby="tn${i}">
+    <div class="stage"><div class="stage-in">
+      <img src="c/${p.id}-frente.webp" width="600" height="580" alt="${p.full}, frente" loading="lazy">
+      <img class="back" data-src="c/${p.id}-reverso.webp" width="600" height="580" alt="" aria-hidden="true">
+    </div>
+      <button class="see" data-detail="${i}" aria-label="Ver ${p.full} en el mostrador">${LABEL_ICON}Ver etiqueta</button></div>
+    <div class="slab"><h3 id="tn${i}">${zname(i)}<span class="sr"> ${p.flavor}</span></h3>${zflv(i)}</div>
+    <p class="spec"><b>${p.n} porciones</b> · ${p.net} · porción ${p.por} g</p>
+  </article>`).join('');
+$$('.tile').forEach(t=>{ const [f, b] = $$('.stage-in img', t);
+  const show = on => { if (on && !b.src) b.src = b.dataset.src;   // the back still is fetched on first hover
+    b.style.opacity = on ? 1 : 0; f.style.opacity = on ? 0 : 1; };
+  t.addEventListener('mouseenter', ()=>show(true)); t.addEventListener('mouseleave', ()=>show(false));
+  t.addEventListener('click', ()=>{ store.set({ focus:+t.dataset.tile, side:0 }); $('#hero').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+});
+store.set({});
+
+/* transfer size of everything this page loaded */
+addEventListener('load', ()=>setTimeout(()=>{
+  const r = performance.getEntriesByType('resource'), nav = performance.getEntriesByType('navigation')[0];
+  const tot = r.reduce((s,x)=>s + (x.transferSize || x.encodedBodySize || 0), nav ? (nav.transferSize || nav.encodedBodySize) : 0);
+  const mine = r.filter(x=>/\/botes\/c\//.test(x.name)).reduce((s,x)=>s + (x.encodedBodySize || 0), 0);
+  window.__weight = { total: tot, assets: mine, n: r.length };
+  const kb = b => (b / 1024).toFixed(0) + ' KB', mb = b => (b / 1048576).toFixed(2) + ' MB';
+  $('#ftWeight').textContent = `${mb(tot)} transferidos en esta carga (medido con Resource Timing): ${kb(mine)} de texturas y fotos propias (c/), el resto es React + three + R3F + el reflector de drei desde esm.sh (≈ 0.36 MB comprimido; el índice completo de drei eran 1.9 MB) y fuentes. El JS 3D (<code>c/escena.js</code>) sólo se pide si hay WebGL y no hay movimiento reducido. Al traer un bote al frente se suman ≈ 580 KB (su etiqueta 4096). El desenfoque carga postprocessing (≈ 110 KB) sólo al activarlo. Sin WebGL o con movimiento reducido: ≈ 0.5 MB en total (foto de la escena, tarjetas, fuentes; nada de JS 3D).`;
+}, 4000));
+</script>
+
+<script type="module">
+/* mode: live 3D (c/escena.js, fetched only here), or the still (no WebGL / reduced motion) */
+const store = window.store, q = new URLSearchParams(location.search);
+const BAKE = q.get('bake');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches && !q.has('motion');
+const hasGL = !q.has('nogl') && (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
+if (BAKE) document.documentElement.classList.add('bake');
+const sceneEl = document.getElementById('scene');
+let mod = null, dofOn = q.has('dof');
+async function start3d() {
+  store.set({ mode: '3d' });
+  document.getElementById('go3d').hidden = true;
+  try { mod = mod || await import('./c/escena.js'); }
+  catch (e) { store.set({ mode: 'still' }); console.warn('3D no disponible; queda la foto fija', e); return; }
+  document.getElementById('toggles').hidden = !!BAKE;
+  mod.start(sceneEl, { dof: dofOn });
+  const wait = () => window.__ready ? sceneEl.classList.add('on') : requestAnimationFrame(wait); wait();
+}
+document.getElementById('tDof').addEventListener('click', e => { dofOn = !dofOn; e.currentTarget.setAttribute('aria-pressed', dofOn); mod && mod.setDof(dofOn); });
+document.getElementById('tDof').setAttribute('aria-pressed', dofOn);
+document.getElementById('go3d').addEventListener('click', start3d);
+if (!hasGL) store.set({ mode: 'still' });
+else if (RM && !BAKE) { store.set({ mode: 'still' }); document.getElementById('go3d').hidden = false; }
+else start3d();
+
+/* FPS: rAF rate (shown bottom-right with ?fps) */
+window.measureFps = (ms = 3000) => new Promise(res => { let n = 0; const t0 = performance.now(); const tick = t => { n++; if (t - t0 < ms) requestAnimationFrame(tick); else res(n * 1000 / (t - t0)); }; requestAnimationFrame(tick); });
+if (q.has('fps')) setInterval(async () => { document.getElementById('fps').textContent = (await window.measureFps(1000)).toFixed(0) + ' fps'; }, 1200);
+</script>
+</body>
+</html>

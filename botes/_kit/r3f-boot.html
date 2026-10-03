@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R3F boot · bote</title>
+<link rel="icon" href="data:,">
+<!-- Verified no-build React Three Fiber page (see README.md: versions, headless flags, screenshot recipe).
+     ONE copy each of react / three / fiber: every esm.sh URL carries the same ?deps= set, so drei's internal
+     imports resolve to the very same module URLs as the ones below (esm.sh encodes the deps set in the path). -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "three": "https://esm.sh/three@0.169.0",
+    "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/",
+    "@react-three/fiber": "https://esm.sh/@react-three/fiber@8.17.10?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1",
+    "@react-three/drei": "https://esm.sh/@react-three/drei@9.117.3?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1,@react-three/fiber@8.17.10"
+  }
+}
+</script>
+<style>
+  html,body{margin:0;height:100%;background:#f0efe8}
+  #root{position:fixed;inset:0}
+  #msg{position:fixed;left:8px;bottom:8px;font:12px/1.3 system-ui;color:#555}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="msg"></div>
+<script type="module">
+import React, { Suspense, useMemo, useRef, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Canvas, useThree, useFrame } from '@react-three/fiber';
+import { OrbitControls, useTexture } from '@react-three/drei';
+
+const h = React.createElement;
+const q = new URLSearchParams(location.search);
+const ID = q.get('id') || 'creatina';                 // creatina | electrolitos | colageno | colageno-berry
+const RES = q.get('res') || '2048';                   // 4096 | 2048 | 1024
+const YAW = +(q.get('yaw') || 0);                     // degrees; 0 = front of the label faces the camera
+const STATIC = q.has('static');                       // no orbit controls (for screenshots)
+// ?cam=foto: the camera of the reference front photo (medidas.json "camaras_foto"), for comparar.py checks.
+// Positions are cm from the tub base on the tub axis; pitch < 0 = looking down. (Lens choice only crops.)
+const FOTO = { 'creatina': [19.7, 7.28, -8.1], 'colageno': [18.4, 5.51, -6.2], 'colageno-berry': [15.1, 4.71, 2.2], 'electrolitos': [25.7, 10.05, -23.6] };
+const CAM = q.get('cam') === 'foto' ? (() => { const [d, y, p] = FOTO[ID]; const cy = y - 5.25;
+  return { fov: 60, position: [0, cy, d], target: [0, cy + d * Math.tan(p * Math.PI / 180), 0] }; })()
+  : { fov: 24, position: [0, 1.2, 40], target: [0, 0, 0] };
+
+// medidas.json (cm), inlined so the page has no fetch: tub 10.5 x 9 cm
+const M = { R: 4.5, labelY0: 0.6, labelY1: 8.5, shoulder: 8.95, ringY1: 9.1, ringR: 4.4, lidR: 4.5, lidTop: 10.5, lidCorner: 0.22, baseCorner: 0.3 };
+
+// Body: lathe profile (base corner radius, straight wall up to the shoulder, small step in to the ring)
+function bodyGeometry() {
+  const p = [new THREE.Vector2(0, 0)];
+  for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI / 2; p.push(new THREE.Vector2(M.R - M.baseCorner + Math.cos(a) * M.baseCorner, M.baseCorner + Math.sin(a) * M.baseCorner)); }
+  p.push(new THREE.Vector2(M.R, M.shoulder - 0.05), new THREE.Vector2(M.R - 0.05, M.shoulder), new THREE.Vector2(M.ringR, M.shoulder), new THREE.Vector2(M.ringR, M.ringY1), new THREE.Vector2(0, M.ringY1));
+  return new THREE.LatheGeometry(p, 128, -Math.PI, Math.PI * 2);
+}
+// Lid: straight side, rounded top edge, flat top
+function lidGeometry() {
+  const p = [new THREE.Vector2(M.ringR, M.ringY1), new THREE.Vector2(M.lidR, M.ringY1), new THREE.Vector2(M.lidR, M.lidTop - M.lidCorner)];
+  for (let i = 1; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; p.push(new THREE.Vector2(M.lidR - M.lidCorner + Math.cos(a) * M.lidCorner, M.lidTop - M.lidCorner + Math.sin(a) * M.lidCorner)); }
+  p.push(new THREE.Vector2(0, M.lidTop));
+  return new THREE.LatheGeometry(p, 128, -Math.PI, Math.PI * 2);
+}
+// Label: open cylinder just outside the body. CylinderGeometry puts u=0 at theta=thetaStart, with
+// x = r sin(theta), z = r cos(theta). thetaStart = -PI makes u = 0.5 land on theta = 0, i.e. +Z, facing the
+// default camera; u grows towards +X (screen right), so the artwork reads left to right. v = 1 is the top edge.
+function labelGeometry() {
+  const hgt = M.labelY1 - M.labelY0;
+  const g = new THREE.CylinderGeometry(M.R + 0.012, M.R + 0.012, hgt, 256, 1, true, -Math.PI, Math.PI * 2);
+  g.translate(0, M.labelY0 + hgt / 2, 0);
+  return g;
+}
+
+function Env() {                                       // offline studio reflections (no HDR download)
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    return () => { env.dispose(); pm.dispose(); };
+  }, [gl, scene]);
+  return null;
+}
+
+function Tub() {
+  const { gl } = useThree();
+  const map = useTexture(`etiquetas/${ID}-${RES === '4096' ? '' : RES}`.replace(/-$/, '') + '.png');
+  useMemo(() => {
+    map.colorSpace = THREE.SRGBColorSpace;             // the PNG is sRGB-encoded artwork
+    map.anisotropy = gl.capabilities.getMaxAnisotropy(); // crisp back-panel text at grazing angles
+    map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter; map.magFilter = THREE.LinearFilter;
+    map.needsUpdate = true;
+  }, [map, gl]);
+  const geo = useMemo(() => ({ body: bodyGeometry(), lid: lidGeometry(), label: labelGeometry() }), []);
+  const frames = useRef(0);
+  useFrame(() => { if (++frames.current === 3) { window.__ready = true; document.getElementById('msg').hidden = STATIC; document.getElementById('msg').textContent = `${ID} · ${map.image.width}x${map.image.height} · aniso ${map.anisotropy} · ${gl.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL1'}`; } });
+  return h('group', { rotation: [0, -YAW * Math.PI / 180, 0], position: [0, -5.25, 0] },
+    h('mesh', { geometry: geo.body }, h('meshPhysicalMaterial', { color: '#0c0c0c', roughness: 0.72 })),
+    h('mesh', { geometry: geo.label }, h('meshPhysicalMaterial', { map, roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.4 })),
+    h('mesh', { geometry: geo.lid }, h('meshPhysicalMaterial', { color: '#0a0a0a', roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.15 })));
+}
+
+function App() {
+  return h(Canvas, {
+      dpr: [1, 2], gl: { antialias: true },
+      camera: { fov: CAM.fov, position: CAM.position, near: 1, far: 200 },
+      onCreated: ({ gl, camera }) => { camera.lookAt(...CAM.target); gl.toneMapping = THREE.NeutralToneMapping; /* Neutral keeps the #FCEF00 yellow; ACES washes it out */ gl.toneMappingExposure = 1.0; },
+    },
+    h(Env),
+    h('ambientLight', { intensity: 0.25 }),
+    h('directionalLight', { position: [6, 10, 12], intensity: 1.6 }),
+    h(Suspense, { fallback: null }, h(Tub)),
+    STATIC ? null : h(OrbitControls, { enablePan: false, target: CAM.target }));
+}
+
+createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

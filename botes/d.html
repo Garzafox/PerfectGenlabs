@@ -1,0 +1,596 @@
+<!-- PROTOTYPE · botes variant D · Tarjetas vivas (R3F) — throwaway, see ../BRIEF-BOTES.md §3-D.
+     One shared <Canvas> + drei <View> (scissor) draws a live tub inside each of round-3 C's tienda cards, the label drawer,
+     the line-up and the Tablero row heads. Card / drawer markup + CSS copied from ../round3/c.html. 3D code: d/vivas.js. -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botes D · Tarjetas vivas</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the kit's pinned import map (README §1); the extra drei entry is the same pinned drei, View module only (same ?deps= set) -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "three": "https://esm.sh/three@0.169.0",
+    "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/",
+    "@react-three/fiber": "https://esm.sh/@react-three/fiber@8.17.10?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1",
+    "@react-three/drei": "https://esm.sh/@react-three/drei@9.117.3?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1,@react-three/fiber@8.17.10",
+    "@react-three/drei/web/View": "https://esm.sh/@react-three/drei@9.117.3/web/View.js?deps=three@0.169.0,react@18.3.1,react-dom@18.3.1,@react-three/fiber@8.17.10"
+  }
+}
+</script>
+<script>
+/* mode first, before any stylesheet: live 3D, or stills (no WebGL, prefers-reduced-motion, ?fijo).
+   In 3D mode the module graph (esm.sh) and the card label textures start downloading now, in parallel with the fonts. */
+(()=>{ const q = new URLSearchParams(location.search), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let gl = false; try { const c = document.createElement('canvas').getContext('webgl2'); gl = !!c; c && c.getExtension('WEBGL_lose_context') && c.getExtension('WEBGL_lose_context').loseContext(); } catch(e){}
+  const mode = q.has('fijo') ? 'fijo' : !gl ? 'sin-webgl' : rm ? 'movimiento-reducido' : '3d';
+  window.__m = { mode };
+  if(mode !== '3d'){ document.documentElement.classList.add('no3d'); return; }
+  ['creatina','electrolitos','colageno','colageno-berry'].forEach(id=>{ const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `d/fijos/${id}.webp`; document.head.appendChild(l); });
+  import('./d/vivas.js').catch(e=>{ console.error(e); document.documentElement.classList.add('no3d'); });
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Kanit:ital,wght@1,700;1,800;1,900&family=Sofia+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"PGL Tina";src:url(../assets/fonts/tina.woff2) format("woff2");font-display:swap}
+/* ===== copied from round3/c.html (tokens, type, cta, leyenda, tienda, drawer) ===== */
+:root{
+  --board:#0A0A09; --deep:#050505; --cell:#151513; --cell-x:#1F1F1C; --line:#2B2B28; --panel:#1C1C1A; --card:#121211; --edge:#3A3A35;
+  --y:#FCEF00; --red:#D8263A; --paper:#F1F0EA; --ink:#0B0B0A; --mute:#A4A49B; --graphite:#56564F; --w:#fff;
+  --brand:'Kanit', system-ui, sans-serif;
+  --z:'PGL Tina', 'Kanit', sans-serif;
+  --bf:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --body:'Sofia Sans', system-ui, sans-serif;
+  --gut:clamp(16px, 2.8vw, 40px);
+  --hh:0px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --slant:-12deg;
+  --leo-sp:url(../assets/new-branding/leopard-spots.svg);
+  --leo-wr:url(../assets/new-branding/leopard-wrap.svg);
+  --foil:repeating-linear-gradient(115deg,#1B2F8F 0px,#2F6BFF 70px,#8FE6FF 110px,#3A54E8 150px,#7A5CFF 210px,#2A8FD8 260px,#1B2F8F 320px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--board);color:var(--w);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button,a,[role=button]{touch-action:manipulation}
+a{color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+.wrap{width:min(1360px, 100% - 2*var(--gut));margin-inline:auto}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mu{text-transform:none}
+.sec{min-height:calc(100svh - var(--hh));display:flex;flex-direction:column}
+.sec>.wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.eyebrow{font:700 13px/1.2 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:4px;background:var(--y);flex:none}
+.hd{font:italic 900 clamp(32px,3.4vw,50px)/1 var(--brand);text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance}
+.hd em{font-style:inherit;color:var(--y)}
+.z{font-family:var(--z);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:0;font-kerning:normal;line-height:1.3;color:#fff;-webkit-text-stroke:var(--zs,.06em) #111;paint-order:stroke fill;display:inline-block;white-space:nowrap;padding:.08em 0 .1em}
+.z-let{font-feature-settings:"liga" 0,"rlig" 0}
+.za-t{text-shadow:-.03em 0 0 var(--red),.03em 0 0 var(--red)}
+.za-y{color:var(--y)}
+.zr{color:var(--red)}
+.lnk{font:800 14px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--y);padding:7px 0;border-bottom:2px solid currentColor;display:inline-flex;gap:8px;align-items:center;text-decoration:none}
+.lnk:hover{color:var(--w)}
+.cta{position:relative;z-index:2;display:inline-flex;align-items:stretch;flex:1 0 auto;min-height:50px;padding:6px 6px 6px 28px;
+  background:var(--leo-sp) 0 0/130px,var(--leo-wr) 0 0/130px,var(--foil);
+  transform:skewX(var(--slant));transition:transform .2s var(--ease);animation:drift 24s linear infinite}
+@keyframes drift{to{background-position:260px 130px,260px 130px,0 0}}
+.cta-in{flex:1;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;padding:0 16px;font:italic 800 15px/1 var(--brand);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;transition:color .15s,background-color .15s}
+.cta-in>span{display:inline-block;transform:skewX(calc(-1 * var(--slant)))}
+.cta:hover,.cta:focus-visible{animation-play-state:paused}
+.cta:hover .cta-in{color:var(--y)}
+.cta:active{transform:skewX(var(--slant)) scale(.96)}
+.add .cta-in{display:grid;place-items:center}
+.add .lbl-add,.add .lbl-ok{grid-area:1/1}
+.add .lbl-ok{visibility:hidden}
+.add.ok .lbl-add{visibility:hidden}
+.add.ok .lbl-ok{visibility:visible}
+.add.ok .cta-in{color:var(--y)}
+.ley{font:700 12.5px/1.3 var(--body);letter-spacing:.03em;text-transform:uppercase;color:#ECECE4;border-left:2px solid #6A6A62;padding:1px 0 1px 8px}
+
+/* ---------- 1 · tienda (C) ---------- */
+.shop{padding:20px 0 24px;background:var(--board)}
+.shop-head{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;margin-bottom:18px}
+.shop-head .hd{margin-top:10px}
+.ship{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:10px 16px 10px 14px;border:2px solid var(--y);background:#000;min-width:380px}
+.ship-k{font:italic 900 26px/1 var(--brand);color:var(--y);text-transform:uppercase;letter-spacing:-.005em}
+.ship-t{font:700 15px/1.2 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.ship-msg{grid-column:1;font:600 13px/1.25 var(--body);color:var(--mute);margin-top:3px}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:22px}
+@media (min-width:1180px){
+  .tiles{grid-template-rows:minmax(0,1fr) repeat(5,auto);grid-auto-rows:auto;row-gap:10px}
+  .tiles>.tile{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:10px}
+}
+.tile{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--card);border:1px solid var(--edge);padding:12px 12px 14px;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s var(--ease)}
+.tile:has(.see:focus-visible){border-color:var(--y)}
+.stage{flex:1;min-height:170px;display:flex;padding:6px;background:var(--leo-sp) 0 0/210px,var(--leo-wr) 0 0/210px,var(--foil);position:relative}
+.stage-in{flex:1;position:relative;background:var(--paper);overflow:hidden}
+.see{position:absolute;left:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;background:var(--ink);color:var(--y);font:800 14px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;transition:background-color .15s,color .15s}
+.see svg{width:15px;height:15px}
+.see::after{content:"→";transition:transform .2s var(--ease)}
+.see:focus-visible{background:var(--y);color:var(--ink)}
+@media (hover:hover){
+  .tile:hover{border-color:var(--y);background:#171715}
+  .tile:hover .see{background:var(--y);color:var(--ink)}
+  .tile:hover .see::after{transform:translateX(3px)}
+}
+.slab{background:#000;margin-top:-4px;padding:2px 12px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;clip-path:polygon(0 6%,18% 0,46% 5%,72% 0,100% 4%,100% 100%,0 100%)}
+.slab h3{margin:0;font:inherit}
+.slab .pname{font-size:clamp(26px,2.15vw,32px);margin:0}
+.slab .flv{font-size:20px;--zs:.05em}
+.spec{font:700 14px/1.2 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:-4px}
+.spec b{color:var(--y);font-weight:800}
+.fact{font-size:15px;line-height:1.4;color:#DADAD2}
+.buy{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-top:10px;border-top:1px solid var(--line)}
+.buy .cta{margin-right:6px}
+.price{display:flex;flex-direction:column;line-height:1}
+.price b{font:900 34px/1 var(--bf);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.price span{font:700 12px/1.2 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.dots{display:none}
+
+/* ---------- Tablero row heads (C .rh) ---------- */
+.rh{background:#111110;display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;position:relative;transition:background-color .15s}
+.rh::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--y);transform:scaleY(0);transition:transform .25s var(--ease)}
+.rh:hover::before,.rh:focus-visible::before{transform:scaleY(1)}
+.rh:hover{background:#1A1A18}
+.rh .mt{flex:none;width:46px;height:49px}
+.rh .pname{font-size:23px;line-height:1.25}
+.rh .ps{display:block;font:700 12px/1.1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+
+/* ---------- drawer (C) ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:70;background:var(--board);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .34s var(--ease),visibility 0s .34s;display:flex;flex-direction:column;visibility:hidden;max-width:100vw}
+.drawer.on{transform:none;visibility:visible;transition:transform .34s var(--ease)}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;height:56px;border-bottom:1px solid var(--line);flex:none}
+.dr-head h2{font:800 15px var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xbtn{flex:none;width:44px;height:44px;display:grid;place-items:center;font:900 24px/1 var(--bf);color:#fff}
+.xbtn:hover{color:var(--y)}
+#detail{width:min(1040px,100%)}
+.det{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px;padding:16px 20px 18px}
+.det-l{display:flex;flex-direction:column;gap:12px;min-width:0}
+.det-r{display:flex;flex-direction:column;gap:11px;min-width:0}
+.det .pname{font-size:38px}
+.den{font:700 13.5px/1.3 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.det .buy{border-top:0;padding-top:0}
+.blk{border-top:1px solid var(--line);padding-top:9px}
+.blk h3{font:800 12px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--y);margin-bottom:5px}
+.blk p{font-size:13.5px;line-height:1.45;color:#D4D4CB}
+.blk p+p{margin-top:4px}
+.blk .warnline{color:#fff;font-weight:700}
+.gmp{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
+.gmp i{flex:none;width:44px;height:44px;border:2px solid #fff;display:grid;place-items:center;font:900 13px/1 var(--bf);color:#fff;transform:rotate(-8deg);font-style:normal}
+.nl{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 0 0 2px var(--y);padding:12px 14px 10px;min-width:0}
+.nl h3{font:900 25px/.95 var(--bf);text-transform:uppercase;letter-spacing:.01em;border-bottom:8px solid var(--ink);padding-bottom:6px}
+.nl .pr{display:flex;justify-content:space-between;gap:10px;font:700 14px/1.3 var(--body);padding:5px 0 4px;border-bottom:1px solid var(--ink)}
+.nl .pr:nth-of-type(2){border-bottom:4px solid var(--ink)}
+.nl table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.2}
+.nl col.c1{width:42%}
+.nl th{font:800 11px var(--bf);letter-spacing:.1em;text-transform:uppercase;text-align:right;padding:5px 0 4px;border-bottom:2px solid var(--ink)}
+.nl th:first-child{text-align:left}
+.nl td{padding:3.5px 0 3.5px 6px;border-bottom:1px solid #C9C9C2;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;vertical-align:top}
+.nl td:first-child{text-align:left;padding:3.5px 8px 3.5px 0;font-weight:600}
+.nl tr.sep td{border-top:3px solid var(--ink)}
+.nl .nf{font-size:11.5px;color:#55554F;margin-top:6px}
+
+/* ===== D additions ===== */
+/* the shared WebGL canvas: one viewport-sized layer above page content (z 1) but under C's scrim/drawer (60/70);
+   while the drawer is open it goes above the drawer (z 72) and only the drawer tub draws. C's .see and .cta already sit at z 2.
+   It is NOT position:fixed: it lives in the scrolling document and is moved to the current scrollY on every frame it draws,
+   so between frames the compositor scrolls the drawn tubs together with their cards (a fixed canvas trails by a frame). */
+#gl{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:1;pointer-events:none;will-change:transform}
+#gl canvas{pointer-events:none}
+html.dr-open #gl{z-index:72}
+#freeze{position:fixed;inset:0;z-index:1;pointer-events:none;width:100vw;height:100vh;display:none}
+html.dr-open #freeze{display:block}
+/* a slot = the element a <View> tracks. The still under it shows until the live tub has drawn (and always without WebGL). */
+.slot{position:relative}
+.t-short{display:none}
+.slot>.still{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;user-select:none;-webkit-user-drag:none;transition:opacity .15s}
+.slot.live>.still{opacity:0}
+/* phone carousel: while a swipe scrolls the cards, the identical still shows instead of the live tub (the canvas is not inside that scroller) */
+.tiles.swiping .slot>.still{opacity:1;transition:none}
+.stage-in.slot{cursor:pointer}
+/* live meter (the .ship box from C, reused) */
+.meter{min-width:330px}
+.meter .ship-k{font-variant-numeric:tabular-nums}
+.meter .ship-t{grid-column:1}
+.meter .ship-msg{grid-column:1 / span 2}
+.meter-dot{grid-row:1 / span 2;grid-column:2;justify-self:end;width:14px;height:14px;background:#3a3a35;transition:background-color .2s}
+.meter.run .meter-dot{background:var(--y)}
+.tip{margin-top:12px;font:700 13px/1.35 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tip b{color:#fff;font-weight:800}
+.t-tch{display:none}
+@media (hover:none){ .t-hov{display:none} .t-tch{display:inline} }
+/* drawer tub slot: C's .det-tub, shown at every size here (C hid it on desktop) */
+.det-tub{float:right;margin:0 0 8px 14px;width:230px;display:flex;flex-direction:column;gap:6px}
+.det-tub .frame{padding:5px;background:var(--leo-sp) 0 0/160px,var(--leo-wr) 0 0/160px,var(--foil)}
+.det-tub .slot{height:250px;background:var(--paper);overflow:hidden;cursor:grab;touch-action:pan-y}
+.det-tub .slot:active{cursor:grabbing}
+.det-tub .flip{display:flex;gap:6px}
+.det-tub .flip button{flex:1;min-height:34px;border:2px solid var(--y);color:var(--y);font:800 12.5px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase}
+.det-tub .flip button[aria-pressed="true"]{background:var(--y);color:var(--ink)}
+.det-tub small{font:700 11px/1.2 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}
+/* other sections */
+.band{padding:44px 0 40px;border-top:1px solid var(--line)}
+.band .hd{font-size:clamp(26px,2.6vw,38px);margin:10px 0 6px}
+.band .lead{color:#CFCFC6;font-size:15px;max-width:62ch}
+.lineup{margin-top:20px;padding:6px;background:var(--leo-sp) 0 0/210px,var(--leo-wr) 0 0/210px,var(--foil)}
+.lineup .slot{height:clamp(220px,26vw,380px);background:var(--paper);overflow:hidden}
+.lineup .row{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;gap:2%}
+.lineup .row img{height:84%;width:auto;max-width:23%;object-fit:contain;object-position:50% 100%;margin-bottom:4%}
+.lineup .slot.live .row{opacity:0}
+.lineup .row{transition:opacity .15s}
+.lineup-names{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;text-align:center;font:700 13px/1.2 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.lineup-names b{display:block;color:#fff;font-weight:800}
+.rows{margin-top:20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--board);padding:3px;border:1px solid var(--line)}
+.rows .rh{min-height:76px}
+.rows .slot{width:46px;height:49px}
+/* ficha técnica */
+.ficha{background:var(--deep)}
+.ft{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px;line-height:1.4}
+.ft th,.ft td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--line)}
+.ft th{font:800 12.5px/1.3 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--y);width:21%}
+.ft td{color:#D8D8CF}
+.ft td b{color:#fff}
+.ft td.here{color:#fff;font-variant-numeric:tabular-nums;width:24%}
+.ft thead th{color:var(--mute);border-top:0;padding-top:0}
+.ft code{font:600 12.5px ui-monospace,Menlo,monospace;color:#E8E8DF}
+.bench{margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bench button{min-height:42px;padding:0 14px;border:2px solid var(--y);color:var(--y);font:800 13.5px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase}
+.bench button:hover{background:var(--y);color:var(--ink)}
+.bench span{font:700 13px/1.3 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.foot-note{margin-top:16px;font-size:12.5px;color:var(--mute)}
+
+/* ---------- responsive (C's breakpoints) ---------- */
+@media (max-width:1179px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile .fact,.ship-msg{display:none}
+  .stage{min-height:200px}
+  .see{left:10px;top:10px;min-height:34px;font-size:13px;padding:0 10px}
+  .rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1023px){
+  .det{grid-template-columns:1fr}
+  .det-l{order:2}
+}
+@media (max-width:900px){ .ship{min-width:0} .meter{min-width:0} }
+@media (max-width:760px){
+  .hd{font-size:29px}
+  .shop-head .hd{font-size:clamp(21px,6.7vw,27px);white-space:nowrap}
+  .shop-head .t-long{display:none} .shop-head .t-short{display:inline}
+  .shop{padding-top:14px}
+  .shop-head{grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+  .shop-head .eyebrow{display:none}
+  .shop-head .hd{margin-top:0}
+  .ship{grid-template-columns:1fr auto;padding:7px 10px}
+  .ship-k{font-size:22px}
+  .meter .ship-msg{display:none}
+  .tiles{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:87%;grid-auto-rows:auto;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1 * var(--gut));padding:0 var(--gut) 2px;scroll-padding:0 var(--gut);scrollbar-width:none}
+  .tiles::-webkit-scrollbar{display:none}
+  .tile{scroll-snap-align:start;padding:10px 10px 12px;gap:8px}
+  .tile .fact{display:none}
+  .stage{min-height:150px}
+  .see{left:12px;top:12px}
+  .buy{gap:8px 10px}
+  .cta-in{font-size:14px;padding:0 12px}
+  .cta{padding-left:22px}
+  .dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+  .dots button{width:28px;height:28px;display:grid;place-items:center}
+  .dots button::before{content:"";width:9px;height:9px;background:#444;transition:background-color .2s,width .2s}
+  .dots button[aria-current="true"]::before{background:var(--y);width:20px}
+  .det{padding:14px 16px 18px}
+  .det .pname{font-size:32px}
+  .det-tub{width:136px;margin-left:10px}
+  .det-tub .slot{height:150px}
+  .det-tub .flip{flex-direction:column;gap:4px}
+  .det-tub .flip button{min-height:32px;font-size:11.5px}
+  .nl{padding:10px 10px 8px}
+  .nl table{font-size:12.5px}
+  .band{padding:30px 0 28px}
+  .lineup .slot{height:200px}
+  .lineup-names{font-size:11px;letter-spacing:.06em;gap:4px}
+  .rows{grid-template-columns:1fr}
+  .rows .rh{min-height:64px}
+  .ft,.ft tbody,.ft tr,.ft th,.ft td{display:block;width:auto}
+  .ft thead{display:none}
+  .ft tr{border-top:1px solid var(--line);padding:8px 0}
+  .ft th,.ft td{border:0;padding:2px 0}
+  .ft td.here{width:auto}
+  .ft td.here::before{content:"En este equipo: ";color:var(--mute)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<main>
+  <!-- 1 · TIENDA (C's cards; the tub in each image area is a live 3D view) -->
+  <section class="shop sec" id="tienda" aria-labelledby="h-tienda">
+    <div class="wrap">
+      <div class="shop-head">
+        <div>
+          <p class="eyebrow">Botes · variante D · Tarjetas vivas (R3F)</p>
+          <h1 class="hd" id="h-tienda">Cuatro botes. <em><span class="t-long">Todo a la vista.</span><span class="t-short">A la vista.</span></em></h1>
+        </div>
+        <div class="ship meter" id="meter" aria-live="off">
+          <span class="ship-k" id="mK">Cargando 3D…</span>
+          <span class="meter-dot" aria-hidden="true"></span>
+          <span class="ship-t" id="mT">un solo canvas · 0 cuadros en reposo</span>
+          <span class="ship-msg" id="mM">El canvas solo dibuja cuando algo se mueve.</span>
+        </div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="dots" id="dots" aria-label="Productos"></div>
+      <p class="tip" id="tip"><span class="t-hov"><b>Pasa el cursor</b> sobre una tarjeta: el bote da un cuarto de vuelta.</span><span class="t-tch"><b>Desliza</b>: el bote de la tarjeta que llega da un cuarto de vuelta.</span> <b>Ver etiqueta</b>: arrastra el bote para ver el reverso.</p>
+    </div>
+  </section>
+
+  <!-- 2 · LINE-UP (one view, four tubs) -->
+  <section class="band" id="fila" aria-labelledby="h-fila">
+    <div class="wrap">
+      <p class="eyebrow">Línea completa</p>
+      <h2 class="hd" id="h-fila">Los cuatro, <em>mismo tamaño</em></h2>
+      <p class="lead">10.5 cm de alto con tapa × 9 cm de diámetro, los cuatro. Una sola vista 3D con cuatro botes.</p>
+      <div class="lineup">
+        <div class="slot" id="lineup" role="img" aria-label="Los cuatro botes juntos: Creatina, Electrolitos, Colágeno sin sabor y Colágeno Berry">
+          <div class="row" id="lineupRow"></div>
+        </div>
+      </div>
+      <div class="lineup-names" id="lineupNames"></div>
+    </div>
+  </section>
+
+  <!-- 3 · TABLERO row heads (C's mini tubs, 46 × 49 px) -->
+  <section class="band" id="tablero" aria-labelledby="h-tab">
+    <div class="wrap">
+      <p class="eyebrow">Tablero · cabeceras</p>
+      <h2 class="hd" id="h-tab">El bote <em>chico</em></h2>
+      <p class="lead">Las cabeceras de fila del Tablero de C, con el mismo bote 3D a 46 × 49 px. Toca una para ver su etiqueta.</p>
+      <div class="rows" id="rows"></div>
+    </div>
+  </section>
+
+  <!-- 4 · FICHA TÉCNICA -->
+  <footer class="band ficha" id="ficha" aria-labelledby="h-ficha">
+    <div class="wrap">
+      <p class="eyebrow">Ficha técnica</p>
+      <h2 class="hd" id="h-ficha">Lo que cuesta</h2>
+      <p class="lead">Medido en Chrome 154 con GPU real (Apple M3 Max, ANGLE Metal), servidor local, caché vacía. La columna derecha se mide en tu equipo.</p>
+      <table class="ft" id="ft">
+        <thead><tr><th scope="col">Dato</th><td>Medido (M3 Max)</td><td class="here">En este equipo</td></tr></thead>
+        <tbody>
+          <tr><th scope="row">Técnica</th><td>React Three Fiber 8 + drei 9 <code>&lt;View&gt;</code>: <b>un solo <code>&lt;Canvas&gt;</code></b> del tamaño de la ventana, que viaja con el scroll del documento (así los botes no se atrasan un cuadro respecto a su tarjeta); cada tarjeta, el cajón de etiqueta, la fila y las cabeceras del Tablero son una vista con <i>scissor</i> (<span data-m="views">10</span> vistas). <code>frameloop="demand"</code>: solo dibuja al pasar el cursor, arrastrar o hacer scroll. En el carrusel del teléfono, mientras deslizas, se ve la imagen fija idéntica (ese scroll horizontal no arrastra el canvas) y el bote vivo vuelve al soltar.</td><td class="here" data-h="gl">—</td></tr>
+          <tr><th scope="row">Geometría</th><td data-m="geo"><b>2 306 triángulos y 4 draw calls por bote</b> (cuerpo y tapa como <code>LatheGeometry</code>, etiqueta como cilindro abierto, 64 segmentos; sombra = 1 plano). Las 4 tarjetas: 16 draw calls, 9 224 triángulos por cuadro; con la fila y el Tablero a la vista: 32 draw calls. Geometrías y materiales compartidos por todos los botes (6 geometrías en GPU).</td><td class="here" data-h="calls">—</td></tr>
+          <tr><th scope="row">Texturas</th><td data-m="tex">Tarjetas, fila y Tablero: etiqueta del kit a <b>1024 × 286</b> + máscara de bordes, en WebP (≈ 131 KB por producto, 524 KB los cuatro). El cajón pide la de <b>2048 × 572</b> al abrirse (+ ≈ 276 KB). En GPU: ≈ 12 MB las cuatro de 1024 (RGBA + mipmaps), ≈ 6 MB más por cada 2048 abierta.</td><td class="here" data-h="tex">—</td></tr>
+          <tr><th scope="row">Transferencia</th><td data-m="xfer"><b>1.37 MB</b> en 67 peticiones con caché vacía: JS de esm.sh 372 KB (42 módulos: three 226 KB, react-dom 53 KB, fiber 16 KB, drei <code>View</code> 2 KB) + <code>d/vivas.js</code> 31 KB + etiquetas 524 KB + imágenes fijas 176 KB; el resto es de la página de C (HTML, fuentes, SVG de manchas). <b>Lo que añade el 3D: ≈ 930 KB.</b> Sin 3D la página pesa 467 KB.</td><td class="here" data-h="xfer">—</td></tr>
+          <tr><th scope="row">Primer bote</th><td data-m="ttft">Imagen fija del bote: <b>0.2–0.45 s</b>. Bote 3D en vivo (relevo invisible sobre la imagen fija): <b>0.8–2.9 s</b> con caché vacía (mediana ≈ 1 s en 6 cargas) (casi todo es la cadena de módulos de esm.sh; el 3D empieza a bajar desde el <code>&lt;head&gt;</code>).</td><td class="here" data-h="ttft">—</td></tr>
+          <tr><th scope="row">Costo por cuadro</th><td data-m="frame">Pasar el cursor (giro de un cuarto, ~2 s): <b>60 cuadros/s</b> (el tope de vsync), <b>≈ 1 ms de GPU por cuadro</b> con el canvas a DPR 2 (2880 × 1800); pico de 2–4 ms en el primer cuadro. Los 4 botes girando a la vez: 60 cuadros/s, 0.9–2.4 ms GPU de media. Arrastrar en el cajón: 59 cuadros/s, 0.5–0.9 ms. Scroll: un cuadro por evento de scroll, ≈ 1 ms cada uno.</td><td class="here" data-h="frame">—</td></tr>
+          <tr><th scope="row">En reposo / fuera de vista</th><td data-m="idle"><b>0 cuadros</b> en reposo (medido: 3 s sin tocar nada) y <b>0 cuadros</b> al hacer scroll cuando ningún bote está a la vista; el navegador también para el canvas en una pestaña oculta. Las vistas fuera de pantalla no se dibujan.</td><td class="here" data-h="idle">—</td></tr>
+          <tr><th scope="row">Memoria</th><td data-m="mem">JS: ≈ 10 MB de heap. GPU: ≈ 12 MB de texturas (+6 MB por cajón abierto en 2048), 6 geometrías, 11 texturas, un solo contexto WebGL para toda la página.</td><td class="here" data-h="mem">—</td></tr>
+          <tr><th scope="row">Materiales</th><td>Cuerpo negro mate (<code>MeshStandardMaterial</code>, rugosidad 0.78); tapa más brillante con <i>clearcoat</i> y un <i>normal map</i> de arrugas generado en código (el termoencogible); etiqueta satinada con los bordes azules de las manchas un poco metálicos (máscara <code>-rim</code> del kit). Un solo entorno (<code>RoomEnvironment</code> → PMREM) compartido por todas las vistas; <code>NeutralToneMapping</code>; sombra de contacto suave (una textura compartida: el bote es un cilindro, su sombra no cambia al girar).</td><td class="here">—</td></tr>
+          <tr><th scope="row">Sin WebGL / movimiento reducido</th><td>Con <code>prefers-reduced-motion</code> o sin WebGL no se descarga nada de 3D: cada tarjeta, la fila y el Tablero muestran imágenes fijas pre-capturadas del mismo bote (<code>d/fijos/</code>), y el cajón cambia entre frente y reverso con los botones. Esas mismas imágenes se ven mientras carga el 3D.</td><td class="here" data-h="mode">—</td></tr>
+        </tbody>
+      </table>
+      <div class="bench"><button id="benchBtn" type="button">Medir en este equipo</button><span id="benchOut">Gira todos los botes visibles 5 s y mide cuadros por segundo y tiempo de GPU.</span></div>
+      <p class="foot-note">Prototipo desechable · variante D de la ronda de botes. Etiquetas del kit (<code>_kit/etiquetas</code>, 1024 px en tarjetas, 2048 px en el cajón). Precios y textos de la tienda copiados de la ronda 3 C.</p>
+    </div>
+  </footer>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="detail" role="dialog" aria-modal="true" aria-labelledby="det-title">
+  <div class="dr-head"><h2 id="det-title">Etiqueta completa</h2><button class="xbtn" data-close aria-label="Cerrar etiqueta">×</button></div>
+  <div class="det" id="det"></div>
+</div>
+<canvas id="freeze" aria-hidden="true"></canvas>
+<div id="gl" aria-hidden="true"></div>
+
+<script>
+/* ===================== data: copied from round3/c.html (transcribed from the tub labels) ===================== */
+const LEY = 'Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.';
+const PRICE = 1000;
+const COL_ROWS = ['Contenido energético','Proteínas','Grasas (lípidos)','Carbohidratos','Sodio','Colágeno hidrolizado','L-Lisina','Vitamina C (ácido ascórbico)','Vitamina E (tocoferol)','Magnesio','Zinc','Manganeso','Vitamina A (retinol)','Biotina','Vitamina D3 (colecalciferol)'];
+const zip = (labels, a, b) => labels.map((l,i)=>[l,a[i],b[i]]);
+const COL_ING = 'Colágeno hidrolizado bovino (tipo 1), L-lisina, ácido ascórbico, citrato de magnesio, acetato de tocoferol, citrato de zinc, gluconato de manganeso, acetato de retinol, biotina, colecalciferol';
+const P = [
+  { id:'creatina', name:'Creatina', full:'Creatina sin sabor', flavor:'Sin sabor', red:false,
+    fact:'5 g de creatina monohidratada (micronizada) por porción. Un solo ingrediente.',
+    den:'Suplemento alimenticio en polvo a base de creatina', net:'300 g (0.66 lb)', netG:300, por:5, n:60,
+    prep:'Mezcla un scoop (5 g) en 236 ml (8 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:'Consúmelo de una a dos veces por día.',
+    nt:{rows:[['Contenido energético','83.68 kJ / 20.00 kcal','1673.60 kJ / 400.00 kcal'],['Proteínas','5.00 g','100.00 g'],['Grasas (lípidos)','0.00 g','0.00 g'],['Carbohidratos','0.00 g','0.00 g'],['Sodio','0.00 mg','0.00 mg'],['Creatina monohidratada (micronizada)','5.00 g','100 g']], sep:5},
+    ing:'Creatina monohidratada (micronizada).' },
+  { id:'electrolitos', name:'Electrolitos', full:'Electrolitos Citrus Punch', flavor:'Citrus Punch', red:true,
+    fact:'Por porción: 1060 mg de mezcla de electrolitos (sodio, potasio y magnesio) y 500 mg de taurina.',
+    den:'Suplemento alimenticio en polvo a base de electrolitos', net:'400 g (0.88 lb)', netG:400, por:8, n:50,
+    prep:'Mezcla un scoop (8 g) en 296 ml (10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:'Consúmelo de una a dos veces por día.',
+    warn:'Contiene sodio. Si llevas una dieta baja en sodio, consulta a un profesional de la salud antes de consumirlo.',
+    nt:{rows:[['Contenido energético','51.88 kJ / 12.40 kcal','648.52 kJ / 155.00 kcal'],['Proteínas','0.00 g','0.00 g'],['Grasas (lípidos)','0.00 g','0.00 g'],['Carbohidratos','3.10 g','38.75 g'],['Sodio','800 mg','—'],['Taurina','500 mg','—'],['Potasio (cloruro de potasio)','200 mg','—'],['Magnesio (citrato de magnesio)','60 mg','—']], sep:4,
+      foot:'—: sodio, taurina, potasio y magnesio se muestran solo por porción.'},
+    ing:'Cloruro de sodio, taurina, citrato de magnesio, cloruro de potasio, maltodextrina, saborizante natural y saborizante artificial, ácido cítrico, ácido málico, dióxido de silicio, sucralosa 210 mg/100 g y stevia 80 mg/100 g.' },
+  { id:'colageno', name:'Colágeno', full:'Colágeno sin sabor', flavor:'Sin sabor', red:false,
+    fact:'Por porción: 5 g de colágeno hidrolizado, 300 mg de vitamina C y 300 µg de biotina.',
+    den:'Suplemento alimenticio en polvo a base de colágeno hidrolizado', net:'201 g (0.44 lb)', netG:201, por:6.7, n:30,
+    prep:'Mezcla un scoop (6.7 g) en 236 ml (8–10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:null,
+    nt:{rows:zip(COL_ROWS,
+      ['75.31 kJ / 18.00 kcal','4.50 g','0.00 g','0.00 g','0.00 mg','5 g','1 g','300 mg','50 mg','15 mg','15 mg','2 mg','1 000 µg','300 µg','10 µg'],
+      ['1124.41 kJ / 268.74 kcal','67.19 g','0.00 g','0.00 g','0.00 mg','77.4 g','14.9 g','4.5 g','746.5 mg','224 mg','224 mg','29.9 mg','14.9 mg','4.5 mg','149.3 µg']), sep:5},
+    ing:COL_ING + ' y lecitina de soya.' },
+  { id:'colageno-berry', name:'Colágeno', full:'Colágeno sabor Berry', flavor:'Sabor Berry', red:true,
+    fact:'Por porción: 5 g de colágeno hidrolizado, 300 mg de vitamina C y 300 µg de biotina.',
+    den:'Suplemento alimenticio en polvo a base de colágeno hidrolizado', net:'300 g (0.66 lb)', netG:300, por:10, n:30,
+    prep:'Mezcla un scoop (10 g) en 236 ml (8–10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:null,
+    nt:{rows:zip(COL_ROWS,
+      ['95.40 kJ / 22.80 kcal','4.50 g','0.00 g','1.20 g','10.55 mg','5 g','1 g','300 mg','50 mg','15 mg','15 mg','2 mg','1 000 µg','300 µg','10 µg'],
+      ['953.95 kJ / 228.00 kcal','45.00 g','0.00 g','12.00 g','105.50 mg','50 g','10 g','3 g','500 mg','150 mg','150 mg','20 mg','10 mg','3 mg','100 µg']), sep:5},
+    ing:COL_ING + ', saborizante natural y saborizante artificial, maltodextrina, ácido cítrico, ácido málico, goma xantana, lecitina de soya, dióxido de silicio, stevia 180 mg/100 g, sucralosa 180 mg/100 g y colorante (rojo 6, rojo 5 y amarillo 5).' }
+];
+const PREC = ['No se deje al alcance de los niños. Si es susceptible a alguno de los ingredientes evite su consumo.',
+  'Manténgase en un lugar fresco y seco. Este producto se vende por peso no por volumen.',
+  'Elaborado en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo.'];
+const ORDER = [0,1,2,3];                         /* fixed catalogue order (C's ?orden=fijo) so screenshots compare */
+const ACC = { electrolitos:{cls:'za-t', idx:[4,9]}, colageno:{cls:'za-y', idx:[3,4,7]} };
+const mu = s => String(s).replace(/µ/g,'<span class="mu">µ</span>');
+const money = n => '$' + n.toLocaleString('es-MX');
+function zname(i, extra=''){
+  const a = ACC[P[i].id], s = P[i].name.toUpperCase();
+  if(!a) return `<span class="z pname ${extra}">${s}</span>`;
+  return `<span class="z z-let pname ${extra}">${[...s].map((ch,k)=>a.idx.includes(k) ? `<span class="${a.cls}">${ch}</span>` : ch).join('')}</span>`;
+}
+const zflv = i => `<span class="z flv ${P[i].red?'zr':''}">${P[i].flavor.toUpperCase()}</span>`;
+const cta = i => `<button class="cta add" data-add="${i}" aria-label="Agregar ${P[i].full} al carrito"><span class="cta-in"><span class="lbl-add">Agregar al carrito</span><span class="lbl-ok">Agregado ✓</span></span></button>`;
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const LABEL_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="1.5" width="12" height="13"/><path d="M4.5 5h7M4.5 8h7M4.5 11h4"/></svg>';
+
+/* ===================== mode: live 3D, or stills (no WebGL, reduced motion, ?fijo) ===================== */
+const Q = new URLSearchParams(location.search), RM = matchMedia('(prefers-reduced-motion: reduce)').matches, MODE = window.__m.mode;
+const STILL = (id, back) => `d/fijos/${id}${back?'-reverso':''}.webp`;
+const still = (id, eager) => `<img class="still" src="${STILL(id)}" alt="" width="520" height="600" decoding="async"${eager?' fetchpriority="high"':' loading="lazy"'}>`;
+const markStill = ()=>{ if(!window.__m.still){ window.__m.still = performance.now(); } };
+
+/* ===================== 1 · tienda tiles (C's markup; the stage-in is the 3D slot) ===================== */
+const tilesEl = $('#tiles');
+tilesEl.innerHTML = ORDER.map((i,k)=>{ const p = P[i]; return `
+  <article class="tile" style="--i:${k}" data-tile="${i}" aria-labelledby="tn${i}">
+    <div class="stage"><div class="stage-in slot" data-slot="card" data-id="${p.id}" role="img" aria-label="Bote de ${p.full}: ${p.net}, ${p.n} porciones">${still(p.id, true)}</div>
+      <button class="see" data-detail="${i}" aria-label="Ver etiqueta completa de ${p.full}">${LABEL_ICON}Ver etiqueta</button></div>
+    <div class="slab"><h3 id="tn${i}">${zname(i)}<span class="sr"> ${p.flavor}</span></h3>${zflv(i)}</div>
+    <p class="spec"><b>${p.n} porciones</b> · ${p.netG} g · porción ${p.por} g</p>
+    <p class="fact">${mu(p.fact)}</p>
+    <div class="buy">
+      <p class="price"><b>${money(PRICE)}</b><span>MXN · IVA incluido</span></p>
+      ${cta(i)}
+    </div>
+    <p class="ley">${LEY}</p>
+  </article>`; }).join('');
+$$('.tile .still').forEach(im=>{ if(im.complete && im.naturalWidth) markStill(); else im.addEventListener('load', markStill, {once:true}); });
+tilesEl.addEventListener('click', e=>{
+  if(e.target.closest('[data-add],[data-detail]')) return;
+  if(window.getSelection && String(getSelection()).length) return;
+  const t = e.target.closest('.tile'); if(t) openDetail(+t.dataset.tile, $('.see', t));
+});
+/* no cart in this round: the buy button just confirms */
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-add]'); if(!b) return; e.stopPropagation();
+  b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove('ok'), 1600); });
+
+/* phone carousel dots (C) */
+const dots = $('#dots');
+dots.innerHTML = ORDER.map((i,k)=>`<button aria-label="Ver ${P[i].full}" data-dot="${k}" aria-current="${k?'false':'true'}"></button>`).join('');
+const dotEls = $$('[data-dot]', dots);
+let dotK = 0, dotRaf = 0, dotLock = null;
+function setDot(k){ dotK = k; dotEls.forEach((d,i)=>d.setAttribute('aria-current', i===k ? 'true' : 'false')); document.dispatchEvent(new CustomEvent('pg:active', {detail:k})); }
+function tileLeft(k){ return tilesEl.children[k].offsetLeft - tilesEl.children[0].offsetLeft; }
+function dotFromScroll(){
+  dotRaf = 0;
+  const x = tilesEl.scrollLeft, max = tilesEl.scrollWidth - tilesEl.clientWidth, n = tilesEl.children.length;
+  let k = 0;
+  if(max > 0 && x >= max - 2) k = n - 1;
+  else { let best = Infinity; for(let i=0;i<n;i++){ const d = Math.abs(tileLeft(i) - x); if(d < best){ best = d; k = i; } } }
+  if(dotLock !== null){ if(k !== dotLock) return; dotLock = null; }
+  if(k !== dotK) setDot(k);
+}
+dots.addEventListener('click', e=>{ const b = e.target.closest('[data-dot]'); if(!b) return; const k = +b.dataset.dot;
+  setDot(k); dotLock = k; clearTimeout(dotEls._t); dotEls._t = setTimeout(()=>{ dotLock = null; }, 900);
+  tilesEl.scrollTo({left:Math.min(tileLeft(k), tilesEl.scrollWidth - tilesEl.clientWidth), behavior:RM?'auto':'smooth'}); });
+tilesEl.addEventListener('scroll', ()=>{ if(!dotRaf) dotRaf = requestAnimationFrame(dotFromScroll); }, {passive:true});
+
+/* ===================== 2 · line-up + 3 · Tablero row heads ===================== */
+$('#lineupRow').innerHTML = ORDER.map(i=>still(P[i].id)).join('').replace(/class="still"/g,'class="lu"');
+$('#lineupNames').innerHTML = ORDER.map(i=>`<span><b>${P[i].name}</b>${P[i].flavor}</span>`).join('');
+$('#rows').innerHTML = ORDER.map(i=>{ const p = P[i]; return `<button class="rh" data-detail="${i}" aria-label="${p.full}: ver etiqueta completa"><span class="mt slot" data-slot="mini" data-id="${p.id}">${still(p.id)}</span><span>${zname(i)}<span class="ps">${p.flavor} · ${p.netG} g</span></span></button>`; }).join('');
+
+/* ===================== drawer (C) + the drawer tub slot ===================== */
+const scrim = $('#scrim');
+let openEl = null, lastFocus = null;
+function openDrawer(el, from){
+  if(openEl && openEl!==el) closeDrawer(true);
+  if(!openEl) lastFocus = from || document.activeElement;
+  openEl = el;
+  el.classList.add('on'); scrim.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  setTimeout(()=>{ const f = $('[data-close]', el); f && f.focus({preventScroll:true}); }, 30);
+}
+function closeDrawer(silent){
+  if(!openEl) return;
+  openEl.classList.remove('on'); openEl = null;
+  document.dispatchEvent(new CustomEvent('pg:drawer', {detail:{open:false}}));
+  if(!silent){ scrim.classList.remove('on'); document.documentElement.style.overflow = ''; lastFocus && lastFocus.focus && lastFocus.focus({preventScroll:true}); }
+}
+scrim.addEventListener('click', ()=>closeDrawer());
+$$('[data-close]').forEach(b=>b.addEventListener('click', ()=>closeDrawer()));
+document.addEventListener('keydown', e=>{
+  if(!openEl) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeDrawer(); return; }
+  if(e.key==='Tab'){ const f = $$('a[href],button:not([disabled]),[tabindex="0"]', openEl).filter(x=>x.offsetParent!==null);
+    if(!f.length) return; const a = f[0], z = f[f.length-1];
+    if(!openEl.contains(document.activeElement)){ e.preventDefault(); (e.shiftKey ? z : a).focus(); return; }
+    if(e.shiftKey && document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement===z){ e.preventDefault(); a.focus(); } }
+});
+const nv = s => mu(String(s).replace(/(\d) (\d)/g,'$1 $2').replace(/ (?=(kJ|kcal|g|mg|µg)\b)/g,' ')).replace(' / ','<br>');
+function openDetail(i, from){
+  const p = P[i];
+  $('#det-title').textContent = 'Etiqueta completa · ' + p.full;
+  $('#det').innerHTML = `
+    <div class="det-l">
+      <div class="nl" role="region" aria-label="Información nutrimental de ${p.full}">
+        <h3>Información nutrimental</h3>
+        <p class="pr"><span>Tamaño de la porción</span><span>${p.por} g (1 scoop)</span></p>
+        <p class="pr"><span>Porciones por envase</span><span>${p.n}</span></p>
+        <table><colgroup><col class="c1"><col><col></colgroup><thead><tr><th scope="col">&nbsp;</th><th scope="col">Por porción</th><th scope="col">Por 100 g</th></tr></thead>
+        <tbody>${p.nt.rows.map((r,k)=>`<tr${k===p.nt.sep?' class="sep"':''}><td>${r[0]}</td><td>${nv(r[1])}</td><td>${nv(r[2])}</td></tr>`).join('')}</tbody></table>
+        ${p.nt.foot?`<p class="nf">${p.nt.foot}</p>`:''}
+      </div>
+      <p class="gmp"><i>GMP</i>Fabricado en instalación con certificación GMP · Hecho en México para Perfect Genlabs de México S.A. de C.V.</p>
+    </div>
+    <div class="det-r">
+      <div><div class="det-tub">
+          <div class="frame"><div class="slot" id="detTub" data-slot="drawer" data-id="${p.id}" role="img" aria-label="Bote de ${p.full}; arrastra para girarlo">${still(p.id, true)}</div></div>
+          <div class="flip"><button type="button" data-side="0" aria-pressed="true">Ver frente</button><button type="button" data-side="1" aria-pressed="false">Ver reverso</button></div>
+          ${MODE==='3d'?'<small>Arrastra para girar</small>':''}
+        </div>${zname(i)} ${zflv(i)}<p class="den">${p.den} · ${p.net} · ${p.n} porciones</p></div>
+      <div class="buy">
+        <p class="price"><b>${money(PRICE)}</b><span>MXN · IVA incluido · envío gratis al comprar 2</span></p>
+        ${cta(i)}
+      </div>
+      <p class="ley">${LEY}</p>
+      <div class="blk"><h3>Modo de empleo</h3><p>${p.prep}${p.freq?' '+p.freq:''}</p></div>
+      <div class="blk"><h3>Ingredientes</h3><p>${p.ing}</p></div>
+      <div class="blk"><h3>Precauciones</h3>${p.warn?`<p class="warnline">${p.warn}</p>`:''}${PREC.map(t=>`<p>${t}</p>`).join('')}</div>
+    </div>`;
+  $('#det').scrollTop = 0;
+  const slot = $('#detTub');
+  $$('.flip button', $('#det')).forEach(b=>b.addEventListener('click', ()=>{
+    const back = b.dataset.side === '1';
+    $$('.flip button', $('#det')).forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
+    if(MODE !== '3d'){ $('.still', slot).src = STILL(p.id, back); }
+    document.dispatchEvent(new CustomEvent('pg:flip', {detail:{back}}));
+  }));
+  document.dispatchEvent(new CustomEvent('pg:drawer', {detail:{open:true, el:slot, id:p.id}}));
+  openDrawer($('#detail'), from);
+}
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-detail]'); if(b) openDetail(+b.dataset.detail, b); });
+</script>
+<script>
+/* 3D only when it will be used (head script): no-WebGL and reduced-motion visitors download none of it */
+if (window.__m.mode !== '3d') { const k = document.getElementById('mK'); k.textContent = 'Imágenes fijas'; document.getElementById('mT').textContent = window.__m.mode.replace(/-/g,' ');
+  document.getElementById('mM').textContent = 'Sin 3D: se ven las capturas pre-hechas del mismo bote.'; document.querySelector('[data-h="mode"]').textContent = window.__m.mode;
+  document.getElementById('tip').innerHTML = '<b>Imágenes fijas</b>: el mismo bote, pre-capturado. <b>Ver etiqueta</b>: botones Ver frente / Ver reverso.'; window.__ready = true; }
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+{
+ "U": 2,
+ "TOP": 1200,
+ "CAP": 700,
+ "letters": [
+  {
+   "char": "A",
+   "id": "A1",
+   "source": "creatina",
+   "file": "A_A1.png"
+  },
+  {
+   "char": "A",
+   "id": "A2",
+   "source": "creatina",
+   "file": "A_A2.png"
+  },
+  {
+   "char": "A",
+   "id": "A4",
+   "source": "colageno",
+   "file": "A_A4.png"
+  },
+  {
+   "char": "C",
+   "id": "C1",
+   "source": "creatina",
+   "file": "C_C1.png"
+  },
+  {
+   "char": "C",
+   "id": "C2",
+   "source": "electrolitos",
+   "file": "C_C2.png"
+  },
+  {
+   "char": "E",
+   "id": "E1",
+   "source": "creatina",
+   "file": "E_E1.png"
+  },
+  {
+   "char": "E",
+   "id": "E2",
+   "source": "electrolitos",
+   "file": "E_E2.png"
+  },
+  {
+   "char": "E",
+   "id": "E4",
+   "source": "colageno",
+   "file": "E_E4.png"
+  },
+  {
+   "char": "I",
+   "id": "I1",
+   "source": "creatina",
+   "file": "I_I1.png"
+  },
+  {
+   "char": "I",
+   "id": "I2",
+   "source": "electrolitos",
+   "file": "I_I2.png"
+  },
+  {
+   "char": "L",
+   "id": "L2",
+   "source": "electrolitos",
+   "file": "L_L2.png"
+  },
+  {
+   "char": "L",
+   "id": "L4",
+   "source": "colageno",
+   "file": "L_L4.png"
+  },
+  {
+   "char": "N",
+   "id": "N1",
+   "source": "creatina",
+   "file": "N_N1.png"
+  },
+  {
+   "char": "N",
+   "id": "N4",
+   "source": "colageno",
+   "file": "N_N4.png"
+  },
+  {
+   "char": "O",
+   "id": "O2",
+   "source": "electrolitos",
+   "file": "O_O2.png"
+  },
+  {
+   "char": "O",
+   "id": "O3",
+   "source": "electrolitos",
+   "file": "O_O3.png"
+  },
+  {
+   "char": "O",
+   "id": "O4",
+   "source": "colageno",
+   "file": "O_O4.png"
+  },
+  {
+   "char": "R",
+   "id": "R1",
+   "source": "creatina",
+   "file": "R_R1.png"
+  },
+  {
+   "char": "R",
+   "id": "R2",
+   "source": "electrolitos",
+   "file": "R_R2.png"
+  },
+  {
+   "char": "S",
+   "id": "S2",
+   "source": "electrolitos",
+   "file": "S_S2.png"
+  },
+  {
+   "char": "T",
+   "id": "T1",
+   "source": "creatina",
+   "file": "T_T1.png"
+  },
+  {
+   "char": "T",
+   "id": "T2",
+   "source": "electrolitos",
+   "file": "T_T2.png"
+  },
+  {
+   "char": "T",
+   "id": "T3",
+   "source": "electrolitos",
+   "file": "T_T3.png"
+  },
+  {
+   "char": "acute",
+   "id": "acute",
+   "source": "colageno",
+   "file": "acute_acute.png"
+  }
+ ]
+}

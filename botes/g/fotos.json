@@ -1,0 +1,461 @@
+{
+ "canvas": [
+  680,
+  800
+ ],
+ "tub_w": 548,
+ "tub_h": 685,
+ "base_y": 748,
+ "card_scale": 0.5,
+ "items": [
+  {
+   "name": "electrolitos-frente",
+   "id": "electrolitos",
+   "view": "frente",
+   "source": "linea-completa-reference.jpg",
+   "rotated": null,
+   "tilt_corrected_deg": -0.74,
+   "source_tub_px": [
+    522,
+    735
+   ],
+   "scale": 0.932,
+   "vertical_fix": 1.0,
+   "fit": "height",
+   "out_tub_px": [
+    486,
+    685
+   ],
+   "missing_pct": 4.6,
+   "mirrored_rows": 560,
+   "keystone": null,
+   "held_rows": 0,
+   "label_top_px": 309,
+   "colour": {
+    "black_in": [
+     40.0,
+     36.0,
+     14.0
+    ],
+    "white_in": [
+     222.0,
+     215.0,
+     197.0
+    ],
+    "yellow_in": [
+     216.0,
+     190.0,
+     67.0
+    ],
+    "yellow_out": [
+     238.0,
+     223.0,
+     0.0
+    ],
+    "yellow_out_bright": [
+     255.0,
+     239.0,
+     25.0
+    ]
+   },
+   "note": "Bote viejo (más alto). Su parte inferior izquierda está tapada por Colágeno sin sabor en la foto."
+  },
+  {
+   "name": "colageno-frente",
+   "id": "colageno",
+   "view": "frente",
+   "source": "linea-completa-reference.jpg",
+   "rotated": null,
+   "tilt_corrected_deg": -0.0,
+   "source_tub_px": [
+    505,
+    647
+   ],
+   "scale": 1.085,
+   "vertical_fix": 1.0,
+   "fit": "width",
+   "out_tub_px": [
+    548,
+    702
+   ],
+   "missing_pct": 0.0,
+   "mirrored_rows": 0,
+   "keystone": {
+    "left_slope": 0.227,
+    "right_slope": 0.099,
+    "shear_only": true
+   },
+   "held_rows": 3,
+   "label_top_px": 332,
+   "colour": {
+    "black_in": [
+     29.0,
+     25.0,
+     12.0
+    ],
+    "white_in": [
+     214.0,
+     210.0,
+     201.0
+    ],
+    "yellow_in": [
+     212.0,
+     181.0,
+     68.0
+    ],
+    "yellow_out": [
+     241.0,
+     220.0,
+     0.0
+    ],
+    "yellow_out_bright": [
+     255.0,
+     242.0,
+     25.0
+    ]
+   },
+   "note": "Bote en la esquina de una foto gran angular: la tapa se ve muy desde arriba. El borde izquierdo y la base tocan el borde de la foto."
+  },
+  {
+   "name": "colageno-berry-frente",
+   "id": "colageno-berry",
+   "view": "frente",
+   "source": "linea-completa-reference.jpg",
+   "rotated": null,
+   "tilt_corrected_deg": -0.0,
+   "source_tub_px": [
+    500,
+    625
+   ],
+   "scale": 1.096,
+   "vertical_fix": 1.0,
+   "fit": "width",
+   "out_tub_px": [
+    548,
+    685
+   ],
+   "missing_pct": 3.8,
+   "mirrored_rows": 325,
+   "keystone": null,
+   "held_rows": 0,
+   "label_top_px": 314,
+   "colour": {
+    "black_in": [
+     35.0,
+     29.0,
+     10.0
+    ],
+    "white_in": [
+     209.0,
+     199.0,
+     192.0
+    ],
+    "yellow_in": [
+     181.0,
+     154.0,
+     57.0
+    ],
+    "yellow_out": [
+     221.0,
+     208.0,
+     1.0
+    ],
+    "yellow_out_bright": [
+     255.0,
+     249.0,
+     26.0
+    ]
+   },
+   "note": "Recortado por el borde derecho de la foto y girado: el final del nombre queda fuera de cuadro."
+  },
+  {
+   "name": "creatina-reverso-tabla",
+   "id": "creatina",
+   "view": "reverso-tabla",
+   "source": "creatina-tabla-reference.jpg",
+   "rotated": "cw",
+   "tilt_corrected_deg": 2.2,
+   "source_tub_px": [
+    589,
+    883
+   ],
+   "scale": 0.93,
+   "vertical_fix": 0.834,
+   "fit": "box",
+   "out_tub_px": [
+    548,
+    685
+   ],
+   "missing_pct": 2.0,
+   "mirrored_rows": 835,
+   "keystone": null,
+   "held_rows": 0,
+   "label_top_px": 301,
+   "colour": {
+    "black_in": [
+     51.0,
+     49.0,
+     31.0
+    ],
+    "white_in": [
+     228.0,
+     222.0,
+     205.0
+    ],
+    "yellow_in": [
+     234.0,
+     213.0,
+     62.0
+    ],
+    "yellow_out": [
+     242.0,
+     222.0,
+     1.0
+    ],
+    "yellow_out_bright": [
+     251.0,
+     248.0,
+     27.0
+    ]
+   },
+   "note": "Tomada de lado y muy de cerca, sostenida en la mano. Rotada a vertical; la mano tapa el lado izquierdo y la base."
+  },
+  {
+   "name": "creatina-reverso-instrucciones",
+   "id": "creatina",
+   "view": "reverso-instrucciones",
+   "source": "creatina-instrucciones-reference.jpg",
+   "rotated": "cw",
+   "tilt_corrected_deg": 1.7,
+   "source_tub_px": [
+    538,
+    759
+   ],
+   "scale": 1.019,
+   "vertical_fix": 0.886,
+   "fit": "box",
+   "out_tub_px": [
+    548,
+    685
+   ],
+   "missing_pct": 13.2,
+   "mirrored_rows": 724,
+   "keystone": null,
+   "held_rows": 3,
+   "label_top_px": 313,
+   "colour": {
+    "black_in": [
+     54.0,
+     51.0,
+     35.0
+    ],
+    "white_in": [
+     229.0,
+     224.0,
+     211.0
+    ],
+    "yellow_in": [
+     227.0,
+     210.0,
+     64.0
+    ],
+    "yellow_out": [
+     233.0,
+     215.0,
+     1.0
+    ],
+    "yellow_out_bright": [
+     250.0,
+     249.0,
+     25.0
+    ]
+   },
+   "note": "Tomada de lado y muy de cerca, sostenida en la mano. La mano tapa todo el lado izquierdo; la base se pierde en el fondo oscuro."
+  },
+  {
+   "name": "electrolitos-detalle",
+   "id": "electrolitos",
+   "view": "detalle",
+   "source": "assets/new-branding/electrolitos-front-reference.jpg",
+   "size": [
+    827,
+    900
+   ],
+   "colour": {
+    "black_in": [
+     26.0,
+     25.0,
+     14.0
+    ],
+    "white_in": [
+     220.0,
+     211.0,
+     195.0
+    ],
+    "yellow_in": [
+     214.0,
+     187.0,
+     66.0
+    ],
+    "yellow_out": [
+     239.0,
+     222.0,
+     0.0
+    ],
+    "yellow_out_bright": [
+     255.0,
+     239.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "name": "colageno-detalle",
+   "id": "colageno",
+   "view": "detalle",
+   "source": "assets/new-branding/colageno-sinsabor-front-reference.jpg",
+   "size": [
+    819,
+    900
+   ],
+   "colour": {
+    "black_in": [
+     26.0,
+     24.0,
+     11.0
+    ],
+    "white_in": [
+     219.0,
+     215.0,
+     203.0
+    ],
+    "yellow_in": [
+     216.0,
+     189.0,
+     86.0
+    ],
+    "yellow_out": [
+     243.0,
+     227.0,
+     1.0
+    ],
+    "yellow_out_bright": [
+     255.0,
+     241.0,
+     21.0
+    ]
+   }
+  },
+  {
+   "name": "colageno-berry-detalle",
+   "id": "colageno-berry",
+   "view": "detalle",
+   "source": "assets/new-branding/colageno-berry-front-reference.jpg",
+   "size": [
+    825,
+    900
+   ],
+   "colour": {
+    "black_in": [
+     31.0,
+     29.0,
+     15.0
+    ],
+    "white_in": [
+     208.0,
+     199.0,
+     190.0
+    ],
+    "yellow_in": [
+     194.0,
+     169.0,
+     70.0
+    ],
+    "yellow_out": [
+     232.0,
+     218.0,
+     0.0
+    ],
+    "yellow_out_bright": [
+     255.0,
+     243.0,
+     25.0
+    ]
+   }
+  },
+  {
+   "name": "creatina-detalle",
+   "id": "creatina",
+   "view": "detalle",
+   "source": "fuentes/_validador/ref/creatina-foto.jpg",
+   "size": [
+    900,
+    443
+   ],
+   "colour": {
+    "black_in": [
+     66.0,
+     62.0,
+     39.0
+    ],
+    "white_in": [
+     233.0,
+     226.0,
+     214.0
+    ],
+    "yellow_in": [
+     235.0,
+     217.0,
+     67.0
+    ],
+    "yellow_out": [
+     242.0,
+     224.0,
+     1.0
+    ],
+    "yellow_out_bright": [
+     254.0,
+     238.0,
+     25.0
+    ]
+   }
+  },
+  {
+   "name": "creatina-parcial",
+   "id": "creatina",
+   "view": "parcial",
+   "source": "assets/new-branding/creatina-front-reference.jpg",
+   "size": [
+    405,
+    300
+   ],
+   "colour": {
+    "black_in": [
+     59.0,
+     56.0,
+     38.0
+    ],
+    "white_in": [
+     235.0,
+     229.0,
+     214.0
+    ],
+    "yellow_in": [
+     234.0,
+     217.0,
+     65.0
+    ],
+    "yellow_out": [
+     246.0,
+     234.0,
+     0.0
+    ],
+    "yellow_out_bright": [
+     255.0,
+     244.0,
+     27.0
+    ]
+   }
+  }
+ ]
+}

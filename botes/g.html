@@ -1,0 +1,492 @@
+<!-- PROTOTYPE bottle round · variant G: Foto real (throwaway, see ../BRIEF-BOTES.md). The owner's own photos, cut out and cleaned up by g/procesar.py; no WebGL. -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botes · G · Foto real</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Kanit:ital,wght@1,900&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"PGL Tina";src:url(../assets/fonts/tina.woff2) format("woff2");font-display:swap}
+:root{
+  --board:#0A0A09; --deep:#050505; --line:#2B2B28; --card:#121211; --edge:#3A3A35;
+  --y:#FCEF00; --red:#D8263A; --paper:#F1F0EA; --ink:#0B0B0A; --mute:#A4A49B; --w:#fff;
+  --ok:#7BD88F; --part:#F2B544; --no:#8A8A82;
+  --brand:'Kanit', system-ui, sans-serif;
+  --z:'PGL Tina', 'Kanit', sans-serif;
+  --bf:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --body:'Sofia Sans', system-ui, sans-serif;
+  --gut:clamp(16px, 2.8vw, 40px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --leo-sp:url(../assets/new-branding/leopard-spots.svg);
+  --leo-wr:url(../assets/new-branding/leopard-wrap.svg);
+  --foil:repeating-linear-gradient(115deg,#1B2F8F 0px,#2F6BFF 70px,#8FE6FF 110px,#3A54E8 150px,#7A5CFF 210px,#2A8FD8 260px,#1B2F8F 320px);
+  /* the same hatch the processing script bakes into the photos where the photo shows nothing */
+  --hatch:repeating-linear-gradient(135deg,#3A3A36 0 7px,#686860 7px 9px);
+  --studio:radial-gradient(120% 90% at 50% 30%,#FBFAF6 0%,#EEEDE6 55%,#DEDCD2 100%);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--board);color:var(--w);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:var(--y)}
+h1,h2,h3,p,ul,ol,figure,table{margin:0}
+ul,ol{padding:0;list-style:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1360px, 100% - 2*var(--gut));margin-inline:auto}
+.eyebrow{display:flex;align-items:center;gap:10px;font:800 14px/1 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.eyebrow::before{content:"";width:28px;height:4px;background:var(--y);flex:none}
+.hd{font:italic 900 clamp(28px,3.2vw,46px)/1 var(--brand);text-transform:uppercase;letter-spacing:-.01em;margin-top:10px}
+.hd em{font-style:inherit;color:var(--y)}
+.lede{color:#CFCFC6;max-width:70ch;margin-top:10px;font-size:15.5px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+
+/* ---------- top ---------- */
+.top{padding:22px 0 18px}
+.top .hd{font-size:clamp(30px,4vw,56px)}
+
+/* ---------- status chips ---------- */
+.st{display:inline-flex;align-items:center;gap:7px;font:800 13px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border:1px solid currentColor;white-space:nowrap}
+.st::before{content:"";width:8px;height:8px;background:currentColor;flex:none}
+.st.ok{color:var(--ok)} .st.part{color:var(--part)} .st.no{color:var(--no)}
+.hatch-key{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:#CFCFC6}
+.hatch-key i{width:22px;height:16px;background:var(--hatch);flex:none;border:1px solid #555}
+
+/* ---------- 1 · hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:22px}
+.stagebox{position:relative;width:min(100%, calc((100svh - 150px) * 680 / 800), 560px);min-width:min(100%, 300px);background:var(--studio);aspect-ratio:680/800;overflow:hidden;border:1px solid #2F2F2B;touch-action:pan-y}
+.layer{position:absolute;inset:0;width:100%;height:100%}
+.layer img{width:100%;height:100%;object-fit:contain}
+/* ground shadow: one recipe for every tub (soft ellipse + tight contact line), sized from the tub's width on the canvas */
+.tubimg{position:absolute;inset:0;--tw:.806}
+.tubimg::before,.tubimg::after{content:"";position:absolute;left:50%;transform:translate(-50%,50%);border-radius:50%;pointer-events:none}
+.tubimg::before{bottom:6.6%;width:calc(var(--tw) * 118%);height:9%;background:radial-gradient(closest-side,rgba(0,0,0,.34),rgba(0,0,0,.12) 60%,transparent)}
+.tubimg::after{bottom:6.6%;width:calc(var(--tw) * 96%);height:2.6%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.tubimg img{position:relative;z-index:1;width:100%;height:100%}
+.after{clip-path:inset(0 0 0 var(--cut,0%))}
+.before img{object-fit:cover}
+.before{display:none;clip-path:inset(0 calc(100% - var(--cut,0%)) 0 0)}
+.stagebox.cmp .before{display:block}
+.cmpbar{position:absolute;top:0;bottom:0;left:var(--cut,0%);width:2px;background:var(--y);display:none;z-index:3;pointer-events:none}
+.stagebox.cmp .cmpbar{display:block}
+.cmplbl{position:absolute;top:10px;z-index:3;font:800 12px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;background:#000;color:var(--y);padding:6px 8px;display:none}
+.stagebox.cmp .cmplbl{display:block}
+.cmplbl.l{left:10px} .cmplbl.r{right:10px}
+.noshot{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#3B3B36;padding:20px}
+.noshot svg{position:absolute;inset:0;width:100%;height:100%}
+.noshot p{position:relative;font:900 clamp(20px,2.4vw,30px)/1.05 var(--bf);text-transform:uppercase;letter-spacing:.04em;color:#22221F;background:rgba(241,240,234,.88);padding:10px 14px}
+.noshot p small{display:block;font:600 14px/1.35 var(--body);text-transform:none;letter-spacing:0;color:#45453F;margin-top:6px}
+.pair{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:18px 18px 46px}
+.pair figure{background:#000;border:1px solid #2F2F2B;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.pair img{width:100%;height:100%;object-fit:contain;min-height:0}
+.pair figcaption{font:700 12.5px/1.3 var(--body);color:#DADAD2;padding:6px 8px;background:#111}
+.rect{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:#0E0E0D}
+.rect img{max-width:100%;max-height:100%;width:auto;height:auto}
+.badge{position:absolute;left:10px;bottom:10px;z-index:4;font:800 12px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;padding:6px 8px}
+
+.panel{display:flex;flex-direction:column;gap:18px;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border:1px solid var(--edge);background:var(--card);font:800 15px/1 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:#E8E8E0;transition:background-color .15s,color .15s,border-color .15s}
+.seg button[aria-pressed="true"]{background:var(--y);color:var(--ink);border-color:var(--y)}
+.seg button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.seg button[data-empty]{color:var(--no)}
+.seg button[data-empty][aria-pressed="true"]{color:var(--ink)}
+.seg.sub button{min-height:38px;font-size:13.5px}
+.lbl{font:800 13px/1 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.pname-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pname-big .z{font-size:clamp(34px,3.6vw,48px)}
+.pname-big .net{font:800 16px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.info{border:1px solid var(--line);background:#0F0F0E;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.info p{font-size:15px;color:#D6D6CE}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}
+.info dt{color:var(--mute);font-weight:600}
+.info dd{margin:0;color:#E8E8E0;overflow-wrap:anywhere}
+.cmpctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cmpctl label{font:800 13px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.cmpctl input[type=range]{flex:1;min-width:160px;accent-color:var(--y)}
+.cmpctl[hidden]{display:none}
+
+/* ---------- 2 · line-up ---------- */
+.counter{position:relative;margin-top:22px;background:var(--studio);border:1px solid #2F2F2B;padding:clamp(10px,2vw,28px) clamp(8px,2vw,28px) 0}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.6vw,26px);align-items:end}
+.row figure{min-width:0}
+.row .tubbox{position:relative;aspect-ratio:680/800}
+.row .tubimg img{transition:transform .35s var(--ease);transform-origin:50% 93.5%}
+.row figcaption{padding:8px 2px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#22221F}
+.row figcaption b{font:900 clamp(12px,1.3vw,17px)/1.05 var(--bf);text-transform:uppercase;letter-spacing:.04em}
+.row figcaption span{font:600 clamp(11px,1vw,13.5px)/1.25 var(--body);color:#55554E}
+.row .st{font-size:11px;padding:4px 6px;background:#111;white-space:normal;text-align:left}
+.counter.raw .tubbox[data-id="electrolitos"] .tubimg img,.counter.raw .tubbox[data-id="electrolitos"] .tubimg::before,.counter.raw .tubbox[data-id="electrolitos"] .tubimg::after{scale:1.125}
+.counter.raw .tubbox[data-id="electrolitos"] .tubimg::before,.counter.raw .tubbox[data-id="electrolitos"] .tubimg::after{transform-origin:50% 100%}
+.lineup-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+
+/* ---------- 3 · C's product card (frame markup + CSS copied from round3/c.html) ---------- */
+.z{font-family:var(--z);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:0;font-kerning:normal;line-height:1.3;color:#fff;-webkit-text-stroke:var(--zs,.06em) #111;paint-order:stroke fill;display:inline-block;white-space:nowrap;padding:.08em 0 .1em}
+.z-let{font-feature-settings:"liga" 0,"rlig" 0}
+.za-t{text-shadow:-.03em 0 0 var(--red),.03em 0 0 var(--red)}
+.za-y{color:var(--y)}
+.zr{color:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:22px}
+.tile{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--card);border:1px solid var(--edge);padding:12px 12px 14px;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s var(--ease)}
+.tile:has(.see:focus-visible){border-color:var(--y)}
+.tile:active{transform:scale(.992)}
+.stage{flex:1;min-height:170px;display:flex;padding:6px;background:var(--leo-sp) 0 0/210px,var(--leo-wr) 0 0/210px,var(--foil);position:relative}
+.stage-in{flex:1;position:relative;background:var(--paper);overflow:hidden;aspect-ratio:300/290}
+/* C positions its drawn SVG at bottom 6% / height 74%; the photo canvas has margins, so the img is taller to land the
+   tub itself at the same 74% (tub = 685/800 of the canvas, base 52 px above the canvas bottom) */
+.stage-in .tubimg{left:50%;right:auto;top:auto;bottom:.6%;height:86.4%;aspect-ratio:680/800;transform:translateX(-50%);transform-origin:50% 100%;transition:transform .35s var(--ease)}
+.see{position:absolute;left:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;background:var(--ink);color:var(--y);font:800 14px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;transition:background-color .15s,color .15s}
+.see svg{width:15px;height:15px}
+.see::after{content:"→";transition:transform .2s var(--ease)}
+.see:focus-visible{background:var(--y);color:var(--ink)}
+@media (hover:hover){
+  .tile:hover{border-color:var(--y);background:#171715}
+  .tile:hover .stage-in .tubimg{transform:translateX(-50%) translateY(-6px) rotate(-2.5deg)}
+  .tile:hover .see{background:var(--y);color:var(--ink)}
+  .tile:hover .see::after{transform:translateX(3px)}
+}
+.slab{background:#000;margin-top:-4px;padding:2px 12px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;clip-path:polygon(0 6%,18% 0,46% 5%,72% 0,100% 4%,100% 100%,0 100%)}
+.slab h3{margin:0;font:inherit}
+.slab .pname{font-size:clamp(26px,2.15vw,32px);margin:0}
+.slab .flv{font-size:20px;--zs:.05em}
+.spec{font:700 14px/1.2 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:-4px}
+.spec b{color:var(--y);font-weight:800}
+.tile .st{align-self:flex-start;font-size:11.5px;padding:4px 7px}
+.view-tag{position:absolute;right:8px;bottom:8px;z-index:2;font:800 11px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;padding:5px 7px}
+
+/* ---------- 4 · inventory ---------- */
+.inv-wrap{margin-top:20px;overflow-x:auto;border:1px solid var(--line)}
+.inv{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+.inv th,.inv td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.inv thead th{font:800 13px/1.1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:#0F0F0E}
+.inv tbody th{font:800 16px/1.1 var(--bf);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.inv td{color:#D6D6CE}
+.inv td b{display:block;font:800 12.5px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.inv .ok b{color:var(--ok)} .inv .part b{color:var(--part)} .inv .no b{color:var(--no)}
+.next{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.next a{font:800 15px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;padding:10px 0;border-bottom:2px solid currentColor;text-decoration:none}
+
+/* ---------- 5 · ficha técnica ---------- */
+.ficha{background:var(--deep)}
+.ficha dl{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px 24px;margin:18px 0 0;font-size:14.5px}
+.ficha dt{font:800 14px/1.3 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ficha dd{margin:0;color:#D6D6CE}
+.ficha code{font-size:13px;color:#EDEDE5;overflow-wrap:anywhere}
+
+/* ---------- responsive ---------- */
+@media (max-width:1179px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .hero{grid-template-columns:1fr}
+  .stagebox{max-width:460px;width:100%;margin:0 auto}
+  .ficha dl{grid-template-columns:1fr;gap:2px}
+  .ficha dd{margin-bottom:10px}
+  .row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
+  .tiles{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:87%;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1 * var(--gut));padding:0 var(--gut) 4px;scroll-padding:0 var(--gut);scrollbar-width:none}
+  .tiles::-webkit-scrollbar{display:none}
+  .tile{scroll-snap-align:start;padding:10px 10px 12px;gap:8px}
+  .see{left:12px;top:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <p class="eyebrow">Ronda de botes · variante G</p>
+  <h1 class="hd">Foto <em>real</em></h1>
+  <p class="lede">Las fotos que ya tenemos de los botes, recortadas y corregidas (balance de blancos, exposición, brillo de la tapa, ruido) y llevadas al mismo tamaño. Lo que la foto no muestra no se inventa: queda marcado.</p>
+  <p class="hatch-key" style="margin-top:12px"><i aria-hidden="true"></i>No está en la foto (tapado por otro bote, por la mano o fuera de cuadro)</p>
+</header>
+
+<!-- 1 · hero -->
+<section aria-labelledby="h-hero" style="border-top:0;padding-top:8px">
+  <div class="wrap">
+    <h2 class="sr" id="h-hero">Bote grande</h2>
+    <div class="hero">
+      <div>
+        <div class="stagebox" id="stage" aria-live="polite">
+          <!-- default (no-JS) state: Electrolitos, front -->
+          <div class="layer before" id="lBefore"><img alt="" src="" hidden></div>
+          <div class="layer after tubimg" id="lAfter" style="--tw:.716"><img id="heroImg" src="g/electrolitos-frente.webp" width="680" height="800" alt="Electrolitos Citrus Punch, foto real del frente"></div>
+          <div class="cmpbar" aria-hidden="true"></div>
+          <span class="cmplbl l" aria-hidden="true">Antes</span><span class="cmplbl r" aria-hidden="true">Después</span>
+          <div class="layer" id="lOther" hidden></div>
+          <span class="badge" id="badge">Frente</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div>
+          <p class="lbl" id="lp">Producto</p>
+          <div class="seg" id="segP" role="group" aria-labelledby="lp"></div>
+        </div>
+        <div>
+          <p class="lbl" id="lv">Vista</p>
+          <div class="seg" id="segV" role="group" aria-labelledby="lv"></div>
+          <div class="seg sub" id="segB" role="group" aria-label="Panel del reverso" style="margin-top:8px" hidden></div>
+        </div>
+        <div class="pname-big" id="pname"></div>
+        <div class="info" id="info"></div>
+        <div class="cmpctl" id="cmpctl">
+          <label for="cut">Antes / después</label>
+          <input type="range" id="cut" min="0" max="100" value="0" aria-describedby="cmpdesc">
+          <span class="sr" id="cmpdesc">Desliza para ver la foto original a la izquierda y la foto procesada a la derecha.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · line-up -->
+<section aria-labelledby="h-line">
+  <div class="wrap">
+    <p class="eyebrow">Línea completa</p>
+    <h2 class="hd" id="h-line">Los cuatro, <em>mismo tamaño</em></h2>
+    <p class="lede">Todos miden 10.5 × 9 cm, así que todos quedan con el mismo diámetro en pantalla. Creatina sólo tiene foto del reverso. Electrolitos es el bote viejo, más alto: aquí está escalado a la altura de los demás.</p>
+    <div class="counter" id="counter">
+      <div class="row" id="row"></div>
+    </div>
+    <div class="lineup-ctl">
+      <span class="lbl" style="margin:0" id="le">Electrolitos</span>
+      <div class="seg sub" role="group" aria-labelledby="le" id="segE">
+        <button type="button" aria-pressed="true" data-e="fit">Igualar altura (bote nuevo)</button>
+        <button type="button" aria-pressed="false" data-e="raw">Tal cual en la foto (bote viejo)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · in C's card -->
+<section aria-labelledby="h-card">
+  <div class="wrap">
+    <p class="eyebrow">En la tarjeta de C</p>
+    <h2 class="hd" id="h-card">Tamaño <em>real</em> de tarjeta</h2>
+    <p class="lede">El marco de la tarjeta de producto de la página C, con la foto en lugar del bote dibujado.</p>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<!-- 4 · inventory -->
+<section aria-labelledby="h-inv">
+  <div class="wrap">
+    <p class="eyebrow">Qué fotos hay</p>
+    <h2 class="hd" id="h-inv">Lo que sirve y <em>lo que falta</em></h2>
+    <div class="inv-wrap" tabindex="0" role="region" aria-labelledby="h-inv">
+      <table class="inv">
+        <thead><tr><th scope="col">Producto</th><th scope="col">Frente completo</th><th scope="col">Reverso</th><th scope="col">Tapa / 3⁄4</th><th scope="col">Detalle de etiqueta</th></tr></thead>
+        <tbody id="invBody"></tbody>
+      </table>
+    </div>
+    <div class="next">
+      <a href="g/sesion-de-fotos.md">Especificación de la sesión de fotos →</a>
+      <span class="hatch-key">Cómo tomar las 4 × 9 fotos que faltan, con un celular.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · ficha técnica -->
+<footer class="ficha" aria-labelledby="h-ficha">
+  <section style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <p class="eyebrow">Ficha técnica</p>
+      <h2 class="hd" id="h-ficha" style="font-size:clamp(24px,2.4vw,34px)">Cómo está hecho</h2>
+      <dl>
+        <dt>Técnica</dt>
+        <dd>Fotos del dueño → <code>g/procesar.py</code>: recorte con rembg (isnet) + polígonos medidos a mano para separar botes y manos; silueta limpia reconstruida por filas/columnas (el bote es convexo) con espejo sobre el eje donde falta un borde; zona sin foto rellena con trama; niveles y balance de blancos con el negro del bote y las letras blancas; empuje sólo del amarillo hacia #FCEF00; brillo de la tapa comprimido; reducción de ruido y enfoque suave. Sombra de piso por CSS, la misma receta para los cuatro. Sin WebGL, sin canvas: <code>&lt;img&gt;</code> WebP con alfa.</dd>
+        <dt>Peso total</dt>
+        <dd id="ftWeight">—</dd>
+        <dt>Imágenes</dt>
+        <dd>Grande: 680 × 800 px WebP con alfa (50–70 KB). Tarjeta: 340 × 400 px (25–32 KB), con <code>srcset</code> a la grande en pantallas 2×. "Antes": 680 × 800 sin alfa, se carga sólo al usar el deslizador. Detalles: hasta 900 px.</dd>
+        <dt>Costo por cuadro</dt>
+        <dd>Ninguno en reposo: son imágenes fijas. Cambiar de producto es cambiar un <code>src</code>; el antes/después es un <code>clip-path</code>.</dd>
+        <dt>Movimiento reducido</dt>
+        <dd>Con <code>prefers-reduced-motion</code> no hay transiciones (el inclinado de la tarjeta al pasar el mouse y el cambio de escala en la línea se quitan). No hay animación que dependa de eso.</dd>
+        <dt>Sin WebGL / sin JS</dt>
+        <dd>No usa WebGL. Sin JavaScript se ve el bote grande (Electrolitos, frente); los selectores, la línea y las tarjetas necesitan JS para armarse.</dd>
+        <dt>Límite</dt>
+        <dd>La resolución útil de las fotos: el bote más grande mide ~520 px de ancho en la foto original, así que en pantallas 2× la versión grande ya está al límite.</dd>
+      </dl>
+    </div>
+  </section>
+</footer>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const LABEL_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="1.5" width="12" height="13"/><path d="M4.5 5h7M4.5 8h7M4.5 11h4"/></svg>';
+
+/* tub width on the 680 px canvas (from g/fotos.json): all 548 except Electrolitos (scaled to height) = 487 */
+const TW = { creatina:548/680, electrolitos:486/680, colageno:548/680, 'colageno-berry':548/680 };
+
+/* views: cut = processed cut-out (+ "antes"), rect = rectangular close-up, pair = two partial photos, none = no photo */
+const P = [
+  { id:'creatina', name:'Creatina', full:'Creatina sin sabor', flavor:'Sin sabor', n:60, net:'300 g', por:5, red:false,
+    line:'creatina-reverso-tabla', lineView:'Reverso',
+    views:{
+      frente:{ kind:'pair', st:'no', stT:'Sin foto completa',
+        shots:[['creatina-parcial','En la mano, de lado: se ve la tapa, el logo y “CREAT…” (parcial)'],['creatina-detalle','Detalle del nombre (sólo la parte de en medio de la etiqueta)']],
+        txt:'No hay una foto del frente completo de Creatina. Sólo una toma en la mano, de lado y cortada, y un acercamiento al nombre.',
+        src:'creatina-front-reference.jpg · _validador/ref/creatina-foto.jpg' },
+      reverso:{ kind:'cut', st:'ok', stT:'Foto usable', panels:[
+        { key:'tabla', label:'Información nutrimental', file:'creatina-reverso-tabla', alt:'Creatina, reverso: información nutrimental, foto real',
+          txt:'Tomada de lado, en la mano, a unos 25 cm. Rotada a vertical (+2.2°) y con corrección de perspectiva vertical (−17 %) para que tenga la proporción de los otros. La mano tapa el borde izquierdo de la tapa y la esquina de abajo: 2 % del bote va en trama.',
+          src:'creatina-tabla-reference.jpg', miss:'2 %' },
+        { key:'instrucciones', label:'Instrucciones', file:'creatina-reverso-instrucciones', alt:'Creatina, reverso: instrucciones de uso, foto real',
+          txt:'Misma sesión. Rotada (+1.7°) y corrección vertical −11 %. La mano tapa todo el lado izquierdo y la esquina de la tapa: 13 % del bote va en trama. La base se pierde con el fondo oscuro.',
+          src:'creatina-instrucciones-reference.jpg', miss:'13 %' } ] },
+      detalle:{ kind:'rect', st:'part', stT:'Sólo el nombre', file:'creatina-detalle', alt:'Creatina, detalle del nombre en la etiqueta',
+        txt:'Acercamiento a la palabra CREATINA. No incluye el logo, las porciones ni el contenido neto.', src:'_validador/ref/creatina-foto.jpg' } } },
+  { id:'electrolitos', name:'Electrolitos', full:'Electrolitos Citrus Punch', flavor:'Citrus Punch', n:50, net:'400 g', por:8, red:true,
+    line:'electrolitos-frente', lineView:'Frente',
+    views:{
+      frente:{ kind:'cut', st:'part', stT:'Usable, con zona tapada', file:'electrolitos-frente', alt:'Electrolitos Citrus Punch, foto real del frente',
+        txt:'De la foto de los tres botes. Es el bote viejo (más alto): escalado parejo hasta la altura de los demás, por eso se ve 11 % más angosto. Colágeno sin sabor tapa su lado izquierdo, incluida la primera "E": 5 % del bote va en trama.',
+        src:'linea-completa-reference.jpg', miss:'5 %' },
+      reverso:{ kind:'none', st:'no', stT:'Sin foto' },
+      detalle:{ kind:'rect', st:'part', stT:'Usable, cortada', file:'electrolitos-detalle', alt:'Electrolitos, acercamiento a la etiqueta',
+        txt:'Acercamiento al frente: más resolución que el bote completo, pero sin tapa ni base, y la primera "E" sigue tapada.', src:'electrolitos-front-reference.jpg' } } },
+  { id:'colageno', name:'Colágeno', full:'Colágeno sin sabor', flavor:'Sin sabor', n:30, net:'201 g', por:6.7, red:false,
+    line:'colageno-frente', lineView:'Frente',
+    views:{
+      frente:{ kind:'cut', st:'part', stT:'Usable, deformada', file:'colageno-frente', alt:'Colágeno sin sabor, foto real del frente',
+        txt:'De la foto de los tres botes, en la esquina de un gran angular: se ve muy desde arriba y los lados se inclinan (la base es más angosta que la tapa). Se le quitó la inclinación (cada fila se recorre para que el eje quede vertical); hacer los lados paralelos deformaba la tapa, así que el resto queda como está. El borde izquierdo y la base tocan el borde de la foto.',
+        src:'linea-completa-reference.jpg', miss:'0 %' },
+      reverso:{ kind:'none', st:'no', stT:'Sin foto' },
+      detalle:{ kind:'rect', st:'ok', stT:'Foto usable', file:'colageno-detalle', alt:'Colágeno sin sabor, acercamiento a la etiqueta',
+        txt:'Acercamiento de frente, nítido y casi sin deformación. No incluye la tapa ni la base.', src:'colageno-sinsabor-front-reference.jpg' } } },
+  { id:'colageno-berry', name:'Colágeno', full:'Colágeno sabor Berry', flavor:'Sabor Berry', n:30, net:'300 g', por:10, red:true,
+    line:'colageno-berry-frente', lineView:'Frente',
+    views:{
+      frente:{ kind:'cut', st:'part', stT:'Parcial', file:'colageno-berry-frente', alt:'Colágeno sabor Berry, foto real, girado a la derecha',
+        txt:'De la foto de los tres botes, cortado por el borde derecho: el bote está girado y el final de COLÁGENO y "SABOR BERRY" quedan fuera de cuadro. 4 % del bote va en trama.',
+        src:'linea-completa-reference.jpg', miss:'4 %' },
+      reverso:{ kind:'none', st:'no', stT:'Sin foto' },
+      detalle:{ kind:'rect', st:'ok', stT:'Foto usable', file:'colageno-berry-detalle', alt:'Colágeno sabor Berry, acercamiento a la etiqueta',
+        txt:'Acercamiento de frente con "SABOR BERRY" completo. No incluye la tapa ni la base.', src:'colageno-berry-front-reference.jpg' } } }
+];
+const VIEWS = [['frente','Ver frente'],['reverso','Ver reverso'],['detalle','Detalle de etiqueta']];
+
+/* product names in PGL Tina with C's letter accents (round3/c.html) */
+const ACC = { electrolitos:{cls:'za-t', idx:[4,9]}, colageno:{cls:'za-y', idx:[3,4,7]} };
+function zname(i, extra=''){
+  const a = ACC[P[i].id], s = P[i].name.toUpperCase();
+  if(!a) return `<span class="z pname ${extra}">${s}</span>`;
+  return `<span class="z z-let pname ${extra}">${[...s].map((ch,k)=>a.idx.includes(k) ? `<span class="${a.cls}">${ch}</span>` : ch).join('')}</span>`;
+}
+const zflv = i => `<span class="z flv ${P[i].red?'zr':''}">${P[i].flavor.toUpperCase()}</span>`;
+const chip = (st, t) => `<span class="st ${st}">${t}</span>`;
+/* a generic 10.5 × 9 cm tub outline on the same 680 × 800 canvas, for "no photo" states */
+const OUTLINE = `<svg viewBox="0 0 680 800" aria-hidden="true"><g fill="none" stroke="#9A9A90" stroke-width="3" stroke-dasharray="10 9">
+  <path d="M120 70 Q120 52 140 50 L540 50 Q560 52 560 70 L560 190 L566 214 L566 222 L574 236 L574 720 Q574 748 545 748 L135 748 Q106 748 106 720 L106 236 L114 222 L114 214 L120 190 Z"/>
+  <path d="M106 300 L574 300 M106 690 L574 690" stroke-dasharray="4 8"/></g></svg>`;
+
+/* ---------- 1 · hero ---------- */
+const state = { p:1, v:'frente', b:0 };
+const stage = $('#stage'), lAfter = $('#lAfter'), lBefore = $('#lBefore'), lOther = $('#lOther'), heroImg = $('#heroImg');
+const segP = $('#segP'), segV = $('#segV'), segB = $('#segB'), cut = $('#cut'), cmpctl = $('#cmpctl');
+segP.innerHTML = P.map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===state.p}">${p.full}</button>`).join('');
+function renderViews(){
+  const p = P[state.p];
+  segV.innerHTML = VIEWS.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===state.v}" ${p.views[k].kind==='none'?'data-empty':''}>${t}</button>`).join('');
+}
+function render(){
+  const p = P[state.p], v = p.views[state.v];
+  $$('[data-p]', segP).forEach(b=>b.setAttribute('aria-pressed', +b.dataset.p===state.p));
+  renderViews();
+  $('#pname').innerHTML = `${zname(state.p)}<span class="net">${p.flavor} · ${p.net}</span>`;
+  // back sub-switch (Creatina only)
+  const panels = v.panels;
+  segB.hidden = !panels;
+  if(panels) segB.innerHTML = panels.map((x,k)=>`<button type="button" data-b="${k}" aria-pressed="${k===state.b}">${x.label}</button>`).join('');
+  const one = panels ? panels[state.b] : v;
+  const isCut = v.kind === 'cut';
+  lAfter.hidden = !isCut; cmpctl.hidden = !isCut; lOther.hidden = isCut;
+  stage.classList.remove('cmp'); cut.value = 0; stage.style.setProperty('--cut','0%');
+  lBefore.firstElementChild.hidden = true; lBefore.firstElementChild.removeAttribute('src');
+  $('#badge').textContent = state.v === 'reverso' && panels ? `Reverso · ${one.label}` : VIEWS.find(x=>x[0]===state.v)[1].replace('Ver ','');
+  if(isCut){
+    heroImg.src = `g/${one.file}.webp`; heroImg.alt = one.alt;
+    lAfter.style.setProperty('--tw', TW[p.id]);
+    lBefore.dataset.src = `g/${one.file}-antes.webp`;
+  } else if(v.kind === 'rect'){
+    lOther.innerHTML = `<div class="rect"><img src="g/${v.file}.webp" alt="${v.alt}"></div>`;
+  } else if(v.kind === 'pair'){
+    lOther.innerHTML = `<div class="pair">${v.shots.map(([f,c])=>`<figure><img src="g/${f}.webp" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div>`;
+  } else {
+    lOther.innerHTML = `<div class="noshot">${OUTLINE}<p>Sin foto del reverso<small>Sólo Creatina tiene fotos del reverso (información nutrimental e instrucciones).</small></p></div>`;
+  }
+  // info box
+  const st = v.st, stT = v.stT;
+  let html = `<div>${chip(st, stT)}</div>`;
+  if(v.kind === 'none') html += `<p>No tenemos foto del reverso de ${p.full}. No se arma con la etiqueta de otro producto: cada reverso tiene su propia tabla, sus ingredientes y sus leyendas.</p><p>Hay que tomarla: ver la especificación de la sesión de fotos, abajo.</p>`;
+  else html += `<p>${one.txt}</p><dl><dt>Foto original</dt><dd>${one.src || v.src}</dd>${one.miss ? `<dt>En trama</dt><dd>${one.miss} del bote</dd>` : ''}</dl>`;
+  if(isCut && one.miss !== '0 %') html += `<p class="hatch-key"><i aria-hidden="true"></i>No está en la foto</p>`;
+  $('#info').innerHTML = html;
+}
+segP.addEventListener('click', e=>{ const b = e.target.closest('[data-p]'); if(!b) return; state.p = +b.dataset.p; state.b = 0; render(); });
+segV.addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(!b) return; state.v = b.dataset.v; state.b = 0; render(); });
+segB.addEventListener('click', e=>{ const b = e.target.closest('[data-b]'); if(!b) return; state.b = +b.dataset.b; render(); });
+cut.addEventListener('input', ()=>{
+  const img = lBefore.firstElementChild;
+  if(img.hidden){ img.src = lBefore.dataset.src; img.alt = 'Foto original sin procesar'; img.hidden = false; }
+  stage.classList.toggle('cmp', +cut.value > 0);
+  stage.style.setProperty('--cut', cut.value + '%');
+});
+render();
+
+/* ---------- 2 · line-up ---------- */
+$('#row').innerHTML = P.map((p,i)=>{ const v = p.views[p.lineView.toLowerCase()];
+  const vv = v.panels ? v.panels[0] : v;
+  return `<figure>
+    <div class="tubbox" data-id="${p.id}"><div class="tubimg" style="--tw:${TW[p.id]}"><img src="g/${p.line}.webp" width="680" height="800" alt="${p.full}, ${p.lineView.toLowerCase()}, foto real" loading="lazy"></div></div>
+    <figcaption><b>${p.full}</b><span>${p.lineView} · ${p.net}</span>${p.id==='creatina' ? chip('part','Sólo reverso') : chip(v.st, v.stT)}</figcaption>
+  </figure>`; }).join('');
+$('#segE').addEventListener('click', e=>{ const b = e.target.closest('[data-e]'); if(!b) return;
+  $$('[data-e]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  $('#counter').classList.toggle('raw', b.dataset.e === 'raw'); });
+
+/* ---------- 3 · C's cards ---------- */
+$('#tiles').innerHTML = P.map((p,i)=>{ const v = p.views[p.lineView.toLowerCase()];
+  return `<article class="tile" data-tile="${i}" aria-labelledby="tn${i}">
+    <div class="stage"><div class="stage-in"><div class="tubimg" style="--tw:${TW[p.id]}"><img src="g/${p.line}-card.webp" srcset="g/${p.line}-card.webp 340w, g/${p.line}.webp 680w" sizes="(max-width:700px) 62vw, (max-width:1179px) 30vw, 230px" width="340" height="400" alt="${p.full}, foto real" loading="lazy"></div></div>
+      <button class="see" data-detail="${i}" aria-label="Ver etiqueta de ${p.full} arriba">${LABEL_ICON}Ver etiqueta</button>
+      <span class="view-tag">${p.lineView}</span></div>
+    <div class="slab"><h3 id="tn${i}">${zname(i)}<span class="sr"> ${p.flavor}</span></h3>${zflv(i)}</div>
+    <p class="spec"><b>${p.n} porciones</b> · ${p.net} · porción ${p.por} g</p>
+    ${p.id==='creatina' ? chip('part','Sólo hay foto del reverso') : chip(v.st, v.stT)}
+  </article>`; }).join('');
+$('#tiles').addEventListener('click', e=>{
+  const t = e.target.closest('.tile'); if(!t) return;
+  const i = +t.dataset.tile; state.p = i; state.v = P[i].id === 'creatina' ? 'reverso' : 'detalle'; state.b = 0; render();
+  stage.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'});
+});
+
+/* ---------- 4 · inventory ---------- */
+const INV = {
+  creatina:[['no','No hay','Sólo una toma parcial en la mano y un acercamiento al nombre.'],['ok','Sí: tabla e instrucciones','De lado, en la mano; la mano tapa el borde izquierdo.'],['no','No hay','La tapa sólo se ve de lado en los reversos.'],['part','Sólo el nombre','Acercamiento a CREATINA.']],
+  electrolitos:[['part','Sí, con zona tapada','Bote viejo (más alto); la "E" inicial la tapa otro bote.'],['no','No hay',''],['part','Tapa de frente','En la foto de los tres; nada de 3⁄4.'],['part','Sí, cortada','Sin tapa ni base; la "E" sigue tapada.']],
+  colageno:[['part','Sí, deformada','Esquina de gran angular, vista muy desde arriba.'],['no','No hay',''],['part','Tapa desde arriba','Con brillo fuerte del termoencogible.'],['ok','Sí','Acercamiento nítido, sin tapa ni base.']],
+  'colageno-berry':[['part','Parcial','Girado y cortado por el borde de la foto.'],['no','No hay',''],['part','Tapa desde arriba','Cortada a la derecha.'],['ok','Sí','Acercamiento con SABOR BERRY completo.']]
+};
+$('#invBody').innerHTML = P.map(p=>`<tr><th scope="row">${p.full}</th>${INV[p.id].map(([s,t,d])=>`<td class="${s}"><b>${t}</b>${d}</td>`).join('')}</tr>`).join('');
+
+/* ---------- ficha: measured transfer (resource timing; same-origin files report their size) ---------- */
+function weigh(){
+  let t = 0, n = 0;
+  performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation')).forEach(r=>{ t += r.transferSize || r.encodedBodySize || 0; n++; });
+  $('#ftWeight').textContent = `${Math.round(t/1024)} KB en ${n} archivos al cargar esta página (página, fotos, PGL Tina y los fondos de leopardo de la tarjeta de C), más ~88 KB de Google Fonts que el navegador no deja medir aquí. Medido: ~595 KB en escritorio, ~510 KB en teléfono. Lo que se abre después (otros productos, reversos, detalles, "antes") se carga al pedirlo; todas las fotos de g/ juntas pesan ~1 MB.`;
+}
+addEventListener('load', ()=>setTimeout(weigh, 300));
+</script>
+</body>
+</html>

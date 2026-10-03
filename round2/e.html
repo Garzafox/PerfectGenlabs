@@ -1,0 +1,1240 @@
+<!-- PROTOTYPE round 2 variant E: Matriz — throwaway, see ../BRIEF-R2.md (updated for ../BRIEF-R3.md and ../BRIEF-R6.md: PGL Tina) -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Genlabs · Tu objetivo en una tabla</title>
+<meta name="description" content="Creatina, Electrolitos y Colágeno: cuatro botes, siete objetivos. Creados por nutriólogos, doctores y atletas en San Pedro Garza García, N. L.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Kanit:ital,wght@1,700;1,800;1,900&family=Sofia+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"PGL Tina";src:url(../assets/fonts/tina.woff2) format("woff2");font-display:swap}
+/* ===== tokens ===== */
+:root{
+  --board:#0A0A09;   /* tablero */
+  --cell:#151513;    /* casilla apagada */
+  --line:#2B2B28;    /* juntas del tablero */
+  --panel:#1C1C1A;   /* panel gris oscuro (como la etiqueta) */
+  --y:#FCEF00;       /* amarillo ácido nuevo */
+  --spot:#111111;    /* manchas */
+  --w:#FFFFFF;
+  --mute:#A4A49B;    /* texto secundario sobre negro */
+  --ink:#0B0B0A;     /* texto sobre blanco */
+  --graphite:#55554F;
+  --red:#D8263A;     /* acento Electrolitos / Berry */
+
+  --brand:'Kanit', system-ui, sans-serif;
+  --z:'PGL Tina', 'Kanit', sans-serif;
+  --board-f:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --body:'Sofia Sans', system-ui, sans-serif;
+
+  --gut:clamp(16px, 3vw, 40px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --slant:-12deg;
+}
+*,*::before,*::after{box-sizing:border-box;border-radius:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--board);color:var(--w);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.dn{font-style:normal;font-family:var(--body);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1360px, 100% - 2*var(--gut));margin-inline:auto}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.light :focus-visible{outline-color:var(--ink)}
+.skip{position:absolute;left:16px;top:-80px;z-index:60;background:var(--y);color:var(--ink);padding:10px 14px;font:700 15px var(--body)}
+.skip:focus{top:10px}
+
+/* ===== type roles ===== */
+.brandline{font:italic 900 1rem/.9 var(--brand);text-transform:uppercase;letter-spacing:-.005em}
+.eyebrow{font:700 13px/1.2 var(--board-f);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+
+/* ===== PGL Tina: product names like the tubs (whole-word logos via liga/rlig; claws ~.45em below, tall T/I/L/Á above) ===== */
+.z{font-family:var(--z);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:0;font-kerning:normal;line-height:1.3;color:#fff;-webkit-text-stroke:var(--zs,.06em) #111;paint-order:stroke fill;display:inline-block;white-space:nowrap;padding:var(--ztop,.08em) 0 var(--zdrip,.1em)}
+.z-let{font-feature-settings:"liga" 0,"rlig" 0}   /* only names with per-letter colour: a whole-word ligature can't take it */
+.za-t{text-shadow:-.03em 0 0 var(--red),.03em 0 0 var(--red)}   /* Electrolitos: red edge on the T's */
+.za-y{color:var(--y)}                                            /* Colágeno sin sabor: Á, G, O solid yellow */
+.zr{color:var(--red)}
+.zw{color:#fff}
+
+/* ===== buttons: paralelogramos ===== */
+.btn{--bg:var(--y);--fg:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:.7rem 1.4rem;background:var(--bg);color:var(--fg);text-decoration:none;font:italic 800 1rem/1 var(--brand);letter-spacing:.03em;text-transform:uppercase;transform:skewX(var(--slant));transition:transform .22s var(--ease),background-color .18s,color .18s,opacity .18s;white-space:nowrap}
+.btn>span{display:inline-flex;align-items:center;gap:.55rem;transform:skewX(12deg)}
+.btn svg{width:1.15em;height:1.15em;flex:none}
+.btn:hover{transform:skewX(var(--slant)) translateX(4px)}
+.btn:active{transform:skewX(var(--slant)) translateX(4px) scale(.96)}
+.btn--k{--bg:var(--ink);--fg:var(--y)}
+.btn[aria-disabled="true"]{opacity:.35;pointer-events:none}
+
+/* ===== header ===== */
+.top{border-bottom:1px solid var(--line);background:var(--board);position:relative;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px}
+.top-logo img{width:153px;height:42px}
+.top nav{display:flex;align-items:center;gap:28px}
+.top nav a:not(.btn){font:700 15px var(--board-f);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:3px solid transparent;transition:border-color .2s}
+.top nav a:not(.btn):hover{border-color:var(--y)}
+.top .btn{min-height:44px;padding:.55rem 1.1rem;font-size:.92rem}
+
+/* ===== intro ===== */
+.intro{padding:clamp(24px,3.4vw,44px) 0 clamp(18px,2.2vw,28px)}
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+.intro h1{font-size:clamp(2.5rem,5vw,4.7rem);margin-top:12px}
+.intro h1 .ln{display:block}
+.intro h1 em{font-style:inherit;color:var(--y)}
+.intro-side p{font-size:clamp(16px,1.25vw,18.5px);color:#DADAD2;max-width:48ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px;font:700 14px var(--board-f);letter-spacing:.08em;text-transform:uppercase}
+.legend li{display:flex;align-items:center;gap:9px}
+.sw{width:26px;height:20px;flex:none;background:var(--cell);position:relative}
+.sw--2{background:var(--leo-sp) 0 0/90px,var(--leo-wr) 0 0/90px,var(--foil)}
+.sw--1{box-shadow:inset 0 0 0 3px var(--y)}
+.sw--1::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:5px;background:var(--y);transform:translate(-50%,-50%) skewX(-24deg)}
+.sw--0::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;background:#34342F;transform:translate(-50%,-50%)}
+.sw--3{background:transparent;outline:2px dashed var(--y);outline-offset:-2px}
+
+/* ===== scoreboard ===== */
+.sb{border:1px solid var(--line);background:#050505}
+.sb-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 14px;border-bottom:1px solid var(--line);font:700 13px var(--board-f);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.sb-bar b{color:var(--y);font-weight:800;font-variant-numeric:tabular-nums}
+.sb-bar .dot{display:inline-block;width:8px;height:8px;background:var(--y);margin-right:9px;vertical-align:1px;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.sb-body{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+
+.board-wrap{position:relative;padding:4px}
+.board{display:grid;grid-template-columns:minmax(232px,1.55fr) repeat(7,minmax(0,1fr));gap:4px;position:relative}
+.mrow{display:contents}
+.g{position:relative;min-width:0}
+.g>button{width:100%;height:100%;display:flex;position:relative}
+
+/* corner */
+.corner{background:#0E0E0D;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px;gap:6px;font:700 12px/1.25 var(--board-f);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.corner span:last-child{color:var(--w)}
+
+/* column headers */
+.chb{min-height:136px;background:#121211;flex-direction:column;justify-content:flex-end;gap:10px;padding:12px 10px 11px;transition:background-color .2s,color .2s}
+.chb .gname{font:800 clamp(15px,1.2vw,18px)/1 var(--board-f);letter-spacing:.03em;text-transform:uppercase;hyphens:manual}
+.chb .cnt{font:700 12px/1 var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--y);display:flex;align-items:baseline;gap:5px}
+.cnt .pw{font-style:normal}
+.chb .cnt b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:0;min-width:.6em}
+.chb::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ease)}
+.chb.hot::before{transform:scaleX(1)}
+.chb.hot .gname{color:var(--y)}
+.chb:hover{background:#1B1B19}
+.chb.sel{background:var(--y);color:var(--ink)}
+.chb.sel .cnt,.chb.sel.hot .gname{color:var(--ink)}
+.chb.sel::before{background:var(--ink)}
+.chb .go{position:absolute;right:8px;top:9px;font:700 11px var(--board-f);letter-spacing:.12em;text-transform:uppercase;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
+.chb:hover .go,.chb:focus-visible .go{opacity:.85;transform:none}
+
+/* row headers: mini tub + Tina name */
+.rhb{min-height:130px;background:#121211;flex-direction:row;align-items:center;gap:12px;padding:8px 12px 8px 10px;transition:background-color .2s}
+.rhb .mtub{flex:none;width:44px;height:62px;display:block;transition:transform .3s var(--ease)}
+.rhb .mtub svg{width:100%;height:100%;display:block}
+.rhb .rtx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rhb .pname{font-size:clamp(22px,1.75vw,27px);transition:transform .25s var(--ease)}
+.rhb .psub{font:700 12.5px/1.1 var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.rhb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--y);transform:scaleY(0);transition:transform .28s var(--ease)}
+.rhb.hot::before{transform:scaleY(1)}
+.rhb.hot .pname{transform:translateX(4px)}
+.rhb.hot .mtub{transform:translateY(-3px) rotate(-4deg)}
+.rhb.hot .psub{color:var(--y)}
+.rhb:hover{background:#1B1B19}
+.rhb.sel .psub{color:var(--y)}
+
+/* cells */
+.cb{min-height:130px;background:var(--cell);overflow:hidden}
+.cb::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;background:#2E2E2A;transform:translate(-50%,-50%);transition:background-color .2s,box-shadow .2s}
+.cb.in::before{background:#77776E}
+.face{position:absolute;inset:0;pointer-events:none;transition:transform .14s var(--ease),filter .2s}
+.l2 .face{background:var(--leo-sp) var(--bx,0) var(--by,0)/170px,var(--leo-wr) var(--bx,0) var(--by,0)/170px,var(--foil)}
+.l1 .face{box-shadow:inset 0 0 0 3px var(--y)}
+.l1 .face::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:10px;background:var(--y);transform:translate(-50%,-50%) skewX(-24deg)}
+.l1 .face,.l2 .face{z-index:1}
+.cb.hot::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--w);z-index:3;pointer-events:none}
+.l2.hot::after{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 6px var(--w)}
+.cb:active .face{transform:scale(.9)}
+.cb.press .face,.chip.press .face{animation:press .38s var(--ease)}
+@keyframes press{0%{transform:scale(.88);filter:brightness(1.6)}100%{transform:none;filter:none}}
+.cb.pin::after{content:"";position:absolute;right:0;top:0;border:9px solid transparent;border-top-color:var(--w);border-right-color:var(--w);z-index:4}
+
+/* boot: stadium lights */
+.boot .cb:not(.on) .face,.boot .chip:not(.on) .face{opacity:0}
+.cb.on .face,.chip.on .face{animation:bulb .6s linear both}
+@keyframes bulb{0%{opacity:0}18%{opacity:1}30%{opacity:.25}48%{opacity:1}60%{opacity:.6}100%{opacity:1}}
+
+.g>button:focus-visible{outline:3px solid var(--w);outline-offset:-3px;z-index:5}
+
+/* crosshair beams */
+.beam{position:absolute;pointer-events:none;z-index:4;opacity:0;transition:top .26s var(--ease),left .26s var(--ease),width .26s var(--ease),height .26s var(--ease),opacity .2s}
+.beam.on{opacity:1}
+.beam-x{left:4px;right:4px;background:linear-gradient(rgba(252,239,0,.75),rgba(252,239,0,.75)) 0 0/100% 1px no-repeat,linear-gradient(rgba(252,239,0,.75),rgba(252,239,0,.75)) 0 100%/100% 1px no-repeat,rgba(255,255,255,.04)}
+.beam-y{top:4px;bottom:4px;background:linear-gradient(rgba(252,239,0,.75),rgba(252,239,0,.75)) 0 0/1px 100% no-repeat,linear-gradient(rgba(252,239,0,.75),rgba(252,239,0,.75)) 100% 0/1px 100% no-repeat,rgba(255,255,255,.04)}
+
+/* readout */
+.readout{background:var(--panel);border-left:1px solid var(--line);padding:18px 24px 16px;display:flex;flex-direction:column;height:0;min-height:100%;overflow-y:auto}
+.ro-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{display:inline-flex;align-items:center;gap:8px;font:800 12px/1 var(--board-f);letter-spacing:.12em;text-transform:uppercase;color:var(--w)}
+.tag .sw{width:20px;height:14px}
+.ro-body{margin-top:18px;flex:1;animation:roIn .24s var(--ease)}
+@keyframes roIn{from{opacity:0;transform:translateY(6px)}}
+.ro-name{font-size:clamp(40px,3.5vw,54px)}
+.ro-x{font:italic 800 21px/1.05 var(--brand);text-transform:uppercase;color:var(--y);margin-top:2px}
+.ro-sub{font:700 13px/1.2 var(--board-f);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.ro-k{margin-top:14px;padding-top:12px;border-top:1px solid #3A3A35}
+.ro-k .eyebrow{font-size:12px}
+.ro-k strong{display:block;font:800 23px/1.05 var(--board-f);text-transform:uppercase;letter-spacing:.02em;margin-top:5px}
+.ro-why{margin-top:10px;font-size:16.5px;line-height:1.5;color:#E6E6DE}
+.ro-diff{margin-top:12px;padding:10px 12px;border-left:4px solid var(--y);background:#141413;font-size:14.5px;line-height:1.45;color:#D8D8CF}
+.ro-diff b{font:800 12px var(--board-f);letter-spacing:.12em;text-transform:uppercase;color:var(--y);display:block;margin-bottom:3px}
+.ro-list{margin-top:14px;display:grid;gap:6px}
+.ro-list li{display:flex;align-items:center;gap:10px;font:800 17px var(--board-f);text-transform:uppercase;letter-spacing:.04em}
+.ro-list li .sw{width:20px;height:14px}
+.ro-acts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px}
+.readout .note{margin-top:12px;padding-top:10px}
+.lnk{font:800 14px/1 var(--board-f);letter-spacing:.12em;text-transform:uppercase;color:var(--y);padding:8px 0;border-bottom:2px solid currentColor;display:inline-flex;gap:8px;align-items:center;text-decoration:none}
+.lnk:hover{color:var(--w)}
+.lnk .ar{transition:transform .2s var(--ease)}
+.lnk:hover .ar{transform:translateX(4px)}
+.note{font-size:12.5px;line-height:1.4;color:var(--mute);margin-top:18px;padding-top:12px;border-top:1px solid #33332F}
+.note::before{content:"";display:inline-block;width:8px;height:8px;background:var(--y);margin-right:8px;vertical-align:1px}
+.hint{font:700 12px/1.3 var(--board-f);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:10px}
+.hint kbd{font:inherit;border:1px solid #4A4A44;padding:1px 5px;color:var(--w)}
+
+/* ===== mobile rotated board ===== */
+.rot{display:none}
+.rg{border-top:4px solid var(--board);background:#121211}
+.rg-h{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 8px;min-height:56px}
+.rg-h .gname{font:800 21px/1 var(--board-f);text-transform:uppercase;letter-spacing:.03em}
+.rg-h .cnt{font:700 12px var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--y);white-space:nowrap;display:flex;align-items:baseline;gap:5px}
+.rg-h .cnt b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.rg.sel .rg-h{background:var(--y);color:var(--ink)}
+.rg.sel .rg-h .cnt{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 14px}
+.chip{position:relative;min-height:48px;padding:9px 14px 6px;display:inline-flex;align-items:center;gap:8px;font-size:22px;line-height:1;transition:transform .14s var(--ease)}
+.chip .z{position:relative;z-index:2}
+.chip small{position:relative;z-index:2;font:800 11px/1 var(--board-f);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--y);padding:3px 5px}
+.chip .face{z-index:1}
+.chip.l2 .z{background:var(--ink);padding:.04em .22em .08em}   /* never letter straight on the leopard */
+.chip.l1 .face::after{display:none}
+.chip:active{transform:scale(.94)}
+.chip.act{outline:3px solid var(--w);outline-offset:2px}
+.mread{margin:0 14px 14px;background:var(--panel);border-left:4px solid var(--y);padding:16px}
+.mread .ro-name{font-size:38px}
+.mread .ro-body{margin-top:12px}
+
+/* ===== stack strip + WhatsApp order ===== */
+.stack{background:var(--y);color:var(--ink);margin-top:4px;scroll-margin-top:16px}
+.stack-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(250px,.95fr);gap:20px 28px;padding:24px 24px 26px;align-items:start}
+.stack .eyebrow{color:#3A3816}
+.stack h2{font-size:clamp(1.8rem,2.2vw,2.8rem);margin-top:8px;hyphens:auto;overflow-wrap:break-word}
+.stack-sum{margin-top:8px;font-size:15.5px;line-height:1.45;max-width:44ch}
+.stack .lnk{color:var(--ink);margin-top:12px}
+.stack .lnk:hover{color:#3A3816}
+.stack-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:4px}
+.sitem{background:var(--ink);color:var(--w);padding:12px 14px 12px;display:flex;flex-direction:column;gap:6px;text-align:left;min-height:150px;position:relative;transition:transform .2s var(--ease),opacity .2s}
+.stack.anim .sitem{animation:sIn .34s var(--ease) both;animation-delay:calc(var(--i) * 60ms)}
+@keyframes sIn{from{opacity:0;transform:translateY(10px)}}
+.sitem.off{opacity:.55}
+.sitem .r{display:flex;align-items:center;gap:7px;font:800 11px/1 var(--board-f);letter-spacing:.12em;text-transform:uppercase;color:var(--y)}
+.sitem .r .sw{width:16px;height:11px}
+.sitem .sn{font-size:29px;align-self:flex-start;transition:transform .2s var(--ease)}
+.sitem .sn:hover{transform:translateX(3px)}
+.sitem .w{font:600 13.5px/1.25 var(--board-f);letter-spacing:.05em;text-transform:uppercase;color:#CFCFC6}
+.sitem .cw{font-size:13.5px;line-height:1.38;color:#E2E2D9;border-top:1px solid #33332F;padding-top:6px}
+.seg{display:flex;gap:0;border:2px solid #4A4A44;align-self:flex-start}
+.seg button{font:800 12px/1 var(--board-f);letter-spacing:.08em;text-transform:uppercase;padding:7px 9px;color:#CFCFC6;transition:background-color .15s,color .15s;min-height:32px}
+.seg button[aria-checked="true"]{background:var(--y);color:var(--ink)}
+.seg button:hover:not([aria-checked="true"]){color:var(--w)}
+.qty{margin-top:auto;display:flex;align-items:center;gap:0;align-self:flex-start;border:2px solid var(--y)}
+.qty button{width:36px;height:34px;display:grid;place-items:center;font:900 20px/1 var(--board-f);color:var(--y);transition:background-color .15s,color .15s}
+.qty button:hover{background:var(--y);color:var(--ink)}
+.qty output{min-width:34px;text-align:center;font:900 20px/1 var(--board-f);font-variant-numeric:tabular-nums}
+.qty span{font:700 11px var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:0 8px 0 2px}
+.order{background:var(--ink);color:var(--w);padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.order .eyebrow{color:var(--mute)}
+.order .cnt{display:flex;align-items:baseline;gap:8px;font:800 14px var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--y)}
+.order .cnt b{font:italic 900 44px/1 var(--brand);font-variant-numeric:tabular-nums;color:var(--y)}
+.order ul{display:grid;gap:4px;font:700 14.5px/1.3 var(--board-f);letter-spacing:.05em;text-transform:uppercase;color:#E2E2D9}
+.order li{display:flex;gap:8px}
+.order li b{color:var(--y);min-width:2.2em}
+.order small{font-size:12.5px;line-height:1.35;color:var(--mute)}
+.order .btn{--bg:var(--y);--fg:var(--ink);align-self:flex-start;margin-top:2px}
+
+/* ===== ficha (clean, A-like) ===== */
+.ficha{background:#FFFFFF;color:var(--ink);padding:clamp(56px,7vw,96px) 0 clamp(56px,7vw,96px);scroll-margin-top:0}
+.ficha-head{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap}
+.ficha-head h2{font-size:clamp(2.3rem,5vw,4.4rem)}
+.ficha-head p{max-width:42ch;color:var(--graphite)}
+.ficha .eyebrow{color:var(--graphite)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border:3px solid var(--ink)}
+.tab{min-height:88px;padding:12px 16px 10px;display:flex;flex-direction:column;justify-content:center;gap:0;background:#232321;color:var(--w);border-right:3px solid var(--ink);position:relative;transition:background-color .2s,color .2s}
+.tab:last-child{border-right:0}
+.tab .z{font-size:clamp(24px,2.3vw,34px);transition:transform .2s var(--ease)}
+.tab .tp{font:700 12px/1 var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tab:hover{background:#2C2C29}
+.tab:hover .z{transform:translateX(3px)}
+.tab[aria-selected="true"]{background:var(--ink);box-shadow:inset 0 0 0 5px var(--y)}   /* name stays on black (BRIEF-R6) */
+.tab[aria-selected="true"] .tp{color:var(--y)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-13px;width:20px;height:10px;background:var(--y);transform:translateX(-50%);clip-path:polygon(0 0,100% 0,50% 100%)}
+.tab:focus-visible{outline-offset:-7px;outline-color:var(--w)}
+.tab[aria-selected="true"]:focus-visible{outline-color:var(--w)}
+
+.panel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);margin-top:44px}
+.panel.swap .tile-in svg{animation:tileIn .5s var(--ease)}
+.panel.swap .p-main>*{animation:rise .45s var(--ease) both}
+.panel.swap .p-main>*:nth-child(2){animation-delay:.04s}.panel.swap .p-main>*:nth-child(3){animation-delay:.08s}.panel.swap .p-main>*:nth-child(4){animation-delay:.12s}.panel.swap .p-main>*:nth-child(5){animation-delay:.16s}.panel.swap .p-main>*:nth-child(n+6){animation-delay:.2s}
+@keyframes tileIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.p-side{position:sticky;top:16px;align-self:start}
+.tile{background:var(--leo-sp) 0 0/240px,var(--leo-wr) 0 0/240px,var(--foil);padding:16px}
+.tile-in{background:#F3F3EF;aspect-ratio:1/1;display:grid;place-items:end center;position:relative;overflow:hidden;padding-bottom:6%}
+.tile-in svg{height:90%;width:auto;max-width:92%;transform-origin:50% 100%}
+.mu{text-transform:none}
+.tile-cap{position:absolute;left:12px;bottom:10px;font:700 11px var(--board-f);letter-spacing:.14em;text-transform:uppercase;color:var(--graphite)}
+.gmp{position:absolute;right:12px;top:12px;width:62px;height:62px;border:2px solid var(--ink);display:grid;place-items:center;text-align:center;font:800 10px/1.05 var(--board-f);letter-spacing:.06em;text-transform:uppercase;transform:rotate(-8deg)}
+.gmp b{display:block;font-size:20px;font-weight:900}
+.goalstrip{margin-top:16px;background:var(--ink);color:var(--w);padding:12px}
+.goalstrip .eyebrow{color:var(--mute);font-size:11.5px}
+.gs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.gs button{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left}
+.gs .sw{width:100%;height:30px}
+.gs .sw.sw--0::after{width:6px;height:6px}
+.gs .gl{font:700 11px/1.05 var(--board-f);letter-spacing:.04em;text-transform:uppercase;color:#CFCFC6;min-height:2.2em}
+.gs button:hover .gl{color:var(--y)}
+
+.p-slab{background:#111;color:var(--w);padding:.24em .5em .2em;display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:0 .4em;font-size:clamp(54px,7.2vw,108px);max-width:100%;
+  clip-path:polygon(0 9%,5% 0,17% 6%,29% 1%,44% 5%,58% 0,73% 6%,86% 1%,100% 8%,98% 50%,100% 93%,88% 100%,71% 95%,56% 100%,40% 94%,24% 100%,9% 95%,0 100%,2% 52%)}
+.p-name{font-size:1em;font-weight:400}
+.p-flv{font-size:max(20px,.27em);padding-bottom:.6em}
+.flv{display:flex;flex-wrap:wrap;gap:0;margin-top:16px;border:3px solid var(--ink);width:max-content;max-width:100%}
+.flv button{padding:10px 16px 9px;display:flex;flex-direction:column;gap:3px;min-height:52px;transition:background-color .15s,color .15s}
+.flv button+button{border-left:3px solid var(--ink)}
+.flv b{font:800 17px/1 var(--board-f);letter-spacing:.06em;text-transform:uppercase}
+.flv span{font:700 12px/1 var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--graphite)}
+.flv button[aria-checked="true"]{background:var(--ink);color:var(--w)}
+.flv button[aria-checked="true"] span{color:var(--y)}
+.flv button:hover:not([aria-checked="true"]){background:#F1F1EC}
+.p-tag{font:italic 800 clamp(20px,2vw,27px)/1.1 var(--brand);text-transform:uppercase;margin-top:16px;max-width:30ch}
+.p-desc{margin-top:10px;max-width:60ch;color:#2B2B28}
+.p-buy{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin-top:22px;padding-top:18px;border-top:8px solid var(--ink)}
+.price strong{display:block;font:italic 900 clamp(30px,3.2vw,44px)/1 var(--brand)}
+.price small{display:block;font-size:13px;color:var(--graphite);margin-top:5px}
+.p-buy .acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.tel{font:800 15px var(--board-f);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-bottom:3px solid var(--ink);padding:6px 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px;border-top:3px solid var(--ink)}
+.facts div{padding:10px 14px 12px 0;border-right:1px solid #CFCFC8}
+.facts div+div{padding-left:14px}
+.facts div:last-child{border-right:0}
+.facts dt{font:700 11.5px var(--board-f);letter-spacing:.14em;text-transform:uppercase;color:var(--graphite)}
+.facts dd{font:800 20px/1.15 var(--board-f);text-transform:uppercase;letter-spacing:.02em;margin-top:3px}
+.dose{margin-top:18px;background:#1C1C1A;color:var(--w);padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:start}
+.dose h3{font:900 15px/1.1 var(--board-f);letter-spacing:.14em;text-transform:uppercase;color:var(--y);padding-top:3px}
+.dose p{font-size:16.5px;line-height:1.5}
+.dose .when{grid-column:2;font:700 13px var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+
+/* nutrition table (real label values) */
+.nt-wrap{margin-top:26px}
+.nt-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;border-bottom:8px solid var(--ink);padding-bottom:6px}
+.nt-h h3{font:900 22px/1 var(--board-f);letter-spacing:.04em;text-transform:uppercase}
+.nt-h span{font:700 13px var(--board-f);letter-spacing:.1em;text-transform:uppercase;color:var(--graphite)}
+.nt{width:100%;border-collapse:collapse;font:600 15.5px/1.25 var(--board-f);letter-spacing:.03em;text-transform:uppercase}
+.nt th,.nt td{padding:7px 8px 6px 0;border-bottom:1px solid #CFCFC8;text-align:right;vertical-align:top}
+.nt thead th{font:800 12px var(--board-f);letter-spacing:.14em;color:var(--graphite);border-bottom:3px solid var(--ink)}
+.nt tbody th{text-align:left;font-weight:700;padding-right:12px}
+.nt td{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800;text-transform:none}
+.nt tr.sep th,.nt tr.sep td{border-top:3px solid var(--ink)}
+.nt tr.diff th::before{content:"";display:inline-block;width:9px;height:9px;background:var(--y);box-shadow:0 0 0 1.5px var(--ink);margin-right:8px;vertical-align:1px}
+.nt tbody tr{transition:background-color .15s}
+.nt tbody tr:hover{background:#F6F5D8}
+.nt-foot{margin-top:8px;font-size:13px;color:var(--graphite);display:flex;flex-wrap:wrap;gap:4px 16px}
+.nt-foot i{font-style:normal;display:inline-flex;align-items:center;gap:7px}
+.nt-foot i::before{content:"";width:9px;height:9px;background:var(--y);box-shadow:0 0 0 1.5px var(--ink)}
+
+.ings{margin-top:30px}
+.ings h3{font:900 15px var(--board-f);letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:8px}
+.ings h3 span{color:var(--graphite);font-weight:700}
+.ing{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid #D4D4CD;transition:background-color .2s}
+.ing:hover{background:linear-gradient(90deg,#FAF8D4,transparent 70%)}
+.ing h4{font:800 19px/1.1 var(--board-f);text-transform:uppercase;letter-spacing:.02em}
+.ing h4 small{display:block;font:600 13px/1.3 var(--body);text-transform:none;letter-spacing:0;color:var(--graphite);margin-top:4px}
+.ing p{font-size:16px;line-height:1.5}
+.ing p b{font:800 12px var(--board-f);letter-spacing:.12em;text-transform:uppercase;margin-right:6px;background:var(--y);padding:2px 5px}
+.inglist{margin-top:16px;font-size:14.5px;line-height:1.5;color:#2B2B28;max-width:75ch}
+.inglist b{font:800 12px var(--board-f);letter-spacing:.14em;text-transform:uppercase;margin-right:6px}
+.pairs{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pairs .eyebrow{color:var(--graphite);margin-right:6px}
+.pair{border:2px solid var(--ink);padding:6px 12px 3px;display:inline-flex;align-items:center;gap:10px;transition:background-color .18s,color .18s;text-align:left}
+.pair .z{font-size:22px;background:var(--ink);padding:.04em .22em .08em}   /* name on black, not on the white page */
+.pair small{font:700 11.5px/1.2 var(--board-f);letter-spacing:.08em;text-transform:uppercase;color:var(--graphite);max-width:24ch}
+.pair:hover{background:var(--ink);color:var(--w)}
+.pair:hover small{color:var(--y)}
+.warn{margin-top:20px;font-size:13.5px;line-height:1.45;color:var(--graphite);max-width:75ch}
+.ficha .note{color:var(--graphite);border-top-color:#D4D4CD}
+.ficha .note::before{background:var(--ink)}
+
+/* ===== nosotros: the leopard band ===== */
+.nos{background:var(--leo-sp) 0 0/360px,var(--leo-wr) 0 0/360px,var(--foil);padding:clamp(56px,8vw,112px) 0;color:var(--w)}
+.nos .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.lab{background:rgba(26,26,24,.92);padding:clamp(22px,3vw,40px)}
+.lab h2{font-size:clamp(2rem,3.8vw,3.4rem)}
+.lab h3{font:900 16px var(--board-f);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
+.lab p{margin-top:14px;font-size:17px;color:#E8E8E0;max-width:56ch}
+.lab p.big{font:italic 800 clamp(20px,2vw,26px)/1.15 var(--brand);text-transform:uppercase;color:var(--w)}
+.lab p.big .z{font-size:1.7em;font-style:normal;vertical-align:-.2em;--ztop:0;--zdrip:0;color:var(--y)}
+.aud{margin-top:14px;border-top:1px solid #45453F}
+.aud li{border-bottom:1px solid #45453F}
+.aud button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;width:100%;padding:14px 0;align-items:center}
+.aud strong{font:800 24px/1 var(--board-f);text-transform:uppercase;letter-spacing:.02em;transition:color .2s}
+.aud span{grid-column:1;font-size:15.5px;color:#CFCFC6}
+.aud em{grid-row:1 / span 2;grid-column:2;font:800 12px var(--board-f);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--y);white-space:nowrap;transition:transform .2s var(--ease)}
+.aud button:hover strong{color:var(--y)}
+.aud button:hover em{transform:translateX(4px)}
+
+/* ===== footer ===== */
+.foot{padding:56px 0 120px;border-top:1px solid var(--line)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:32px}
+.foot h3{font:900 14px var(--board-f);letter-spacing:.14em;text-transform:uppercase;color:var(--y);margin-bottom:10px}
+.foot p,.foot li{font-size:15.5px;color:#D4D4CC;line-height:1.6}
+.foot a{text-decoration:none;border-bottom:1px solid #55554F}
+.foot a:hover{border-color:var(--y);color:var(--w)}
+.legal{grid-column:1 / -1;border-top:1px solid var(--line);padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 28px;font-size:13.5px;color:var(--mute)}
+.legal strong{color:#E2E2DA;font-weight:500}
+
+/* ===== responsive ===== */
+@media (max-width:1240px){
+  .sb-body{grid-template-columns:minmax(0,1fr)}
+  .readout{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;overflow:visible}
+  .ro-body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:0 32px;align-items:start}
+  .ro-body>.ro-left{grid-column:1}
+  .ro-body>.ro-right{grid-column:2}
+  .stack-in{grid-template-columns:minmax(0,1fr) minmax(250px,.8fr)}
+  .stack-in .stack-list{grid-column:1 / -1;grid-row:2}
+}
+@media (max-width:980px){
+  .intro .wrap{grid-template-columns:1fr}
+  .panel{grid-template-columns:minmax(0,1fr)}
+  .p-side{position:relative;top:0;max-width:520px}
+  .foot .wrap{grid-template-columns:1fr 1fr}
+  .nos .wrap{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .board-wrap,.readout{display:none}
+  .rot{display:block;padding:0 4px 4px}
+  .top nav a:not(.btn){display:none}
+  .sb-bar .r{display:none}
+  .stack-in{grid-template-columns:1fr;padding:20px 16px 22px}
+  .stack-in .stack-list{grid-row:auto}
+  .stack-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ro-body{display:block}
+}
+@media (max-width:560px){
+  .top-logo img{width:122px;height:auto}
+  .stack-list{grid-template-columns:1fr}
+  .tab{padding:10px 8px 8px;min-height:76px;overflow:hidden}
+  .tab .z{font-size:clamp(20px,5.2vw,24px)}
+  .tab .tp{font-size:10.5px;letter-spacing:.06em}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts div:nth-child(2){border-right:0}
+  .facts div:nth-child(3){grid-column:1 / -1;padding-left:0;border-top:1px solid #CFCFC8}
+  .dose{grid-template-columns:1fr}
+  .dose .when{grid-column:1}
+  .ing{grid-template-columns:1fr}
+  .nt{font-size:14px}
+  .nt td{white-space:normal}
+  .nt-wrap{overflow-x:auto}
+  .gs .gl{font-size:9.5px}
+  .foot .wrap{grid-template-columns:1fr}
+  .p-buy .acts{width:100%}
+  .p-slab{font-size:clamp(40px,14vw,58px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+
+/* PROTOTYPE: animated metallic foil on leopard rims (spots layer + yellow wrap with rim holes + drifting gradient) */
+@property --fx{syntax:'<length>';inherits:true;initial-value:0px}
+:root{--leo-sp:url(../assets/new-branding/leopard-spots.svg);--leo-wr:url(../assets/new-branding/leopard-wrap.svg);
+  --foil:repeating-linear-gradient(115deg,#1B2F8F calc(var(--fx) + 0px),#2F6BFF calc(var(--fx) + 70px),#8FE6FF calc(var(--fx) + 110px),#3A54E8 calc(var(--fx) + 150px),#7A5CFF calc(var(--fx) + 210px),#2A8FD8 calc(var(--fx) + 260px),#1B2F8F calc(var(--fx) + 320px));
+  animation:pgl-foil 12s linear infinite}
+@keyframes pgl-foil{to{--fx:320px}}
+@media (prefers-reduced-motion:reduce){:root{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#tabla">Saltar a la tabla</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="top-logo" href="#tabla" aria-label="Perfect Genlabs, inicio"><img src="../assets/logo.png" alt="Perfect Genlabs" width="153" height="42"></a>
+    <nav aria-label="Principal">
+      <a href="#tabla">La tabla</a>
+      <a href="#ficha">Productos</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#contacto">Contacto</a>
+      <a class="btn" href="https://api.whatsapp.com/send?phone=5218180124362&amp;text=Hola,%20quiero%20asesor%C3%ADa%20para%20elegir%20mis%20suplementos" target="_blank" rel="noopener"><span><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro" aria-labelledby="h1">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Perfect Genlabs · Activa tu Gen Perfecto</p>
+        <h1 id="h1" class="brandline"><span class="ln">Tu objetivo,</span><span class="ln">en una sola <em>tabla.</em></span></h1>
+      </div>
+      <div class="intro-side">
+        <p>Creatina, Electrolitos y Colágeno en dos sabores: cuatro botes creados por nutriólogos, doctores y atletas. Cada casilla encendida es un producto que trabaja para ese objetivo. Pasa el cursor y te decimos por qué.</p>
+        <ul class="legend" aria-label="Cómo leer la tabla">
+          <li><span class="sw sw--2" aria-hidden="true"></span>Objetivo principal</li>
+          <li><span class="sw sw--1" aria-hidden="true"></span>También ayuda</li>
+          <li><span class="sw sw--0" aria-hidden="true"></span>No es su función</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="tabla" class="wrap" aria-label="Tabla de productos por objetivo" style="scroll-margin-top:12px">
+    <div class="sb">
+      <div class="sb-bar" aria-hidden="true">
+        <span><span class="dot"></span>Tabla de objetivos · 4 botes × 7 objetivos</span>
+        <span class="r"><b id="litCount">11</b> casillas encendidas</span>
+      </div>
+      <div class="sb-body">
+        <div class="board-wrap" id="boardWrap">
+          <div class="board boot" id="board" role="grid" aria-label="Productos (filas) por objetivo (columnas). Usa las flechas para moverte." aria-describedby="gridHint"></div>
+          <div class="beam beam-x" id="beamX" aria-hidden="true"></div>
+          <div class="beam beam-y" id="beamY" aria-hidden="true"></div>
+        </div>
+        <aside class="readout" id="readout" aria-live="polite" aria-label="Lectura de la casilla"></aside>
+      </div>
+      <div class="rot" id="rot" aria-label="Objetivos y productos"></div>
+    </div>
+    <p class="sr" id="gridHint">Flechas para moverte por la tabla. Enter en un objetivo arma su stack; Enter en un producto abre su ficha.</p>
+
+    <section class="stack" id="stack" aria-labelledby="stackH"></section>
+  </section>
+
+  <section class="ficha light" id="ficha" aria-labelledby="fichaH">
+    <div class="wrap">
+      <div class="ficha-head">
+        <div>
+          <p class="eyebrow">Ficha del producto</p>
+          <h2 id="fichaH" class="brandline" style="margin-top:10px">Todo lo que lleva.<br>Y por qué.</h2>
+        </div>
+        <p>Contenido, scoop, modo de empleo y la tabla nutrimental de la etiqueta, a la vista. Cada ingrediente clave con lo que hace por ti.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Productos" id="tabs"></div>
+      <div class="panel" id="panel" role="tabpanel" aria-labelledby="fichaH"></div>
+    </div>
+  </section>
+
+  <section class="nos" id="nosotros" aria-labelledby="nosH">
+    <div class="wrap">
+      <div class="lab">
+        <h3>Quiénes somos</h3>
+        <h2 id="nosH" class="brandline" style="margin-top:12px">Nutriólogos, doctores y atletas.</h2>
+        <p>Somos un grupo de profesionales que busca mejorar tu estado de salud y ayudarte a alcanzar tu objetivo físico: tonificar, aumentar masa muscular, rendir más, entre otros.</p>
+        <p class="big">Queremos ayudarte a activar ese <span class="z">“Gen Perfecto”</span> que todos tenemos.</p>
+        <p>A través de un estilo de vida saludable y suplementación. Nuestros productos son creados por expertos con amplia experiencia en el campo de la salud, y la calidad de sus ingredientes nos hace tu mejor opción.</p>
+      </div>
+      <div class="lab">
+        <h3>Nuestros productos están dirigidos a</h3>
+        <ul class="aud">
+          <li><button type="button" data-goal="piel"><strong>Hombres y mujeres…</strong><span>que buscan mejorar su estado de salud.</span><em>Ver en la tabla →</em></button></li>
+          <li><button type="button" data-goal="masa"><strong>Deportistas…</strong><span>que buscan un objetivo físico: aumento de masa muscular, tonificación, entre otros.</span><em>Ver en la tabla →</em></button></li>
+          <li><button type="button" data-goal="full"><strong>Atletas…</strong><span>que se están preparando para un evento o competencia.</span><em>Ver el día completo →</em></button></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="contacto">
+  <div class="wrap">
+    <div>
+      <img src="../assets/logo.png" alt="Perfect Genlabs" width="153" height="42">
+      <p style="margin-top:14px;max-width:34ch">Suplementos alimenticios en polvo para tu objetivo físico. Hecho en México.</p>
+    </div>
+    <div>
+      <h3>Ventas</h3>
+      <p>Gral. Porfirio Díaz 1000, Local 3,<br>Zona Los Callejones,<br>San Pedro Garza García, N. L., 66230</p>
+    </div>
+    <div>
+      <h3>Contacto</h3>
+      <ul>
+        <li><a href="https://api.whatsapp.com/send?phone=5218180124362" target="_blank" rel="noopener">WhatsApp 81-8012-4362</a></li>
+        <li><a href="tel:8180124362">Tel. 81-8012-4362</a></li>
+        <li><a href="mailto:ventas@perfectgenlabs.com.mx">ventas@perfectgenlabs.com.mx</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Síguenos</h3>
+      <ul>
+        <li><a href="https://www.facebook.com/PerfectGenlabs" target="_blank" rel="noopener">Facebook · PerfectGenlabs</a></li>
+        <li><a href="https://www.instagram.com/athleticbodiesstudio/" target="_blank" rel="noopener">Instagram · @athleticbodiesstudio</a></li>
+      </ul>
+    </div>
+    <div class="legal">
+      <strong>Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.</strong>
+      <span>© 2026 Perfect Genlabs · <a href="https://perfectgenlabs.com.mx/aviso-privacidad.html">Aviso de privacidad</a> · Precios por WhatsApp, más gastos de envío.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+const WA = 'https://api.whatsapp.com/send?phone=5218180124362&text=';
+const wa = m => WA + encodeURIComponent(m);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOTE = 'Textos educativos en revisión por nuestro equipo de nutriólogos.';
+const LEY = 'No se deje al alcance de los niños. Si es susceptible a alguno de los ingredientes evitar su consumo. Manténgase en un lugar fresco y seco. Este producto se vende por peso no por volumen. Elaborado en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo. Hecho en México para Perfect Genlabs de México S.A. de C.V.';
+
+/* ---------- data: transcribed from the tub labels, see ../_content/productos-2026.md ---------- */
+const COL_ROWS = ['Contenido energético','Proteínas','Grasas (lípidos)','Carbohidratos','Sodio','Colágeno hidrolizado','L-Lisina','Vitamina C (ácido ascórbico)','Vitamina E (tocoferol)','Magnesio','Zinc','Manganeso','Vitamina A (retinol)','Biotina','Vitamina D3 (colecalciferol)'];
+const zip = (labels, a, b) => labels.map((l,i)=>[l,a[i],b[i]]);
+const COL_EDU = [
+  {n:'Colágeno hidrolizado', s:'Bovino tipo 1 · 5 g por porción', why:'Aporta los aminoácidos con los que el cuerpo mantiene tendones, ligamentos y piel, los tejidos que el entrenamiento carga todos los días. Hidrolizado: en fragmentos pequeños que se disuelven fácil.'},
+  {n:'L-Lisina', s:'1 g por porción', why:'Aminoácido esencial que el cuerpo usa para formar y estabilizar sus propias fibras de colágeno.'},
+  {n:'Vitamina C', s:'Ácido ascórbico · 300 mg', why:'El cuerpo la necesita para formar su propio colágeno; por eso viaja junto con él en el mismo scoop.'},
+  {n:'Biotina', s:'300 µg por porción', why:'Vitamina del complejo B que participa en el mantenimiento normal de piel y cabello.'},
+  {n:'Zinc', s:'Citrato de zinc · 15 mg', why:'Mineral que participa en la reparación de tejidos y en el mantenimiento normal de piel, cabello y uñas.'},
+  {n:'Vitamina D3', s:'Colecalciferol · 10 µg', why:'Ayuda a aprovechar el calcio y participa en la función muscular normal.'}
+];
+const COL_ING_BASE = 'Colágeno hidrolizado bovino (tipo 1), L-lisina, ácido ascórbico, citrato de magnesio, acetato de tocoferol, citrato de zinc, gluconato de manganeso, acetato de retinol, biotina, colecalciferol';
+
+const P = [
+  { id:'creatina', key:'creatina', name:'Creatina', full:'Creatina sin sabor', sub:'Sin sabor · 300 g', flv:{t:'Sin sabor',c:'zw'},
+    tag:'Un solo ingrediente: 5 g de creatina monohidratada. Sin sabor.',
+    desc:'Suplemento alimenticio en polvo a base de creatina.',
+    facts:[['Contenido','300 g (0.66 lb)'],['Scoop','5 g en 236 ml'],['Porciones','60']],
+    dose:'Mezclar un scoop (5 g) en 236 ml (8 oz) de agua fría o bebida de su preferencia y agitar durante 30 segundos. Consumirse de una a dos veces por día.',
+    when:'1 a 2 veces al día',
+    nt:{por:'5 g', n:60, rows:[
+      ['Contenido energético','83.68 kJ / 20.00 kcal','1673.60 kJ / 400.00 kcal'],['Proteínas','5.00 g','100.00 g'],['Grasas (lípidos)','0.00 g','0.00 g'],
+      ['Carbohidratos','0.00 g','0.00 g'],['Sodio','0.00 mg','0.00 mg'],['Creatina monohidratada (micronizada)','5.00 g','100 g']], sep:5},
+    edu:[
+      {n:'Creatina monohidratada', s:'Micronizada · 5 g por porción', why:'Eleva la reserva de fosfocreatina del músculo, la energía inmediata de los esfuerzos cortos e intensos. Con entrenamiento, apoya la fuerza y la capacidad de repetir series pesadas.'},
+      {n:'Micronizada', s:'Partícula fina', why:'Se mezcla con facilidad en agua fría o en tu bebida, sin sabor que cambie lo que ya tomas.'}
+    ],
+    ing:'Creatina monohidratada (micronizada).',
+    figs:[['5g','Creatina','monohidratada']], base:'creatina', tub:{H:214,lid:44,fs:47} },
+  { id:'electrolitos', key:'electro', name:'Electrolitos', full:'Electrolitos Citrus Punch', sub:'Citrus Punch · 400 g', flv:{t:'Citrus Punch',c:'zr'},
+    tag:'1060 mg de electrolitos y 500 mg de taurina por scoop. Sabor Citrus Punch.',
+    desc:'Suplemento alimenticio en polvo a base de electrolitos.',
+    facts:[['Contenido','400 g (0.88 lb)'],['Scoop','8 g en 296 ml'],['Porciones','50']],
+    dose:'Mezclar un scoop (8 g) en 296 ml (10 oz) de agua fría o bebida de su preferencia y agitar durante 30 segundos. Consumirse de una a dos veces por día.',
+    when:'1 a 2 veces al día',
+    nt:{por:'8 g', n:50, rows:[
+      ['Contenido energético','51.88 kJ / 12.40 kcal','648.52 kJ / 155.00 kcal'],['Proteínas','0.00 g','0.00 g'],['Grasas (lípidos)','0.00 g','0.00 g'],
+      ['Carbohidratos','3.10 g','38.75 g'],['Sodio','800 mg','—'],['Taurina','500 mg','—'],['Potasio (cloruro de potasio)','200 mg','—'],['Magnesio (citrato de magnesio)','60 mg','—']], sep:4,
+      foot:'Sodio, taurina, potasio y magnesio: valores por porción.'},
+    edu:[
+      {n:'Sodio', s:'Cloruro de sodio · 800 mg', why:'Es el electrolito que más se pierde en el sudor. Reponerlo ayuda a retener el agua que bebes y a mantenerte hidratado en entrenos largos o con calor.'},
+      {n:'Potasio', s:'Cloruro de potasio · 200 mg', why:'Trabaja junto con el sodio en el equilibrio de líquidos y en la contracción muscular; también se va con el sudor.'},
+      {n:'Magnesio', s:'Citrato de magnesio · 60 mg', why:'Participa en la función muscular y nerviosa y en la producción de energía.'},
+      {n:'Taurina', s:'500 mg por porción', why:'Aminoácido abundante en el músculo; participa en el equilibrio de agua y minerales dentro de la célula.'}
+    ],
+    ing:'Cloruro de sodio, taurina, citrato de magnesio, cloruro de potasio, maltodextrina, saborizante natural y saborizante artificial, ácido cítrico, ácido málico, dióxido de silicio, sucralosa 210 mg/100 g y stevia 80 mg/100 g.',
+    figs:[['1060mg','Mezcla de','electrolitos'],['500mg','Taurina','']], base:'electrolitos', tub:{H:254,lid:48,fs:33.5} },
+  { id:'colageno', key:'col', name:'Colágeno', full:'Colágeno sin sabor', sub:'Sin sabor · 201 g', flv:{t:'Sin sabor',c:'zw'}, flavor:'Sin sabor',
+    tag:'5 g de colágeno hidrolizado, 300 mg de vitamina C y 300 µg de biotina. Sin sabor.',
+    desc:'Suplemento alimenticio en polvo a base de colágeno hidrolizado. Sin sabor: se mezcla en lo que ya tomas.',
+    facts:[['Contenido','201 g (0.44 lb)'],['Scoop','6.7 g en 236 ml'],['Porciones','30']],
+    dose:'Mezclar 1 scoop (6.7 g) en 236 ml (8–10 oz) de agua fría o bebida de preferencia y agitar durante 30 segundos. Consumirse de preferencia por las mañanas, una a dos veces por día.',
+    when:'Por las mañanas · 1 a 2 veces al día',
+    nt:{por:'6.7 g', n:30, rows:zip(COL_ROWS,
+      ['75.31 kJ / 18.00 kcal','4.50 g','0.00 g','0.00 g','0.00 mg','5 g','1 g','300 mg','50 mg','15 mg','15 mg','2 mg','1 000 µg','300 µg','10 µg'],
+      ['1124.41 kJ / 268.74 kcal','67.19 g','0.00 g','0.00 g','0.00 mg','77.4 g','14.9 g','4.5 g','746.5 mg','224 mg','224 mg','29.9 mg','14.9 mg','4.5 mg','149.3 µg']), sep:5},
+    edu:COL_EDU,
+    ing:COL_ING_BASE + ' y lecitina de soya.',
+    figs:[['5g','Colágeno','hidrolizado'],['300mg','Vitamina C',''],['300µg','Biotina','']], base:'colágeno hidrolizado', tub:{H:184,lid:42,fs:40} },
+  { id:'colageno-berry', key:'col', name:'Colágeno', full:'Colágeno sabor Berry', sub:'Sabor Berry · 300 g', flv:{t:'Sabor Berry',c:'zr'}, flavor:'Berry',
+    tag:'5 g de colágeno hidrolizado, 300 mg de vitamina C y 300 µg de biotina. Sabor Berry.',
+    desc:'Suplemento alimenticio en polvo a base de colágeno hidrolizado. Sabor Berry, endulzado con stevia y sucralosa.',
+    facts:[['Contenido','300 g (0.66 lb)'],['Scoop','10 g en 236 ml'],['Porciones','30']],
+    dose:'Mezclar 1 scoop (10 g) en 236 ml (8–10 oz) de agua fría o bebida de preferencia y agitar durante 30 segundos. Consumirse de preferencia por las mañanas, una a dos veces por día.',
+    when:'Por las mañanas · 1 a 2 veces al día',
+    nt:{por:'10 g', n:30, rows:zip(COL_ROWS,
+      ['95.40 kJ / 22.80 kcal','4.50 g','0.00 g','1.20 g','10.55 mg','5 g','1 g','300 mg','50 mg','15 mg','15 mg','2 mg','1 000 µg','300 µg','10 µg'],
+      ['953.95 kJ / 228.00 kcal','45.00 g','0.00 g','12.00 g','105.50 mg','50 g','10 g','3 g','500 mg','150 mg','150 mg','20 mg','10 mg','3 mg','100 µg']), sep:5},
+    edu:COL_EDU,
+    ing:COL_ING_BASE + ', saborizante natural y saborizante artificial, maltodextrina, ácido cítrico, ácido málico, goma xantana, lecitina de soya, dióxido de silicio, stevia 180 mg/100 g, sucralosa 180 mg/100 g y colorante (rojo 6, rojo 5 y amarillo 5).',
+    figs:[['5g','Colágeno','hidrolizado'],['300mg','Vitamina C',''],['300µg','Biotina','']], base:'colágeno hidrolizado', tub:{H:192,lid:42,fs:40} }
+];
+/* Tina letter accents per product (BRIEF-R6): indexes into the upper-cased name. Berry has none (plain white, whole-word logo). */
+const ACC = { electrolitos:{cls:'za-t', idx:[4,9]}, colageno:{cls:'za-y', idx:[3,4,7]} };
+const COL = [2,3];                       // the two Colágeno rows
+const other = p => p===2 ? 3 : 2;
+
+const G = [
+  { id:'fuerza', name:'Fuerza y potencia', br:'Fuerza y<br>potencia', short:'Fuerza', combo:['electro'],
+    sum:'Creatina todos los días, de uno a dos scoops. Los días de entreno, súmale Electrolitos en el mismo shaker.' },
+  { id:'masa', name:'Masa muscular', br:'Masa<br>muscular', short:'Masa', combo:['col'],
+    sum:'Creatina para rendir más en cada serie. Si entrenas pesado, Colágeno por la mañana para tendones y articulaciones.' },
+  { id:'hidra', name:'Hidratación', br:'Hidrata&shy;ción', short:'Hidrat.', combo:['creatina'],
+    sum:'Electrolitos en 296 ml de agua fría, de una a dos veces al día. La Creatina se mezcla en el mismo shaker.' },
+  { id:'calor', name:'Entrenos largos y calor', br:'Entrenos<br>largos y<br>calor', short:'Calor', combo:[],
+    sum:'Electrolitos los días que más sudas: entrenos largos, doble sesión o calor de Monterrey.' },
+  { id:'recu', name:'Recuperación', br:'Recupera&shy;ción', short:'Recup.', combo:[],
+    sum:'Colágeno por la mañana para el tejido que el entreno carga; Electrolitos para reponer lo que sudaste.' },
+  { id:'artic', name:'Articulaciones y tendones', br:'Articula&shy;ciones y<br>tendones', short:'Articul.', combo:['creatina'],
+    sum:'Colágeno cada mañana, sin sabor o Berry: es la misma fórmula. Si entrenas fuerza, súmale Creatina.' },
+  { id:'piel', name:'Piel, cabello y uñas', br:'Piel,<br>cabello<br>y uñas', short:'Piel', combo:[],
+    sum:'Colágeno por la mañana: colágeno, vitamina C, biotina y zinc en un solo scoop. Sin sabor o Berry, misma fórmula.' }
+];
+const FULL = { id:'full', name:'Día de entrenamiento completo',
+  sum:'Creatina y Electrolitos en el shaker de entreno; Colágeno por la mañana. Los tres se mezclan en agua.' };
+const COMBO = {
+  'creatina|electro':'Mismo shaker los días de entreno: los dos se mezclan en agua fría, de una a dos veces al día.',
+  'col|creatina':'Entrenar más pesado también carga más tendones y articulaciones.'
+};
+const comboWhy = (a,b) => COMBO[[a,b].sort().join('|')] || '';
+
+/* lvl 2 = objetivo principal, 1 = también ayuda. Colágeno sin sabor y Berry: misma fórmula, mismas casillas. */
+const COL_LINKS = {
+  recu: {lvl:2, ing:'Colágeno hidrolizado + vitamina C', why:'El colágeno aporta los aminoácidos de tendones y ligamentos, y la vitamina C es necesaria para que el cuerpo forme el suyo: apoyo para el tejido que el entrenamiento carga.'},
+  artic:{lvl:2, ing:'Colágeno tipo 1 + L-lisina', why:'Aporta los aminoácidos con los que el cuerpo mantiene tendones y articulaciones expuestos al entrenamiento; la L-lisina y la vitamina C participan en formar colágeno nuevo.'},
+  piel: {lvl:2, ing:'Biotina · 300 µg + zinc · 15 mg + vitamina C', why:'Biotina y zinc participan en el mantenimiento normal de piel, cabello y uñas; la vitamina C, en la formación del colágeno de la piel.'}
+};
+const L = {
+  'creatina|fuerza':{lvl:2, ing:'Creatina monohidratada · 5 g', why:'Eleva la fosfocreatina del músculo, la energía inmediata de los esfuerzos cortos e intensos. Con entrenamiento, apoya la fuerza y la potencia serie tras serie.'},
+  'creatina|masa':  {lvl:2, ing:'Creatina monohidratada · 5 g', why:'Si rindes más en cada serie, entrenas con más carga y volumen; ese estímulo, con buena alimentación, es el que construye músculo.'},
+  'electrolitos|hidra':{lvl:2, ing:'1060 mg de sodio, potasio y magnesio', why:'Son los minerales que se van con el sudor. Reponerlos junto con el agua ayuda a que tu cuerpo retenga lo que bebes y te mantengas hidratado.'},
+  'electrolitos|calor':{lvl:2, ing:'Sodio · 800 mg + taurina · 500 mg', why:'Entre más largo el entreno y más calor, más sudas y más sodio pierdes. Un scoop en 296 ml de agua repone parte de lo que se fue.'},
+  'electrolitos|recu': {lvl:1, ing:'Electrolitos + agua', why:'Después de sudar, rehidratarte con electrolitos ayuda a recuperar el líquido perdido antes de tu siguiente entreno.'}
+};
+['colageno','colageno-berry'].forEach(id=>Object.entries(COL_LINKS).forEach(([g,v])=>L[id+'|'+g]=v));
+
+const link = (p,g) => L[P[p].id+'|'+G[g].id] || null;
+const lvl = (p,g) => (link(p,g)||{}).lvl || 0;
+const inGoal = g => P.map((_,p)=>p).filter(p=>lvl(p,g)).sort((a,b)=>lvl(b,g)-lvl(a,g));
+const LV = ['No es su función','También ayuda','Objetivo principal','Combínalo'];
+const sw = l => `<span class="sw sw--${l}" aria-hidden="true"></span>`;
+const plural = n => n===1?'producto':'productos';
+const mu = s => String(s).replace(/µ/g,'<span class="mu">µ</span>');   // keep µ from becoming "M" under text-transform:uppercase
+
+/* ---------- PGL Tina name with per-product letter accents (accented names switch the word ligature off) ---------- */
+function zname(p, extra=''){
+  const a = ACC[P[p].id], s = P[p].name.toUpperCase();
+  if(!a) return `<span class="z ${extra}">${s}</span>`;
+  return `<span class="z z-let ${extra}">${[...s].map((ch,i)=>a.idx.includes(i) ? `<span class="${a.cls}">${ch}</span>` : ch).join('')}</span>`;
+}
+
+/* ---------- drawn tub (one component, per-product data; shared scale) ---------- */
+let UID = 0;
+function rng(seed){ let s = seed*9301+49297; return ()=>((s = (s*9301+49297)%233280)/233280); }
+function tub(p, mini){
+  const d = P[p], t = d.tub, u = 't'+(UID++), r = rng(p+3);
+  const bottom = 330, top = bottom - t.H, lidTop = top - t.lid;
+  const lt = top + 10, lb = bottom - 12, Lh = lb - lt, fs = t.fs;
+  /* Tina: ink reaches ~.98fs above the baseline (Á, tall T/I/L) and ~.45fs below (claws): the slab holds both */
+  const slabH = 36 + 1.48*fs, need = 30 + slabH + 22 + 15, extra = Math.max(0, Lh - need);
+  const rowY = lt + 4 + extra*.12, sTop = rowY + 28 + extra*.38, sBot = sTop + slabH;
+  const nameY = sTop + 5 + 1.0*fs, figY = nameY + .47*fs + 12, labY = figY + 8;
+  const jag = (y0, y1) => { const pts=[]; for(let i=0;i<=12;i++){ pts.push(`${(22+i*196/12).toFixed(1)},${(y0 + (r()-.5)*6).toFixed(1)}`); } for(let i=12;i>=0;i--){ pts.push(`${(22+i*196/12).toFixed(1)},${(y1 + (r()-.5)*6).toFixed(1)}`); } return pts.join(' '); };
+  const a = ACC[d.id], S = d.name.toUpperCase();
+  /* plain names keep the whole-word logo (liga); per-letter colour needs single letters */
+  const spans = !a ? S : [...S].map((ch,i)=> a.idx.includes(i)
+     ? (a.cls==='za-t' ? `<tspan fill="#fff" stroke="#D8263A" stroke-width="${(fs*.045).toFixed(2)}">${ch}</tspan>` : `<tspan fill="#FCEF00">${ch}</tspan>`)
+     : `<tspan>${ch}</tspan>`).join('');
+  const zf = `font-family="PGL Tina, Kanit, sans-serif" style="font-kerning:normal;letter-spacing:0${a?';font-feature-settings:\'liga\' 0,\'rlig\' 0':''}"`;
+  const sf = 'font-family="Sofia Sans, sans-serif" font-weight="800"';
+  const bf = 'font-family="Big Shoulders Display, Arial Narrow, sans-serif" font-weight="800"';   /* small tub copy: Tina is for 20 px and up */
+  let figs = '', small = '';
+  if(!mini){
+    const xs = d.figs.length===1 ? [40] : d.figs.length===2 ? [32,92] : [30,70,110];
+    figs = d.figs.map((f,i)=>`<text x="${xs[i]}" y="${figY.toFixed(1)}" ${sf} font-size="12" fill="#fff">${f[0].replace(/(mg|g|µg)$/,'<tspan font-size="7.5">$1</tspan>')}</text>
+      <text x="${xs[i]}" y="${labY.toFixed(1)}" ${bf} font-size="6" letter-spacing=".2" fill="#FCEF00">${f[1].toUpperCase()}</text>${f[2]?`<text x="${xs[i]}" y="${(labY+6).toFixed(1)}" ${bf} font-size="6" letter-spacing=".2" fill="#FCEF00">${f[2].toUpperCase()}</text>`:''}`).join('')
+      + `<text x="211" y="${(figY+2).toFixed(1)}" text-anchor="end" ${bf} font-size="10" letter-spacing=".3" fill="${d.flv.c==='zr'?'#D8263A':'#fff'}">${d.flv.t.toUpperCase()}</text>`;
+    const sy = sBot + 13 + extra*.5;   /* sub-labels on their own black band, a strip of leopard above it */
+    const band = `${22},${(sy-8).toFixed(1)} ${[...Array(13)].map((_,i)=>`${(22+i*196/12).toFixed(1)},${(sy-8+(r()-.5)*5).toFixed(1)}`).join(' ')} 218,${lb} 22,${lb}`;
+    small = `<polygon points="${band}" fill="#111"/><polygon points="172,${(rowY-1).toFixed(1)} 216,${(rowY+1).toFixed(1)} 214,${(rowY+29).toFixed(1)} 175,${(rowY+27).toFixed(1)}" fill="#111"/>
+      <g transform="translate(30 ${(rowY+2).toFixed(1)})"><polygon points="4,0 70,0 66,21 0,21" fill="#111"/><image href="../assets/logo.png" x="6" y="2.5" width="58" height="16"/></g>
+      <text x="211" y="${(rowY+17).toFixed(1)}" text-anchor="end" font-family="Kanit, sans-serif" font-style="italic" font-weight="900" font-size="19" fill="#fff" stroke="#111" stroke-width="3.4" paint-order="stroke">${d.nt.n}</text>
+      <text x="211" y="${(rowY+24).toFixed(1)}" text-anchor="end" ${sf} font-size="5.4" fill="#fff" stroke="#111" stroke-width="1.6" paint-order="stroke">PORCIONES</text>
+      <g ${sf} font-size="7.2" fill="#fff" stroke="#111" stroke-width="2.2" paint-order="stroke" text-anchor="middle">
+        <text x="120" y="${sy.toFixed(1)}">SUPLEMENTO ALIMENTICIO EN POLVO</text>
+        <text x="120" y="${(sy+9).toFixed(1)}">A BASE DE ${d.base.toUpperCase()}</text>
+        <text x="120" y="${(lb-4).toFixed(1)}" font-size="6.4">CONT. NET ${d.facts[0][1]}</text></g>`;
+  }
+  return `<svg viewBox="0 20 240 320" ${mini?'aria-hidden="true" focusable="false"':`role="img" aria-label="Ilustración del bote de ${d.full}: ${d.facts[0][1]}, ${d.nt.n} porciones"`}>
+  <defs>
+    <pattern id="${u}p" patternUnits="userSpaceOnUse" width="120" height="120" x="${p*37}" y="${p*23}"><rect width="120" height="120" fill="#FCEF00"/><image href="../assets/new-branding/leopard-tile.svg" width="120" height="120"/></pattern>
+    <linearGradient id="${u}c" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".15" stop-color="#000" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".08"/><stop offset=".82" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="332" rx="108" ry="6" fill="#000" opacity=".16"/>
+  <rect x="22" y="${lidTop}" width="196" height="${t.lid}" fill="#161616"/>
+  <g stroke="#232323" stroke-width="2">${Array.from({length:31},(_,i)=>`<line x1="${26+i*6.2}" y1="${lidTop+3}" x2="${26+i*6.2}" y2="${top-6}"/>`).join('')}</g>
+  <rect x="22" y="${lidTop}" width="196" height="2.5" fill="#2E2E2E"/>
+  <rect x="24" y="${top-4}" width="192" height="4" fill="#050505"/>
+  <rect x="20" y="${top}" width="200" height="${t.H}" fill="#121212"/>
+  <rect x="20" y="${lt}" width="200" height="${Lh}" fill="url(#${u}p)"/>
+  <polygon points="${jag(sTop, sBot)}" fill="#111"/>
+  <text x="120" y="${nameY.toFixed(1)}" text-anchor="middle" ${zf} font-size="${fs}" fill="#111" stroke="#111" stroke-width="${(fs*.15).toFixed(2)}" stroke-linejoin="round">${S}</text>
+  <text x="120" y="${nameY.toFixed(1)}" text-anchor="middle" ${zf} font-size="${fs}" fill="#fff"${a?' data-kern':''}>${spans}</text>
+  ${figs}${small}
+  <rect x="20" y="${lidTop}" width="200" height="${bottom-lidTop}" fill="url(#${u}c)"/>
+</svg>`;
+}
+
+/* SVG breaks kerning at every tspan, and Tina leans on kerning: pin each accented letter to the x of the
+   unbroken outline layer drawn right under it (re-run after the font loads, on render and on resize) */
+function kernTubs(root=document){
+  root.querySelectorAll('text[data-kern]').forEach(t=>{
+    const ref = t.previousElementSibling;
+    let n = 0; try { n = ref.getComputedTextLength() ? ref.getNumberOfChars() : 0; } catch(e){}
+    if(!n || n!==t.children.length) return;
+    t.setAttribute('text-anchor','start');
+    [...t.children].forEach((ts,i)=>ts.setAttribute('x', ref.getStartPositionOfChar(i).x.toFixed(2)));
+  });
+}
+
+/* ---------- state ---------- */
+const S = { hot:null, pin:{r:1,c:1}, goal:0, prod:0, flavor:2, qty:{creatina:1, electro:1, col:1} };
+
+/* ---------- build board ---------- */
+const board = document.getElementById('board');
+const nav = [];   // nav[r][c] -> button (r 0 = headers, c 0 = row headers)
+let html = '<div class="mrow" role="row"><div class="g corner" role="columnheader"><span>Objetivo →</span><span>Producto <i class="dn">↓</i></span></div>';
+G.forEach((g,c)=>{
+  const n = inGoal(c).length;
+  html += `<div class="g" role="columnheader"><button type="button" class="chb" data-r="0" data-c="${c+1}" tabindex="-1" aria-label="${g.name}: ${n} ${plural(n)}. Ver stack.">
+    <span class="go" aria-hidden="true">Stack <i class="dn">↓</i></span>
+    <span class="gname">${g.br}</span>
+    <span class="cnt"><b data-n="${n}">${n}</b><i class="pw">${plural(n)}</i></span></button></div>`;
+});
+html += '</div>';
+P.forEach((p,r)=>{
+  html += `<div class="mrow" role="row"><div class="g" role="rowheader"><button type="button" class="rhb" data-r="${r+1}" data-c="0" tabindex="-1" aria-label="${p.full}, ${p.facts[0][1]}. Ver ficha.">
+    <span class="mtub">${tub(r,true)}</span><span class="rtx"><span class="pname">${zname(r)}</span><span class="psub">${p.sub}</span></span></button></div>`;
+  G.forEach((g,c)=>{
+    const l = lvl(r,c);
+    html += `<div class="g" role="gridcell"><button type="button" class="cb l${l}" data-r="${r+1}" data-c="${c+1}" tabindex="-1"
+      style="--bx:${-(c*53+r*31)%170}px;--by:${-(r*67+c*19)%170}px"
+      aria-label="${p.full} para ${g.name}: ${LV[l]}"><span class="face"></span></button></div>`;
+  });
+  html += '</div>';
+});
+board.innerHTML = html;
+kernTubs(board);
+board.querySelectorAll('button').forEach(b=>{
+  const r=+b.dataset.r, c=+b.dataset.c;
+  (nav[r] ||= [])[c] = b;
+});
+nav[1][1].tabIndex = 0;
+let focusRC = {r:1,c:1};
+
+/* ---------- beams / crosshair ---------- */
+const wrapEl = document.getElementById('boardWrap');
+const bx = document.getElementById('beamX'), by = document.getElementById('beamY');
+function placeBeams(r,c){
+  const W = wrapEl.getBoundingClientRect();
+  if(r>0){ const e = nav[r][0].getBoundingClientRect(); bx.style.top = (e.top-W.top)+'px'; bx.style.height = e.height+'px'; bx.classList.add('on'); } else bx.classList.remove('on');
+  if(c>0){ const e = nav[0][c].getBoundingClientRect(); by.style.left = (e.left-W.left)+'px'; by.style.width = e.width+'px'; by.classList.add('on'); } else by.classList.remove('on');
+}
+function setHot(r,c){
+  board.querySelectorAll('.hot,.in').forEach(e=>e.classList.remove('hot','in'));
+  S.hot = {r,c};
+  if(r>0) nav[r][0].classList.add('hot');
+  if(c>0) nav[0][c].classList.add('hot');
+  for(let i=1;i<=G.length;i++) if(r>0) nav[r][i].classList.add('in');
+  for(let i=1;i<=P.length;i++) if(c>0) nav[i][c].classList.add('in');
+  if(r>0 && c>0) nav[r][c].classList.add('hot');
+  renderReadout(r,c);
+  placeBeams(r,c);
+}
+function clearHot(){ const p=S.pin; setHot(p.r,p.c); }
+
+/* ---------- readout ---------- */
+const readout = document.getElementById('readout');
+const colDiff = p => `<p class="ro-diff"><b>Misma fórmula que ${p===2?'Berry':'sin sabor'}</b>Igual por scoop. Cambia el sabor, el scoop (${p===2?'6.7 g vs 10 g':'10 g vs 6.7 g'}) y el bote (${p===2?'201 g vs 300 g':'300 g vs 201 g'}).</p>`;
+function roHTML(r,c){
+  let head='', left='', right='';
+  if(r>0 && c>0){
+    const p=r-1, g=c-1, k=link(p,g), l=k?k.lvl:0;
+    head = `<span class="tag">${sw(l)}${LV[l]}</span>`;
+    left = `<p class="ro-name">${zname(p)}</p><p class="ro-x">× ${G[g].name}</p><p class="ro-sub">${P[p].sub}</p>`;
+    if(k){
+      right = `<div class="ro-k"><p class="eyebrow">Ingrediente clave</p><strong>${mu(k.ing)}</strong></div>
+        <p class="ro-why" data-review="nutriologo">${k.why}</p>${COL.includes(p)?colDiff(p):''}`;
+    } else {
+      const alt = inGoal(g).map(i=>P[i].full);
+      right = `<p class="ro-why" style="margin-top:20px">${P[p].full} no está pensado para ${G[g].name.toLowerCase()}. Para eso, la tabla enciende: <strong style="color:var(--y)">${alt.join(', ')}</strong>.</p>`;
+    }
+    right += `<div class="ro-acts"><button type="button" class="lnk" data-act="prod" data-p="${p}">Ver ficha <span class="ar">→</span></button>
+      <button type="button" class="lnk" data-act="goal" data-g="${g}">Stack ${G[g].name} <span class="ar dn">↓</span></button></div>`;
+  } else if(r>0){
+    const p=r-1, gs=G.map((_,g)=>g).filter(g=>lvl(p,g)).sort((a,b)=>lvl(p,b)-lvl(p,a));
+    head = `<span class="tag">Producto · Precio por WhatsApp</span>`;
+    left = `<p class="ro-name">${zname(p)}</p><p class="ro-sub">${P[p].sub}</p><p class="ro-x" style="font-size:18px;margin-top:10px">${mu(P[p].tag)}</p>`;
+    right = `<ul class="ro-list">${gs.map(g=>`<li>${sw(lvl(p,g))}${G[g].name}</li>`).join('')}</ul>${COL.includes(p)?colDiff(p):''}
+      <div class="ro-acts"><button type="button" class="lnk" data-act="prod" data-p="${p}">Ver ficha completa <span class="ar">→</span></button></div>`;
+  } else if(c>0){
+    const g=c-1, ps=inGoal(g);
+    head = `<span class="tag">Objetivo · ${ps.length} ${plural(ps.length)}</span>`;
+    left = `<p class="ro-name brandline" style="font-size:clamp(30px,2.6vw,40px)">${G[g].name}</p>`;
+    right = `<ul class="ro-list">${ps.map(p=>`<li>${sw(lvl(p,g))}${P[p].full}</li>`).join('')}</ul>
+      <p class="ro-why" data-review="nutriologo">${G[g].sum}</p>
+      <div class="ro-acts"><button type="button" class="lnk" data-act="goal" data-g="${g}">Armar este stack <span class="ar dn">↓</span></button></div>`;
+  }
+  return {head,left,right};
+}
+function renderReadout(r,c){
+  const o = roHTML(r,c);
+  readout.innerHTML = `<div class="ro-head"><span class="eyebrow">Lectura</span>${o.head}</div>
+    <div class="ro-body"><div class="ro-left">${o.left}</div><div class="ro-right">${o.right}</div></div>
+    <p class="hint">Teclado: <kbd>flechas</kbd> para moverte · <kbd>Enter</kbd> para fijar</p>
+    <p class="note">${NOTE}</p>`;
+}
+
+/* ---------- board events ---------- */
+board.addEventListener('pointerover', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const r=+b.dataset.r, c=+b.dataset.c;
+  if(!S.hot || S.hot.r!==r || S.hot.c!==c) setHot(r,c);
+});
+wrapEl.addEventListener('pointerleave', ()=>{ if(!board.contains(document.activeElement)) clearHot(); });
+board.addEventListener('focusin', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const r=+b.dataset.r, c=+b.dataset.c;
+  nav[focusRC.r][focusRC.c].tabIndex = -1; b.tabIndex = 0; focusRC = {r,c};
+  setHot(r,c);
+});
+board.addEventListener('focusout', e=>{ if(!board.contains(e.relatedTarget)) setTimeout(()=>{ if(!board.contains(document.activeElement) && !wrapEl.matches(':hover')) clearHot(); },0); });
+board.addEventListener('keydown', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  let r=+b.dataset.r, c=+b.dataset.c;
+  const maxR=P.length, maxC=G.length;
+  const k=e.key;
+  if(k==='ArrowRight') c=Math.min(maxC,c+1);
+  else if(k==='ArrowLeft') c=Math.max(r===0?1:0,c-1);
+  else if(k==='ArrowDown') r=Math.min(maxR,r+1);
+  else if(k==='ArrowUp') r=Math.max(c===0?1:0,r-1);
+  else if(k==='Home') c = e.ctrlKey ? (r=1,1) : (r===0?1:0);
+  else if(k==='End') c = e.ctrlKey ? (r=maxR,maxC) : maxC;
+  else return;
+  e.preventDefault();
+  nav[r][c] && nav[r][c].focus();
+});
+board.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const r=+b.dataset.r, c=+b.dataset.c;
+  if(r===0){ setGoal(c-1, true); }
+  else if(c===0){ setProduct(r-1, true); }
+  else {
+    board.querySelectorAll('.pin').forEach(x=>x.classList.remove('pin'));
+    b.classList.add('pin'); S.pin={r,c};
+    b.classList.remove('press'); void b.offsetWidth; b.classList.add('press');
+    setHot(r,c);
+    if(COL.includes(r-1)) S.flavor = r-1;
+    setGoal(c-1,false);
+  }
+});
+readout.addEventListener('click', onAct);
+function onAct(e){
+  const a = e.target.closest('[data-act]'); if(!a) return;
+  if(a.dataset.act==='prod') setProduct(+a.dataset.p, true);
+  if(a.dataset.act==='goal') setGoal(+a.dataset.g, true);
+}
+addEventListener('resize', ()=>{ if(S.hot) placeBeams(S.hot.r,S.hot.c); kernTubs(); });
+if(window.ResizeObserver) new ResizeObserver(()=>{ if(S.hot) placeBeams(S.hot.r,S.hot.c); }).observe(board);
+
+/* ---------- mobile rotated board ---------- */
+const rot = document.getElementById('rot');
+rot.innerHTML = G.map((g,gi)=>{
+  const ps = inGoal(gi);
+  return `<div class="rg" data-g="${gi}">
+    <button type="button" class="rg-h" data-act="goal" data-g="${gi}" aria-label="${g.name}: ${ps.length} ${plural(ps.length)}. Ver stack.">
+      <span class="gname">${g.name}</span><span class="cnt"><b data-n="${ps.length}">${ps.length}</b><i class="pw">${plural(ps.length)}</i> <i class="dn">↓</i></span></button>
+    <div class="chips">${ps.map(p=>`<button type="button" class="chip l${lvl(p,gi)}" data-p="${p}" data-g="${gi}" aria-expanded="false"
+      style="--bx:${-(gi*53+p*31)%170}px;--by:${-(p*67)%170}px" aria-label="${P[p].full}: ${LV[lvl(p,gi)]}. Ver por qué."><span class="face"></span>${zname(p)}${COL.includes(p)?`<small>${P[p].flavor}</small>`:''}</button>`).join('')}</div>
+    <div class="mslot"></div></div>`;
+}).join('');
+rot.addEventListener('click', e=>{
+  const ch = e.target.closest('.chip');
+  if(ch){
+    const p=+ch.dataset.p, g=+ch.dataset.g, slot=ch.closest('.rg').querySelector('.mslot');
+    const open = ch.classList.contains('act');
+    rot.querySelectorAll('.chip.act').forEach(x=>{x.classList.remove('act');x.setAttribute('aria-expanded','false')});
+    rot.querySelectorAll('.mslot').forEach(s=>s.innerHTML='');
+    ch.classList.remove('press'); void ch.offsetWidth; ch.classList.add('press');
+    if(!open){
+      ch.classList.add('act'); ch.setAttribute('aria-expanded','true');
+      const o = roHTML(p+1,g+1);
+      slot.innerHTML = `<div class="mread" aria-live="polite"><div class="ro-head"><span class="eyebrow">Por qué</span>${o.head}</div><div class="ro-body">${o.left}${o.right}</div><p class="note">${NOTE}</p></div>`;
+    }
+    return;
+  }
+  onAct(e);
+});
+
+/* ---------- stack + WhatsApp order ---------- */
+const stackEl = document.getElementById('stack');
+const KP = { creatina:()=>0, electro:()=>1, col:()=>S.flavor };
+const keyOf = p => P[p].key;
+let lastBotes = 0;
+function stackItems(g){
+  if(g==='full') return [{k:'creatina',l:2,role:'Shaker de entreno'},{k:'electro',l:2,role:'Shaker de entreno'},{k:'col',l:2,role:'Por la mañana'}];
+  const out = [];
+  inGoal(g).forEach(p=>{ const k=keyOf(p); if(!out.some(x=>x.k===k)) out.push({k,l:lvl(p,g)}); });
+  const mainK = out[0] && out[0].k;
+  G[g].combo.forEach(k=>{ if(!out.some(x=>x.k===k)) out.push({k,l:3,why:comboWhy(mainK,k)}); });
+  return out;
+}
+function setGoal(g, scroll){
+  S.goal = g;
+  nav[0].forEach((b,i)=>{ if(b) b.classList.toggle('sel', i===g+1); });
+  rot.querySelectorAll('.rg').forEach(x=>x.classList.toggle('sel', +x.dataset.g===g));
+  renderStack(true);
+  if(scroll) stackEl.scrollIntoView({behavior:RM?'auto':'smooth', block:'nearest'});
+}
+function renderStack(anim){
+  const g = S.goal, gd = g==='full' ? FULL : G[g], items = stackItems(g);
+  stackEl.classList.toggle('anim', !!anim && !RM);
+  stackEl.innerHTML = `<div class="stack-in">
+    <div><p class="eyebrow">Tu stack para</p><h2 id="stackH" class="brandline">${gd.name}</h2><p class="stack-sum" data-review="nutriologo">${gd.sum}</p>
+      ${g==='full' ? `<button type="button" class="lnk" data-full="0">Volver a la tabla <span class="ar dn">↑</span></button>`
+                   : `<button type="button" class="lnk" data-full="1">Ver el día de entrenamiento completo <span class="ar">→</span></button>`}</div>
+    <div class="stack-list">${items.map((it,i)=>{
+      const p = KP[it.k](), q = S.qty[it.k];
+      return `<div class="sitem${q?'':' off'}" style="--i:${i}" data-k="${it.k}">
+        <span class="r">${sw(it.l)}${it.role || LV[it.l]}</span>
+        <button type="button" class="sn" data-p="${p}" aria-label="${P[p].full}: ver ficha">${zname(p)}</button>
+        ${it.k==='col' ? `<div class="seg" role="radiogroup" aria-label="Sabor de Colágeno">${COL.map(c=>`<button type="button" role="radio" aria-checked="${c===p}" data-flv="${c}">${P[c].sub}</button>`).join('')}</div>`
+                       : `<span class="w">${P[p].sub}</span>`}
+        <span class="w">${P[p].when}</span>
+        ${it.why ? `<p class="cw" data-review="nutriologo">${it.why}</p>` : ''}
+        <div class="qty" role="group" aria-label="Botes de ${P[p].full}"><button type="button" data-q="-1" aria-label="Quitar un bote">−</button><output aria-live="polite">${q}</output><span>${q===1?'bote':'botes'}</span><button type="button" data-q="1" aria-label="Agregar un bote">+</button></div>
+      </div>`;}).join('')}</div>
+    <div class="order" id="order"></div></div>`;
+  renderOrder(items);
+}
+function renderOrder(items){
+  items = items || stackItems(S.goal);
+  const lines = items.filter(it=>S.qty[it.k]>0).map(it=>{ const p=KP[it.k](); return {q:S.qty[it.k], p}; });
+  const botes = lines.reduce((s,x)=>s+x.q,0);
+  const gname = S.goal==='full' ? FULL.name : G[S.goal].name;
+  const msg = `Hola, quiero pedir mi stack para ${gname}:\n${lines.map(x=>`- ${x.q} × ${P[x.p].full} (${P[x.p].facts[0][1].split(' (')[0]})`).join('\n')}\n¿Me confirman precio y envío?`;
+  const el = document.getElementById('order');
+  el.innerHTML = `<p class="eyebrow">Tu pedido</p>
+    <p class="cnt"><b id="botes">${lastBotes}</b>${botes===1?'bote':'botes'}</p>
+    <ul>${lines.map(x=>`<li><b>${x.q} ×</b>${P[x.p].full}</li>`).join('') || '<li>Agrega al menos un bote.</li>'}</ul>
+    <a class="btn" ${botes?`href="${wa(msg)}"`:'aria-disabled="true"'} target="_blank" rel="noopener"><span><svg aria-hidden="true"><use href="#i-wa"/></svg>Pedir por WhatsApp</span></a>
+    <small>Te confirmamos precio, existencias y envío por WhatsApp.</small>`;
+  tick(document.getElementById('botes'), lastBotes, botes);
+  lastBotes = botes;
+}
+stackEl.addEventListener('click', e=>{
+  const f = e.target.closest('[data-full]');
+  if(f){ if(f.dataset.full==='1') goFull(); else { setGoal(0,false); document.getElementById('tabla').scrollIntoView({behavior:RM?'auto':'smooth'}); } return; }
+  const v = e.target.closest('[data-flv]');
+  if(v){ S.flavor = +v.dataset.flv; renderStack(false); stackEl.querySelector(`[data-flv="${S.flavor}"]`).focus(); return; }
+  const q = e.target.closest('[data-q]');
+  if(q){
+    const it = q.closest('.sitem'), k = it.dataset.k;
+    S.qty[k] = Math.max(0, Math.min(9, S.qty[k] + +q.dataset.q));
+    it.querySelector('output').textContent = S.qty[k];
+    it.querySelector('.qty span').textContent = S.qty[k]===1?'bote':'botes';
+    it.classList.toggle('off', !S.qty[k]);
+    renderOrder();
+    return;
+  }
+  const s = e.target.closest('.sn'); if(s) setProduct(+s.dataset.p, true);
+});
+stackEl.addEventListener('keydown', e=>{
+  const v = e.target.closest('[data-flv]'); if(!v || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); S.flavor = other(+v.dataset.flv); renderStack(false); stackEl.querySelector(`[data-flv="${S.flavor}"]`).focus();
+});
+function goFull(){
+  S.goal = 'full';
+  nav[0].forEach(b=>{ if(b) b.classList.remove('sel'); });
+  rot.querySelectorAll('.rg').forEach(x=>x.classList.remove('sel'));
+  renderStack(true);
+  stackEl.scrollIntoView({behavior:RM?'auto':'smooth', block:'nearest'});
+}
+
+/* ---------- ficha ---------- */
+const TABS = [{p:0, sub:'300 g · sin sabor'},{p:1, sub:'400 g · Citrus Punch'},{p:2, sub:'Sin sabor 201 g · Berry 300 g'}];
+const tabOf = i => i>=2 ? 2 : i;
+const tabs = document.getElementById('tabs'), panel = document.getElementById('panel');
+tabs.innerHTML = TABS.map((t,i)=>`<button type="button" class="tab" role="tab" id="tab-${i}" aria-controls="panel" aria-selected="false" tabindex="-1" data-t="${i}">
+  ${zname(t.p)}<span class="tp">${t.sub}</span></button>`).join('');
+let colPick = 2;
+const tabProd = t => t===2 ? colPick : TABS[t].p;
+tabs.addEventListener('click', e=>{ const t=e.target.closest('.tab'); if(t) setProduct(tabProd(+t.dataset.t),false); });
+tabs.addEventListener('keydown', e=>{
+  const t=e.target.closest('.tab'); if(!t) return;
+  let i=+t.dataset.t, n=TABS.length;
+  if(e.key==='ArrowRight') i=(i+1)%n; else if(e.key==='ArrowLeft') i=(i-1+n)%n;
+  else if(e.key==='Home') i=0; else if(e.key==='End') i=n-1; else return;
+  e.preventDefault(); setProduct(tabProd(i),false); tabs.children[i].focus();
+});
+
+function ntHTML(i){
+  const nt = P[i].nt, isCol = COL.includes(i);
+  const twin = isCol ? P[other(i)].nt.rows : null;
+  return `<div class="nt-wrap"><div class="nt-h"><h3>Información nutrimental</h3><span>Porción ${nt.por} · ${nt.n} porciones por envase</span></div>
+    <table class="nt"><thead><tr><th scope="col" style="text-align:left">Tal como dice la etiqueta</th><th scope="col">Por porción</th><th scope="col">Por 100 g</th></tr></thead><tbody>
+    ${nt.rows.map((r,k)=>`<tr class="${k===nt.sep?'sep':''}${twin && twin[k][1]!==r[1]?' diff':''}"><th scope="row">${r[0]}</th><td>${mu(r[1])}</td><td>${mu(r[2])}</td></tr>`).join('')}
+    </tbody></table>
+    <p class="nt-foot">${isCol?`<i>Cambia por porción entre sin sabor y Berry</i>`:''}${nt.foot?`<span>${nt.foot}</span>`:''}</p></div>`;
+}
+const PAIRS = { creatina:['electro','col'], electro:['creatina'], col:['creatina'] };
+function setProduct(i, scroll){
+  S.prod = i;
+  if(COL.includes(i)) colPick = i;
+  const p = P[i], ti = tabOf(i);
+  [...tabs.children].forEach((t,k)=>{ t.setAttribute('aria-selected', k===ti); t.tabIndex = k===ti?0:-1; });
+  for(let r=1;r<=P.length;r++) nav[r][0].classList.toggle('sel', r===i+1);
+  panel.setAttribute('aria-labelledby','tab-'+ti);
+  const gs = G.map((g,gi)=>({g,gi,l:lvl(i,gi)}));
+  const pairs = PAIRS[p.key].map(k=>({o:KP[k](), why:comboWhy(p.key,k)}));
+  if(COL.includes(i)) pairs.push({o:other(i), why:'Misma fórmula, otro sabor y tamaño.'});
+  panel.classList.remove('swap'); void panel.offsetWidth; if(!RM) panel.classList.add('swap');
+  panel.innerHTML = `
+    <div class="p-side">
+      <div class="tile"><div class="tile-in">
+        ${tub(i,false)}
+        <span class="gmp" aria-label="Sello GMP, Good Manufacturing Practice"><span><b>GMP</b>Good Manuf. Practice</span></span>
+        <span class="tile-cap">Ilustración · los 4 botes a la misma escala</span>
+      </div></div>
+      <div class="goalstrip"><p class="eyebrow">En la tabla</p>
+        <div class="gs">${gs.map(x=>`<button type="button" data-g="${x.gi}" aria-label="${x.g.name}: ${LV[x.l]}. Ver stack.">${sw(x.l)}<span class="gl">${x.g.short}</span></button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="p-main">
+      <div class="p-slab"><h3 class="p-name">${zname(i)}</h3><span class="z p-flv ${p.flv.c}">${p.flv.t}</span></div>
+      ${COL.includes(i) ? `<div class="flv" role="radiogroup" aria-label="Sabor">${COL.map(c=>`<button type="button" role="radio" aria-checked="${c===i}" tabindex="${c===i?0:-1}" data-flv="${c}"><b>${P[c].flavor}</b><span>${P[c].facts[0][1].split(' (')[0]} · scoop ${P[c].facts[1][1].split(' ')[0]} g</span></button>`).join('')}</div>` : ''}
+      <p class="p-tag">${mu(p.tag)}</p>
+      <p class="p-desc">${p.desc}</p>
+      <div class="p-buy">
+        <div class="price"><strong>Precio por WhatsApp</strong><small>Te confirmamos precio, existencias y envío.</small></div>
+        <div class="acts">
+          <a class="btn btn--k" href="${wa(`Hola, me interesa ${p.full} (${p.facts[0][1].split(' (')[0]}). ¿Me dan precio y envío?`)}" target="_blank" rel="noopener"><span><svg aria-hidden="true"><use href="#i-wa"/></svg>Pedir por WhatsApp</span></a>
+          <a class="tel" href="tel:8180124362">Llamar 81-8012-4362</a>
+        </div>
+      </div>
+      <dl class="facts">${p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>
+      <div class="dose"><h3>Modo de empleo</h3><p>${p.dose}</p><span class="when">Cuándo: ${p.when}</span></div>
+      ${ntHTML(i)}
+      <div class="ings"><h3>Ingredientes clave <span>Por qué importa</span></h3>
+        ${p.edu.map(x=>`<div class="ing"><h4>${x.n}<small>${x.s}</small></h4><p data-review="nutriologo"><b>Por qué</b>${x.why}</p></div>`).join('')}
+      </div>
+      <p class="inglist"><b>Ingredientes</b>${p.ing}</p>
+      <div class="pairs"><span class="eyebrow">Se combina con</span>${pairs.map(q=>`<button type="button" class="pair" data-p="${q.o}">${zname(q.o)}<small${q.why && q.o!==other(i)?' data-review="nutriologo"':''}>${COL.includes(q.o)?P[q.o].flavor+' · ':''}${q.why}</small></button>`).join('')}</div>
+      <p class="warn">${LEY}</p>
+      <p class="note">${NOTE}</p>
+    </div>`;
+  kernTubs(panel);
+  if(scroll) document.getElementById('ficha').scrollIntoView({behavior:RM?'auto':'smooth', block:'start'});
+}
+panel.addEventListener('click', e=>{
+  const g = e.target.closest('.gs button'); if(g){ setGoal(+g.dataset.g,false); document.getElementById('tabla').scrollIntoView({behavior:RM?'auto':'smooth'}); setTimeout(()=>setGoal(+g.dataset.g,true), RM?0:450); return; }
+  const v = e.target.closest('[data-flv]'); if(v){ setProduct(+v.dataset.flv,false); panel.querySelector(`[data-flv="${v.dataset.flv}"]`).focus(); return; }
+  const q = e.target.closest('.pair'); if(q){ setProduct(+q.dataset.p,false); tabs.children[tabOf(+q.dataset.p)].focus({preventScroll:true}); }
+});
+panel.addEventListener('keydown', e=>{
+  const v = e.target.closest('[data-flv]'); if(!v || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); const n = other(+v.dataset.flv); setProduct(n,false); panel.querySelector(`[data-flv="${n}"]`).focus();
+});
+document.querySelectorAll('.aud button').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.goal==='full'){ goFull(); return; }
+  const g = G.findIndex(x=>x.id===b.dataset.goal);
+  setGoal(g,false);
+  document.getElementById('tabla').scrollIntoView({behavior:RM?'auto':'smooth'});
+  const m = matchMedia('(max-width:860px)').matches;
+  if(!m){ S.pin={r:inGoal(g)[0]+1,c:g+1}; clearHot(); }
+}));
+
+/* ---------- number tick (timer fallback: never stalls if rAF is throttled) ---------- */
+function tick(el, from, to, fmt){
+  if(!el) return;
+  const put = v => fmt ? fmt(el, v) : (el.textContent = v);
+  if(el._tk){ cancelAnimationFrame(el._tk.raf); clearTimeout(el._tk.to); }
+  if(RM || from===to){ put(to); return; }
+  const t0 = performance.now(), d = 520, tk = el._tk = {};
+  const step = now => { const k = Math.min(1,(now-t0)/d), e = 1-Math.pow(1-k,3);
+    put(Math.round(from+(to-from)*e)); if(k<1) tk.raf = requestAnimationFrame(step); else put(to); };
+  tk.raf = requestAnimationFrame(step);
+  tk.to = setTimeout(()=>{ cancelAnimationFrame(tk.raf); put(to); }, d + 120);
+}
+/* goal counters: number + matching singular/plural word; the static HTML already holds the final value */
+const setCnt = (b, v) => { b.textContent = v; const w = b.nextElementSibling; if(w) w.textContent = plural(v); };
+const finalCnt = root => root.querySelectorAll('.cnt b[data-n]').forEach(b=>setCnt(b, +b.dataset.n));
+
+/* ---------- boot: stadium lights ---------- */
+const litTotal = Object.keys(L).length;
+const litEl = document.getElementById('litCount');
+function bootBoard(){
+  if(RM){
+    board.classList.remove('boot'); finalCnt(board);
+    litEl.textContent = litTotal; return;
+  }
+  board.querySelectorAll('.cnt b[data-n]').forEach(b=>setCnt(b,0)); litEl.textContent = 0;
+  let lit = 0, t = 0;
+  for(let c=1;c<=G.length;c++){
+    for(let r=1;r<=P.length;r++){
+      const b = nav[r][c];
+      if(b.classList.contains('l0')) continue;
+      const delay = (c-1)*130 + (r-1)*70;
+      setTimeout(()=>{ b.classList.add('on'); litEl.textContent = ++lit; }, delay);
+      t = Math.max(t, delay);
+    }
+    const cn = nav[0][c].querySelector('.cnt b');
+    setTimeout(()=>tick(cn, 0, +cn.dataset.n, setCnt), (c-1)*130 + 200);
+  }
+  setTimeout(()=>{ board.classList.remove('boot'); board.querySelectorAll('.on').forEach(b=>b.classList.remove('on')); finalCnt(board); litEl.textContent = litTotal; }, t+800);
+}
+let rotBooted = false;
+function bootRot(){
+  if(rotBooted) return; rotBooted = true;
+  const chips = [...rot.querySelectorAll('.chip')];
+  if(RM){ rot.classList.remove('boot'); finalCnt(rot); return; }
+  rot.classList.add('boot');
+  rot.querySelectorAll('.cnt b[data-n]').forEach(b=>setCnt(b,0));
+  chips.forEach((ch,i)=>setTimeout(()=>ch.classList.add('on'), i*70));
+  rot.querySelectorAll('.cnt b[data-n]').forEach((b,i)=>setTimeout(()=>tick(b,0,+b.dataset.n,setCnt), i*120));
+  setTimeout(()=>{ rot.classList.remove('boot'); chips.forEach(c=>c.classList.remove('on')); finalCnt(rot); }, Math.max(chips.length*70, G.length*120)+800);
+}
+const inView = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+
+/* ---------- init ---------- */
+setGoal(0,false);
+setProduct(0,false);
+renderReadout(1,1);
+let started = false;
+const start = () => {
+  if(started) return; started = true;
+  if(matchMedia('(max-width:860px)').matches){
+    board.classList.remove('boot'); finalCnt(board); litEl.textContent = litTotal;
+    if(inView(rot) || !('IntersectionObserver' in window)) bootRot();
+    else {
+      /* threshold 0: the rotated board is taller than the screen, so a ratio threshold may never be reached */
+      const io = new IntersectionObserver(es=>{ if(es.some(x=>x.isIntersecting)){ io.disconnect(); bootRot(); } }, {threshold:0});
+      io.observe(rot);
+    }
+  } else {
+    finalCnt(rot);
+    bootBoard();
+    nav[1][1].classList.add('pin');
+    setTimeout(()=>{ if(!S.hot) setHot(1,1); }, RM?0:G.length*130+500);
+  }
+};
+const fontsIn = document.fonts ? Promise.race([Promise.all([document.fonts.load('40px "PGL Tina"', 'CREATINA'), document.fonts.ready]), new Promise(r=>setTimeout(r,1200))]) : Promise.resolve();
+fontsIn.then(start, start);
+if(document.fonts) document.fonts.ready.then(()=>kernTubs());
+setTimeout(start, 1600);   // belt and braces: never wait on font promises forever
+})();
+</script>
+</body>
+</html>

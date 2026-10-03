@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Comparar colageno-berry</title>
+<style>body{margin:0;background:#141414;color:#eee;font:14px system-ui}nav{padding:10px;display:flex;gap:8px;align-items:center}
+button{background:#333;color:#eee;border:1px solid #555;padding:6px 12px;border-radius:6px;cursor:pointer}button.on{background:#FCEF00;color:#000}
+.st{position:relative;display:inline-block}.st img{display:block;max-height:86vh}.st img+img{position:absolute;inset:0}
+.side{display:flex;gap:10px}.side img{max-height:86vh}</style>
+<nav><b>colageno-berry</b><button data-m="lado" class="on">Lado a lado</button><button data-m="sobre">Superpuesto</button>
+<button data-m="dif">Diferencia</button><input type="range" min="0" max="100" value="50" id="op"> <span>opacidad del render</span></nav>
+<div id="v"></div><script>
+const R="colageno-berry-r3f-vs-foto-render.png",F="colageno-berry-r3f-vs-foto-foto.jpg",v=document.getElementById("v"),op=document.getElementById("op");
+function show(m){document.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));
+ if(m=="lado")v.innerHTML=`<div class=side><img src="${R}"><img src="${F}"></div>`;
+ else v.innerHTML=`<div class=st><img src="${F}"><img id=top src="${R}" style="opacity:${m=="dif"?1:op.value/100};mix-blend-mode:${m=="dif"?"difference":"normal"}"></div>`;}
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.m));
+op.oninput=()=>{const t=document.getElementById("top");if(t&&t.style.mixBlendMode!="difference")t.style.opacity=op.value/100};show("lado");
+</script>

@@ -1,0 +1,974 @@
+<!-- PROTOTYPE round 3 variant A: "Etiqueta" — throwaway, see ../BRIEF-R7.md (copy rules) -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Genlabs · Etiqueta</title>
+<meta name="description" content="Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry: suplementos alimenticios en polvo con su etiqueta completa, precio con IVA y envío. San Pedro Garza García, N. L.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Kanit:ital,wght@1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"PGL Tina";src:url(../assets/fonts/tina.woff2) format("woff2");font-display:swap}
+/* ------------------------------------------------------------------
+   Tokens. Black/white label typesetting; the tub's leopard is only a
+   frame (buy box, selector indicator, contact card) — never a field.
+------------------------------------------------------------------- */
+:root{
+  --ink:#0E0E0E; --paper:#FFFFFF; --acid:#FCEF00; --grey:#F2F2EC; --graphite:#5A5A5A; --ash:#BDBDB4;
+  --punch:#D8263A; --coal:#171717;
+  --label:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --voice:"Kanit","Arial Narrow",sans-serif;
+  --brush:"PGL Tina","Kanit",sans-serif;
+  --leo-sp:url(../assets/new-branding/leopard-spots.svg);
+  --leo-wr:url(../assets/new-branding/leopard-wrap.svg);
+  --foil:linear-gradient(115deg,#1B2F8F,#2F6BFF 22%,#8FE6FF 34%,#3A54E8 47%,#7A5CFF 66%,#2A8FD8 82%,#1B2F8F);
+  --rag:polygon(0 9%,5% 2%,14% 6%,23% 0,35% 5%,46% 1%,58% 6%,69% 0,81% 4%,92% 0,100% 6%,99% 34%,100% 62%,98% 100%,88% 95%,77% 100%,64% 94%,52% 100%,40% 95%,27% 100%,15% 94%,5% 100%,0 92%,1% 60%,0 32%);
+  --gut:clamp(16px,3vw,40px);
+  --hh:64px;
+  --ease:cubic-bezier(.2,.8,.1,1);
+  --snap:cubic-bezier(.3,1.35,.5,1);
+}
+*,*::before,*::after{box-sizing:border-box;border-radius:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--ink);font:400 16px/1.5 var(--label);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--acid);outline-offset:3px}
+.paper :focus-visible{outline-color:var(--ink)}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--acid);color:var(--ink);padding:10px 14px;font-weight:800}
+.skip:focus{top:8px}
+section[id]{scroll-margin-top:var(--hh)}
+.wrap{width:min(1360px,100% - 2*var(--gut));margin-inline:auto}
+
+/* type roles */
+.voice{font-family:var(--voice);font-style:italic;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.005em}
+.kick{display:flex;align-items:center;gap:12px;font:800 13px/1 var(--label);font-stretch:75%;letter-spacing:.16em;text-transform:uppercase}
+.kick::before{content:"";width:34px;height:6px;background:currentColor}
+/* PGL Tina: product names only, >= 20px, letter-spacing 0 so the whole-word logos fire */
+.brush{font-family:var(--brush);font-weight:400;font-style:normal;font-kerning:normal;letter-spacing:0;text-transform:uppercase;color:#fff;-webkit-text-stroke:.07em #111;paint-order:stroke fill;line-height:1.3}
+.brush:has(.zr,.zl){font-feature-settings:"liga" 0,"rlig" 0}
+.zr{text-shadow:-.03em 0 0 var(--punch),.03em 0 0 var(--punch)}   /* Electrolitos: red edge on the T's */
+.zl{color:var(--acid)}                                             /* Colágeno sin sabor: Á G O solid yellow */
+.slab{display:inline-block;background:#111;clip-path:var(--rag);padding:.22em .46em .44em .3em}
+.leo{background:var(--leo-sp) 0 0/320px,var(--leo-wr) 0 0/320px,var(--foil)}
+
+/* buttons: sharp, offset shadow, real press */
+.btn{--bg:var(--acid);--fg:var(--ink);--sh:var(--paper);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 20px;background:var(--bg);color:var(--fg);
+  border:3px solid var(--ink);box-shadow:5px 5px 0 var(--sh);font:italic 800 17px/1.05 var(--voice);text-transform:uppercase;letter-spacing:.02em;text-decoration:none;text-align:center;
+  transition:transform 140ms var(--ease),box-shadow 140ms var(--ease),background-color 160ms}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--sh)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--sh);transition-duration:60ms}
+.btn svg{width:19px;height:19px;flex:none}
+.btn--ink{--bg:var(--ink);--fg:var(--acid)}
+.btn--paper{--bg:var(--paper);--fg:var(--ink);--sh:var(--acid)}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+
+/* ---------------- header ---------------- */
+.top{position:sticky;top:0;z-index:40;height:var(--hh);background:var(--ink);color:#fff;border-bottom:1px solid #2a2a2a}
+.top .wrap{height:100%;display:flex;align-items:center;gap:28px}
+.top .logo img{width:153px;height:42px}
+.nav{display:flex;align-items:center;gap:26px;margin-left:auto}
+.nav a{font:italic 800 15px/1 var(--voice);text-transform:uppercase;letter-spacing:.05em;text-decoration:none;padding:10px 0;
+  background:linear-gradient(var(--acid),var(--acid)) 0 100%/0% 3px no-repeat;transition:background-size 240ms var(--ease),color 160ms}
+.nav a:hover,.nav a[aria-current="true"]{background-size:100% 3px}
+.nav a[aria-current="true"]{color:var(--acid)}
+.cartbtn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:8px 14px;background:var(--acid);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 #fff;
+  font:italic 800 15px/1 var(--voice);text-transform:uppercase;letter-spacing:.03em;transition:transform 140ms var(--ease),box-shadow 140ms var(--ease)}
+.cartbtn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #fff}
+.cartbtn:active{transform:translate(4px,4px);box-shadow:0 0 0 #fff}
+.cartbtn svg{width:20px;height:20px}
+.cartbtn .n{min-width:24px;height:24px;display:inline-grid;place-items:center;background:var(--ink);color:var(--acid);font:italic 900 14px/1 var(--voice);padding:0 5px}
+.cartbtn.bump .n{animation:bump 420ms var(--snap)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-8deg)}100%{transform:scale(1)}}
+.menubtn{display:none}
+
+/* ---------------- 1 · productos ---------------- */
+.prod{background:var(--ink);color:#fff;display:flex;flex-direction:column}
+.tick{height:34px;background:var(--acid);color:var(--ink);overflow:hidden;display:flex;align-items:center;border-bottom:3px solid var(--ink);width:100%}
+.tick-track{display:flex;flex:none;width:max-content;animation:run 38s linear infinite}
+.tick:hover .tick-track{animation-play-state:paused}
+.tick ul{display:flex;flex:none}
+.tick li{display:flex;align-items:center;white-space:nowrap;font:italic 800 14px/1 var(--voice);text-transform:uppercase;letter-spacing:.04em;padding:0 22px}
+.tick li::after{content:"";width:9px;height:9px;background:var(--ink);transform:rotate(45deg);margin-left:44px;margin-right:-22px}
+@keyframes run{to{transform:translateX(-50%)}}
+
+.prod-in{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 0 20px}
+.phead{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:24px;align-items:center}
+.phead h1{font-size:30px;line-height:1}
+.phead h1 span{display:block;color:var(--acid)}
+.phead p{font:600 13px/1.35 var(--label);font-stretch:85%;color:var(--ash);margin-top:6px;letter-spacing:.02em}
+
+/* the selector with the sliding leopard indicator (round-2 A) */
+.sel{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid #333}
+.sel-ind{position:absolute;z-index:0;top:-2px;bottom:-2px;left:0;width:0;transition:transform 460ms var(--snap),width 460ms var(--snap)}
+.sel-ind::after{content:"";position:absolute;inset:5px;background:var(--ink)}
+.sel-b{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:66px;padding:4px 18px 7px;text-align:left;border-left:2px solid #333;transition:transform 180ms var(--snap)}
+.sel-b:first-of-type{border-left:0}
+.sel-b:active{transform:scale(.97)}
+.sel-n{font-size:25px;line-height:1.25;white-space:nowrap}
+.sel-m{font:italic 800 12.5px/1 var(--voice);text-transform:uppercase;letter-spacing:.06em;color:var(--ash);white-space:nowrap;margin-top:-1px;transition:color 200ms}
+.sel-b:hover .sel-m{color:#fff}
+.sel-b[aria-selected="true"] .sel-m{color:var(--acid)}
+
+.panels{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 520px;grid-template-areas:"lab buy";gap:22px;align-items:stretch}
+.panel[hidden]{display:none}
+
+/* buy box: leopard frame, black inside */
+.buy{grid-area:buy;padding:11px;display:flex}
+.buy-in{background:var(--ink);flex:1;padding:14px 20px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.buy-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.buy-name{font-size:46px;margin:-6px 0 -4px -6px;transform:rotate(-2deg);transform-origin:left bottom}
+.buy-flv{font:italic 900 17px/1 var(--voice);text-transform:uppercase;letter-spacing:.03em;background:var(--paper);color:var(--ink);padding:6px 9px 5px;margin-bottom:10px}
+.buy-flv.red{background:var(--punch);color:#fff}
+.buy-den{font:800 12px/1.3 var(--label);font-stretch:80%;letter-spacing:.08em;text-transform:uppercase;color:var(--ash)}
+.buy-mid{display:grid;grid-template-columns:176px minmax(0,1fr);gap:18px;align-items:end}
+.shelf{--ts:10.5px;height:216px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;background:linear-gradient(#262626,#262626) 0 100%/100% 14px no-repeat}
+.buy dl{display:grid;gap:0;align-self:stretch;align-content:end}
+.buy dl > div{display:grid;grid-template-columns:1fr;gap:1px;padding:5px 0 6px;border-top:1px solid #3a3a3a}
+.buy dl > div:first-child{border-top:3px solid #fff}
+.buy dt{font:800 11px/1.25 var(--label);font-stretch:80%;letter-spacing:.08em;text-transform:uppercase;color:var(--ash)}
+.buy dd{font-size:14px;line-height:1.3;font-stretch:92%}
+.buy dd b{font-weight:800}
+.price{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:8px solid #fff;padding-top:9px;margin-top:2px}
+.price-n{font:italic 900 46px/.9 var(--voice);letter-spacing:-.01em}
+.price-n small{font-size:.42em;letter-spacing:.02em;margin-left:4px}
+.price-iva{display:block;font:800 12px/1.2 var(--label);font-stretch:80%;letter-spacing:.1em;text-transform:uppercase;color:var(--acid);margin-top:6px}
+.ship{font:600 13.5px/1.3 var(--label);font-stretch:88%;text-align:right;color:#fff;max-width:200px}
+.ship b{color:var(--acid);font-weight:800}
+.add{width:100%}
+.add.done{--bg:var(--paper)}
+.ley{background:var(--paper);color:var(--ink);font:800 16.5px/1.28 var(--label);font-stretch:96%;text-transform:uppercase;padding:9px 12px 10px;letter-spacing:.005em}
+.ley--dark{background:none;color:#fff;padding:0}
+
+/* the nutrition label card (round-2 B look): black on white, 8/4/1 rules */
+.lab{grid-area:lab;background:var(--paper);color:var(--ink);padding:14px 20px 14px;min-width:0;display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);
+  grid-template-areas:"tbl ing" "tbl prec";grid-template-rows:auto 1fr;column-gap:26px;align-content:start}
+.lab-tabs{display:none}
+.tbl{grid-area:tbl;min-width:0}
+.ingp{grid-area:ing;min-width:0}
+.prec{grid-area:prec;min-width:0;align-self:end}
+.lab-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:8px solid var(--ink);padding-bottom:5px}
+.lab-h h3{font:900 38px/.88 var(--label);font-stretch:62%;text-transform:uppercase}
+.lab-of{font:italic 900 13px/1.1 var(--voice);text-transform:uppercase;text-align:right;letter-spacing:.03em}
+.serv{display:flex;justify-content:space-between;gap:12px;padding:4px 0 3px;font-size:15px;border-bottom:1px solid var(--ink)}
+.serv b{font-weight:800}
+.serv:last-of-type{border-bottom:4px solid var(--ink)}
+.nt .row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:baseline;padding:3px 0 2px;border-bottom:1px solid var(--ink);font-size:14px;line-height:1.3}
+.nt .row > span:not(:first-child){text-align:right}
+.nt .pp{font-weight:700}
+.nt .hd{font:800 11px/1.3 var(--label);letter-spacing:.06em;text-transform:uppercase;padding:5px 0 3px}
+.nt .kc{font-weight:700}
+.nt .grp{font:900 17px/1 var(--label);font-stretch:66%;text-transform:uppercase;padding:8px 0 3px;border-bottom:1px solid var(--ink)}
+.nt .row.end{border-bottom:8px solid var(--ink)}
+.nt i{font-style:italic;font-weight:400}
+.na{color:var(--graphite)}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;background:var(--ink);color:#fff;padding:6px 10px 5px;margin-top:6px;font-size:13px;font-stretch:88%}
+.sum b{font:italic 900 18px/1 var(--voice)}
+.sum .sum-t{flex-basis:100%;background:var(--acid);color:var(--ink);padding:3px 7px 2px;margin-top:3px}
+.fn{font-size:12px;color:var(--graphite);margin-top:5px;font-stretch:90%}
+.blk{padding:7px 0 6px;border-bottom:1px solid var(--ink);font-size:13.5px;line-height:1.42;font-stretch:92%}
+.blk:first-child{border-top:8px solid var(--ink)}
+.blk h4{margin:0 0 1px;font:800 11.5px/1.3 var(--label);letter-spacing:.08em;text-transform:uppercase}
+.blk.lt{border-bottom:0}
+.prec .blk:first-child{border-top:4px solid var(--ink)}
+.blk .warnline{font-weight:800}
+.marks{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:4px solid var(--ink);font:700 11.5px/1.3 var(--label);font-stretch:85%;letter-spacing:.04em;text-transform:uppercase}
+.gmp{flex:none;width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:italic 900 12px/1 var(--voice);background:var(--acid)}
+
+/* panel swap motion */
+.panel.in .nt .row,.panel.in .blk{animation:rowIn 420ms var(--ease) both;animation-delay:calc(var(--i,0) * 18ms)}
+.panel.in .tub{animation:rise 520ms var(--ease) both 60ms}
+.panel.in .buy-name{animation:slam 460ms var(--snap) both}
+@keyframes rowIn{from{opacity:0;transform:translateX(-8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) rotate(-2deg)}}
+@keyframes slam{from{opacity:0;transform:rotate(-2deg) scale(1.15)}}
+
+/* ---------------- the tub (one component, from round 2) ---------------- */
+.tub{--w:12em;--bh:13em;--lh:3.4em;--nf:2.5em;font-size:var(--ts,13px);width:var(--w);display:flex;flex-direction:column;position:relative;flex:none;font-family:var(--label);line-height:1}
+.tub::after{content:"";position:absolute;left:2%;right:2%;bottom:-.55em;height:.9em;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));z-index:-1}
+.tub-lid{height:var(--lh);margin:0 2.5%;position:relative;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 .1em,rgba(0,0,0,0) .1em .28em),linear-gradient(90deg,#030303,#2c2c2c 26%,#3a3a3a 34%,#161616 58%,#050505);border-bottom:.22em solid #000}
+.tub-lid::before{content:"";position:absolute;left:0;right:0;top:0;height:.22em;background:linear-gradient(90deg,#111,#4a4a4a 30%,#1b1b1b 70%,#0a0a0a)}
+.tub-body{height:var(--bh);position:relative;background:linear-gradient(90deg,#000,#262626 34%,#141414 66%,#000)}
+.tub-lbl{position:absolute;left:0;right:0;top:.55em;bottom:.8em;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:.42em .5em .4em;
+  background:var(--leo-sp) 0 0/calc(var(--w) * .8),var(--leo-wr) 0 0/calc(var(--w) * .8),var(--foil)}
+.tub-lbl::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,0) 20%,rgba(255,255,255,.16) 40%,rgba(0,0,0,0) 58%,rgba(0,0,0,.5))}
+.tub-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.4em;position:relative;z-index:1}
+.tub-logo{display:block;background:#111;padding:.2em .32em .16em;transform:skewX(-12deg);width:4.4em;flex:none}
+.tub-logo img{width:100%;height:auto;transform:skewX(12deg)}
+.tub-porc{display:flex;flex-direction:column;align-items:center;background:#111;padding:.3em .5em .4em;font:italic 900 .36em/1 var(--voice);text-transform:uppercase;color:#fff;letter-spacing:.02em}
+.tub-porc b{font-size:3.9em;line-height:.9}
+.tub-slab{position:relative;z-index:1;display:block;margin:0 -.65em;padding:.3em .7em .34em;background:#111;clip-path:var(--rag);transform:rotate(-1.5deg)}
+.tub-name{display:block;font-size:var(--nf);white-space:nowrap;text-align:center;padding-bottom:.12em}
+.tub-figs{display:flex;align-items:flex-end;gap:.55em;margin-top:.12em;padding:0 .1em}
+.tub-figs > span{display:flex;flex-direction:column;align-items:flex-start;gap:.1em;min-width:0}
+.tub-figs b{font:800 .78em/1 var(--label);font-stretch:90%;color:#fff;white-space:nowrap}
+.tub-figs small{font-size:.66em;margin-left:.08em}
+.tub-figs i{font:800 .3em/1.1 var(--label);font-stretch:80%;font-style:normal;color:var(--acid);text-transform:uppercase;white-space:nowrap}
+.tub-flv{margin-left:auto;font:italic 900 .5em/1.1 var(--voice);text-transform:uppercase;color:#fff;transform:rotate(-7deg);white-space:nowrap;padding-bottom:.3em}
+.tub-flv.red{color:#E5273A}
+.tub-desc{position:relative;z-index:1;align-self:center;text-align:center;background:#111;color:#fff;font:800 .37em/1.15 var(--label);font-stretch:85%;text-transform:uppercase;padding:.25em .5em .2em;max-width:92%}
+.tub-net{position:relative;z-index:1;align-self:center;background:#111;color:#fff;font:800 .33em/1 var(--label);font-stretch:85%;text-transform:uppercase;padding:.25em .5em .2em;white-space:nowrap}
+.tub--mini .tub-lbl > *{visibility:hidden}
+
+/* ---------------- 2 · cómo leer la etiqueta ---------------- */
+.edu{background:var(--paper);color:var(--ink);padding:44px 0 40px}
+.edu .wrap{display:grid;grid-template-columns:minmax(0,880px) minmax(0,1fr);gap:40px;align-items:start}
+.edu-lab{padding-left:196px;min-width:0}
+.xl{background:var(--paper);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:12px 18px 12px;font-size:13.5px;line-height:1.38}
+.xl .ann{position:relative;cursor:pointer;outline:none;background:linear-gradient(var(--acid),var(--acid)) 0 0/0% 100% no-repeat;transition:background-size 300ms var(--ease)}
+.xl .ann::before{content:attr(data-tag);position:absolute;right:calc(100% + 34px);top:50%;transform:translateY(-50%);white-space:nowrap;font:italic 800 12.5px/1 var(--voice);text-transform:uppercase;letter-spacing:.04em;color:#8a8a84;padding:4px 6px 3px;transition:background-color 200ms,color 200ms}
+.xl .ann::after{content:"";position:absolute;right:100%;top:50%;width:34px;height:1px;background:#c8c8c0;transition:background-color 200ms,height 200ms}
+.xl .ann:hover::before{color:var(--ink)}
+.xl .ann.on{background-size:100% 100%}
+.xl .ann.on::before{background:var(--ink);color:var(--acid)}
+.xl .ann.on::after{background:var(--ink);height:3px;margin-top:-1px}
+.xl .ann:focus-visible{box-shadow:0 0 0 3px var(--ink)}
+.xl-den{display:flex;justify-content:space-between;gap:12px;font:800 12px/1.3 var(--label);font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;padding:2px 0}
+.xl .lab-h h3{font-size:34px}
+.xl .serv{font-size:15px;padding:3px 0 2px}
+.xl .nt .row{font-size:14.5px;padding:3px 0 2px;grid-template-columns:minmax(0,1fr) 150px 160px}
+.xl .nt .hd{font-size:10.5px;padding:3px 0 2px}
+.xl .blk{font-size:14px;line-height:1.42;padding:6px 0 5px}
+.xl .ley-l{font:800 13px/1.3 var(--label);text-transform:uppercase;padding:6px 0 5px;border-bottom:1px solid var(--ink)}
+.xl .lote{display:flex;justify-content:space-between;gap:10px;font:700 12px/1.3 var(--label);letter-spacing:.04em;text-transform:uppercase;padding:5px 0 1px}
+.edu-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.edu-side h2{font-size:clamp(40px,4.4vw,62px);margin-top:12px}
+.edu-side > p{font-size:16.5px;line-height:1.5;color:#333;max-width:34em}
+.terms{display:flex;flex-wrap:wrap;gap:6px}
+.terms button{font:italic 800 13px/1 var(--voice);text-transform:uppercase;letter-spacing:.04em;border:2px solid var(--ink);padding:8px 10px 7px;min-height:36px;background:var(--paper);transition:background-color 160ms,transform 160ms var(--snap)}
+.terms button:hover{background:var(--grey)}
+.terms button:active{transform:scale(.95)}
+.terms button[aria-pressed="true"]{background:var(--ink);color:var(--acid)}
+.ex{background:var(--ink);color:#fff;padding:20px 22px 22px;border-top:8px solid var(--acid);min-height:248px}
+.ex-k{font:800 12px/1 var(--label);font-stretch:80%;letter-spacing:.14em;text-transform:uppercase;color:var(--ash)}
+.ex h3{font:italic 900 30px/1 var(--voice);text-transform:uppercase;margin:8px 0 12px;color:var(--acid)}
+.ex-here{font-size:14.5px;line-height:1.4;padding:8px 0;border-block:1px solid #3a3a3a;margin-bottom:12px}
+.ex-here span{font:800 11.5px/1 var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-right:6px}
+.ex-p{font-size:16px;line-height:1.55}
+.ex.flip h3,.ex.flip .ex-here,.ex.flip .ex-p{animation:rowIn 320ms var(--ease) both}
+
+/* ---------------- 3 · preparación y preguntas ---------------- */
+.faq{background:var(--grey);color:var(--ink);padding:52px 0 54px;border-top:8px solid var(--ink)}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:56px;align-items:start}
+.faq h2{font-size:clamp(34px,3.6vw,50px);margin:12px 0 18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--ink);background:var(--paper);margin-bottom:18px}
+.steps li{padding:12px 14px 14px;border-left:3px solid var(--ink);display:flex;flex-direction:column;gap:6px}
+.steps li:first-child{border-left:0}
+.steps b{font:italic 900 40px/.9 var(--voice)}
+.steps span{font-size:14.5px;line-height:1.35;font-stretch:92%}
+.prep{width:100%;border-collapse:collapse;background:var(--paper);border:3px solid var(--ink);font-size:14.5px}
+.prep th,.prep td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--ink)}
+.prep thead th{font:800 11.5px/1.2 var(--label);letter-spacing:.08em;text-transform:uppercase;border-bottom:4px solid var(--ink)}
+.prep tbody th{font:italic 900 16px/1.1 var(--voice);text-transform:uppercase}
+.prep tbody th small{display:block;font:600 12px/1.2 var(--label);font-style:normal;text-transform:none;color:var(--graphite);margin-top:2px}
+.prep tr:last-child th,.prep tr:last-child td{border-bottom:0}
+.store{margin-top:14px;font-size:14px;line-height:1.45;font-stretch:92%;border-left:6px solid var(--ink);padding:2px 0 2px 12px}
+.qa{border-top:8px solid var(--ink)}
+.qa details{border-bottom:1px solid var(--ink)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0 12px;font:italic 800 18px/1.15 var(--voice);text-transform:uppercase;letter-spacing:.01em}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";flex:none;width:26px;height:26px;background:linear-gradient(var(--ink),var(--ink)) center/14px 3px no-repeat,linear-gradient(var(--ink),var(--ink)) center/3px 14px no-repeat;border:2px solid var(--ink);transition:transform 220ms var(--snap),background-color 160ms}
+.qa summary:hover::after{background-color:var(--acid)}
+.qa details[open] summary::after{transform:rotate(45deg);background-color:var(--acid)}
+.qa details p{padding:0 46px 14px 0;font-size:15.5px;line-height:1.55;font-stretch:95%}
+.ph{background:var(--acid);padding:0 4px;font-weight:700}
+
+/* ---------------- 4 · contacto (round-2 B style) ---------------- */
+.con{background:var(--ink);color:#fff;border-top:8px solid var(--acid);padding:60px 0 64px}
+.con .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;align-items:center}
+.con .kick{color:var(--acid)}
+.con h2{font-size:clamp(40px,4.6vw,66px);margin:14px 0 16px}
+.con-p{font-size:16.5px;line-height:1.55;color:#ddd;max-width:32em}
+.con-p + .con-p{margin-top:8px;font-size:14.5px;color:var(--ash)}
+.con-act{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
+.con-act .btn{--sh:var(--acid)}
+.card{padding:14px}
+.card-in{background:rgba(14,14,14,.86);padding:18px 22px 20px}
+.card h3{font:900 34px/.9 var(--label);font-stretch:62%;text-transform:uppercase;padding-bottom:8px;border-bottom:8px solid #fff}
+.card dl > div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.35)}
+.card dl > div:last-child{border-bottom:8px solid #fff}
+.card dt{font:800 12px/1.4 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--ash);padding-top:2px}
+.card dd{font-size:15px;line-height:1.45;text-align:right}
+
+/* ---------------- footer (compact) ---------------- */
+.foot{background:var(--paper);color:var(--ink);padding:22px 0 24px;border-top:8px solid var(--ink)}
+.foot .ley{padding:0;font-size:17px}
+.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ink);font-size:13.5px;line-height:1.45;font-stretch:92%}
+.foot-row b{font-weight:800}
+
+/* ---------------- cart drawer ---------------- */
+.cart{position:fixed;inset:0;z-index:80;visibility:hidden;pointer-events:none}
+.cart.open{visibility:visible;pointer-events:auto}
+.cart-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity 260ms}
+.cart.open .cart-bg{opacity:1}
+.cart-p{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--paper);color:var(--ink);display:flex;flex-direction:column;transform:translateX(100%);transition:transform 340ms var(--ease);border-left:3px solid var(--ink)}
+.cart.open .cart-p{transform:none}
+.cart-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 12px;border-bottom:8px solid var(--ink)}
+.cart-h h2{font:900 34px/.9 var(--label);font-stretch:62%;text-transform:uppercase}
+.x{width:42px;height:42px;display:grid;place-items:center;border:3px solid var(--ink);font:900 20px/1 var(--label)}
+.x:hover{background:var(--acid)}
+.prog{padding:12px 20px 14px;background:var(--ink);color:#fff}
+.prog p{font:italic 800 15px/1.2 var(--voice);text-transform:uppercase;letter-spacing:.02em}
+.prog p.ok{color:var(--acid)}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:9px}
+.bar i{height:10px;background:#3a3a3a;position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;background:var(--acid);transform:scaleX(0);transform-origin:left;transition:transform 420ms var(--snap)}
+.bar i.f::after{transform:none}
+.cart-body{flex:1;overflow:auto;padding:4px 20px}
+.empty{padding:28px 0;display:flex;flex-direction:column;gap:14px;align-items:flex-start;font-size:15.5px}
+.line{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ink)}
+.line .tub{--ts:3.6px;margin:0 auto}
+.line-n{font:italic 900 16px/1.1 var(--voice);text-transform:uppercase}
+.line-n small{display:block;font:600 12.5px/1.3 var(--label);text-transform:none;font-style:normal;color:var(--graphite)}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--ink);margin-top:6px}
+.qty button{width:32px;height:30px;font:900 17px/1 var(--label)}
+.qty button:hover{background:var(--acid)}
+.qty output{min-width:28px;text-align:center;font-weight:800;font-size:14px}
+.rm{font:700 12.5px/1 var(--label);text-decoration:underline;margin-left:10px}
+.line-t{font:italic 900 18px/1 var(--voice);text-align:right}
+.cart-f{border-top:4px solid var(--ink);padding:10px 20px 16px;display:flex;flex-direction:column;gap:8px}
+.tot{display:grid;gap:2px;font-size:14.5px}
+.tot div{display:flex;justify-content:space-between}
+.tot .big{font:italic 900 22px/1.2 var(--voice);text-transform:uppercase;border-top:1px solid var(--ink);padding-top:5px;margin-top:3px}
+.tot .big small{font:700 11.5px/1 var(--label);font-style:normal;letter-spacing:.06em;margin-left:6px}
+.cart .ley{border:3px solid var(--ink);font-size:13.5px;padding:7px 10px}
+.cart .btn{width:100%;--sh:var(--ink)}
+.cart-legal{font-size:11.5px;line-height:1.4;color:var(--graphite);font-stretch:90%}
+.mbar{display:none}
+
+@media (min-width:1181px) and (min-height:760px){.prod{min-height:calc(100vh - var(--hh))}}
+
+/* ---------------- tablet ---------------- */
+@media (max-width:1180px){
+  .nav{gap:16px}
+  .nav a{font-size:14px;white-space:nowrap}
+  .top .wrap{gap:20px}
+  .phead{grid-template-columns:1fr}
+  .panel{grid-template-columns:1fr;grid-template-areas:"buy" "lab"}
+  .buy-mid{grid-template-columns:200px minmax(0,1fr)}
+  .edu .wrap{grid-template-columns:1fr}
+  .edu-side{order:-1}
+  .edu-lab{padding-left:196px;max-width:880px}
+  .faq .wrap{grid-template-columns:1fr;gap:36px}
+  .con .wrap{grid-template-columns:1fr;gap:36px}
+}
+@media (max-width:900px){ .cartbtn .lbl{display:none} }
+
+/* ---------------- phone ---------------- */
+@media (max-width:720px){
+  :root{--hh:58px}
+  body{padding-bottom:64px}
+  .top .wrap{gap:12px}
+  .top .logo img{width:120px;height:33px}
+  .menubtn{display:inline-grid;place-items:center;margin-left:auto;width:44px;height:42px;border:2px solid #fff}
+  .menubtn svg{width:22px;height:22px}
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--ink);border-bottom:4px solid var(--acid);padding:6px var(--gut) 12px;margin:0;display:none}
+  .nav.open{display:flex}
+  .nav a,.nav a.opt{display:block;padding:14px 0;border-bottom:1px solid #2a2a2a;font-size:17px}
+  .top .cartbtn{display:none}
+  .tick li{font-size:13px}
+  .prod-in{padding-top:14px;gap:12px}
+  .phead h1{font-size:26px}
+  .sel{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+  .sel::-webkit-scrollbar{display:none}
+  .sel-b{flex:none;scroll-snap-align:start;padding:4px 14px 7px;min-height:62px}
+  .sel-n{font-size:22px}
+  .buy{padding:8px}
+  .buy-in{padding:14px 14px 16px}
+  .buy-name{font-size:40px}
+  .buy-mid{grid-template-columns:132px minmax(0,1fr);gap:12px}
+  .shelf{height:190px}
+  .shelf{--ts:8.6px}
+  .buy dl > div{grid-template-columns:1fr;gap:1px;padding:5px 0}
+  .buy dd{font-size:13.5px}
+  .buy dl > div:last-child{display:none}
+  .phead h1 span{display:inline}
+  .price-n{font-size:40px}
+  .ship{font-size:12.5px;max-width:150px}
+  .ley{font-size:16px}
+  .lab{grid-template-columns:1fr;grid-template-areas:"tabs" "tbl" "ing" "prec";padding:12px 14px}
+  .lab-tabs{grid-area:tabs;display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);margin-bottom:10px}
+  .lab-tabs button{font:italic 800 14px/1 var(--voice);text-transform:uppercase;padding:11px 6px 10px;min-height:42px}
+  .lab-tabs button + button{border-left:3px solid var(--ink)}
+  .lab-tabs button[aria-selected="true"]{background:var(--ink);color:var(--acid)}
+  .lab[data-pane="tbl"] .ingp,.lab[data-pane="ing"] .tbl{display:none}
+  .prec{margin-top:10px}
+  .lab-h h3{font-size:32px}
+  .nt .row{grid-template-columns:minmax(0,1fr) 74px 74px;font-size:13.5px}
+  .edu{padding:34px 0}
+  .edu-lab{padding-left:0}
+  .xl{box-shadow:6px 6px 0 var(--ink);padding:10px 12px}
+  .xl .ann::before,.xl .ann::after{display:none}
+  .xl .nt .row{grid-template-columns:minmax(0,1fr) 92px 96px}
+  .xl-den{font-size:11px}
+  .foot .ley{font-size:16px}
+  .foot-row{font-size:12.5px;line-height:1.4}
+  .terms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--gut) * -1);padding:0 var(--gut) 4px}
+  .terms::-webkit-scrollbar{display:none}
+  .terms button{flex:none}
+  .ex{min-height:0;padding:16px 16px 18px}
+  .ex h3{font-size:25px}
+  .ex-p{font-size:15px}
+  .faq{padding:38px 0}
+  .steps b{font-size:32px}
+  .steps span{font-size:13px}
+  .prep{font-size:13px}
+  .prep th,.prep td{padding:7px 8px}
+  .qa summary{font-size:16px}
+  .qa details p{padding-right:0}
+  .con{padding:42px 0}
+  .card{padding:9px}
+  .card-in{padding:14px}
+  .card dl > div{grid-template-columns:1fr;gap:2px}
+  .card dd{text-align:left}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:64px;align-items:center;justify-content:space-between;gap:12px;padding:8px var(--gut);background:var(--ink);color:#fff;border-top:4px solid var(--acid)}
+  .mbar-t{font:italic 800 14px/1.15 var(--voice);text-transform:uppercase}
+  .mbar-t b{display:block;font-size:20px;color:var(--acid)}
+  .mbar .btn{min-height:44px;padding:8px 14px;font-size:15px;--sh:var(--acid)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important}
+  .tick-track{animation:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#productos">Saltar a los productos</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#productos" aria-label="Perfect Genlabs, ir a productos"><img src="../assets/logo.png" alt="Perfect Genlabs" width="153" height="42"></a>
+    <button class="menubtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#productos">Productos</a>
+      <a href="#leer">Leer la etiqueta</a>
+      <a href="#preguntas">Preguntas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="cartbtn" type="button" data-open-cart aria-label="Abrir carrito, 0 productos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="lbl">Carrito</span> <span class="n" data-count>0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+<!-- 1 · PRODUCTOS: selector + one panel that fits the screen -->
+<section class="prod" id="productos" aria-labelledby="prod-h">
+  <div class="tick" aria-label="Avisos">
+    <div class="tick-track">
+      <ul>
+        <li>Envío gratis al comprar 2 productos</li>
+        <li>Suplementos alimenticios en polvo</li>
+        <li>Hecho en México</li>
+        <li>Se mezclan en agua fría</li>
+        <li>Pedidos por WhatsApp 81-8012-4362</li>
+        <li>Aliméntate sanamente y haz ejercicio</li>
+        <li>San Pedro Garza García, N. L.</li>
+      </ul>
+      <ul aria-hidden="true">
+        <li>Envío gratis al comprar 2 productos</li>
+        <li>Suplementos alimenticios en polvo</li>
+        <li>Hecho en México</li>
+        <li>Se mezclan en agua fría</li>
+        <li>Pedidos por WhatsApp 81-8012-4362</li>
+        <li>Aliméntate sanamente y haz ejercicio</li>
+        <li>San Pedro Garza García, N. L.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap prod-in">
+    <div class="phead">
+      <div>
+        <h1 class="voice" id="prod-h">Cuatro etiquetas, <span>completas.</span></h1>
+      </div>
+      <div class="sel" role="tablist" aria-label="Elige un producto" id="sel">
+        <span class="sel-ind leo" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="panels" id="panels"></div>
+  </div>
+</section>
+
+<!-- 2 · CÓMO LEER LA ETIQUETA -->
+<section class="edu paper" id="leer" aria-labelledby="leer-h">
+  <div class="wrap">
+    <div class="edu-lab">
+      <div class="xl" id="xl" aria-label="Etiqueta de Electrolitos sabor Citrus Punch, con explicación por línea">
+        <div class="xl-den ann" data-term="den" data-tag="Denominación" tabindex="0" role="button"><span>Suplemento alimenticio en polvo a base de electrolitos</span><span>Citrus Punch</span></div>
+        <div class="xl-den ann" data-term="neto" data-tag="Contenido neto" tabindex="0" role="button"><span>Cont. net 400 g (0.88 lb)</span><span>50 porciones</span></div>
+        <div class="lab-h" style="margin-top:4px"><h3>Información nutrimental</h3><span class="lab-of">Electrolitos</span></div>
+        <div class="serv ann" data-term="porcion" data-tag="Porción" tabindex="0" role="button"><b>Tamaño de porción</b><span>8 g (1 scoop)</span></div>
+        <div class="serv ann" data-term="porciones" data-tag="Porciones por envase" tabindex="0" role="button"><b>Porciones por envase</b><span>50</span></div>
+        <div class="nt">
+          <div class="row hd ann" data-term="cols" data-tag="Por porción / 100 g" tabindex="0" role="button"><span>Contenido</span><span>Por porción</span><span>Por 100 g</span></div>
+          <div class="row ann" data-term="kcal" data-tag="Contenido energético" tabindex="0" role="button"><span class="kc">Contenido energético</span><span class="pp">51.88 kJ<br>12.40 kcal</span><span>648.52 kJ<br>155.00 kcal</span></div>
+          <div class="row"><span>Proteínas</span><span class="pp">0.00 g</span><span>0.00 g</span></div>
+          <div class="row"><span>Grasas (lípidos)</span><span class="pp">0.00 g</span><span>0.00 g</span></div>
+          <div class="row"><span>Carbohidratos (hidratos de carbono)</span><span class="pp">3.10 g</span><span>38.75 g</span></div>
+          <div class="row"><span>Sodio</span><span class="pp">800 mg</span><span class="na">—</span></div>
+          <div class="row"><span>Taurina</span><span class="pp">500 mg</span><span class="na">—</span></div>
+          <div class="row"><span>Potasio <i>(cloruro de potasio)</i></span><span class="pp">200 mg</span><span class="na">—</span></div>
+          <div class="row end"><span>Magnesio <i>(citrato de magnesio)</i></span><span class="pp">60 mg</span><span class="na">—</span></div>
+        </div>
+        <div class="blk ann" data-term="ingr" data-tag="Ingredientes" tabindex="0" role="button"><b>INGREDIENTES:</b> Cloruro de sodio, taurina, citrato de magnesio, cloruro de potasio, maltodextrina, saborizante natural y saborizante artificial, ácido cítrico, ácido málico, dióxido de silicio, sucralosa 210 mg/100 g y stevia 80 mg/100 g.</div>
+        <div class="blk ann" data-term="prec" data-tag="Precauciones" tabindex="0" role="button">No se deje al alcance de los niños. Si es susceptible a alguno de los ingredientes evite su consumo. Manténgase en un lugar fresco y seco. Elaborado en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo.</div>
+        <div class="ley-l ann" data-term="ley" data-tag="Leyendas" tabindex="0" role="button">ESTE PRODUCTO NO ES UN MEDICAMENTO. EL CONSUMO DE ESTE PRODUCTO ES RESPONSABILIDAD DE QUIEN LO RECOMIENDA Y DE QUIEN LO USA.</div>
+        <div class="lote ann" data-term="lote" data-tag="Lote y caducidad" tabindex="0" role="button"><span>Lote: impreso en el envase</span><span>Caducidad: impresa en el envase</span></div>
+      </div>
+    </div>
+    <div class="edu-side">
+      <div>
+        <p class="kick">Guía de etiqueta</p>
+        <h2 class="voice" id="leer-h">Cómo leer la etiqueta</h2>
+      </div>
+      <p>Esta es la etiqueta de Electrolitos. Pasa el cursor o toca cada línea: lo que significa aplica a la etiqueta de cualquier suplemento alimenticio.</p>
+      <div class="terms" id="terms" aria-label="Partes de la etiqueta"></div>
+      <div class="ex" id="ex" aria-live="polite">
+        <p class="ex-k">En la etiqueta</p>
+        <h3 id="ex-t"></h3>
+        <p class="ex-here"><span>Aquí dice</span><b id="ex-h"></b></p>
+        <p class="ex-p" id="ex-p"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · PREPARACIÓN Y PREGUNTAS -->
+<section class="faq paper" id="preguntas" aria-labelledby="prep-h">
+  <div class="wrap">
+    <div>
+      <p class="kick">Preparación</p>
+      <h2 class="voice" id="prep-h">Cómo se prepara</h2>
+      <ol class="steps">
+        <li><b>1</b><span>Pon un scoop en tu shaker o vaso.</span></li>
+        <li><b>2</b><span>Agrega agua fría o la bebida de tu preferencia.</span></li>
+        <li><b>3</b><span>Agita durante 30 segundos.</span></li>
+      </ol>
+      <table class="prep">
+        <caption class="sr">Cantidades de preparación por producto</caption>
+        <thead><tr><th scope="col">Producto</th><th scope="col">Scoop</th><th scope="col">Agua fría</th><th scope="col">Agita</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Creatina<small>Sin sabor</small></th><td>5 g</td><td>236 ml (8 oz)</td><td>30 s</td></tr>
+          <tr><th scope="row">Electrolitos<small>Citrus Punch</small></th><td>8 g</td><td>296 ml (10 oz)</td><td>30 s</td></tr>
+          <tr><th scope="row">Colágeno<small>Sin sabor</small></th><td>6.7 g</td><td>236 ml (8–10 oz)</td><td>30 s</td></tr>
+          <tr><th scope="row">Colágeno<small>Sabor Berry</small></th><td>10 g</td><td>236 ml (8–10 oz)</td><td>30 s</td></tr>
+        </tbody>
+      </table>
+      <p class="store">Manténgase en un lugar fresco y seco, con la tapa cerrada. Se vende por peso, no por volumen: es normal que el polvo se asiente.</p>
+    </div>
+    <div>
+      <p class="kick">Preguntas frecuentes</p>
+      <h2 class="voice">Lo que más nos preguntan</h2>
+      <div class="qa">
+        <details open><summary>¿Tienen sabor?</summary><p>Creatina y Colágeno sin sabor no tienen sabor y se disuelven fácil, así que puedes mezclarlos con tu bebida habitual. Electrolitos es sabor Citrus Punch y Colágeno Berry es sabor Berry.</p></details>
+        <details><summary>¿Qué endulzantes usan?</summary><p>Electrolitos: sucralosa (210 mg/100 g) y stevia (80 mg/100 g). Colágeno Berry: stevia (180 mg/100 g) y sucralosa (180 mg/100 g). Creatina y Colágeno sin sabor no llevan endulzantes.</p></details>
+        <details><summary>¿Contienen alérgenos?</summary><p>Los dos Colágenos contienen lecitina de soya. Los cuatro se elaboran en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo. Si es susceptible a alguno de los ingredientes evite su consumo.</p></details>
+        <details><summary>¿Cuántas porciones trae cada uno?</summary><p>Creatina: 60 porciones de 5 g (300 g). Electrolitos: 50 de 8 g (400 g). Colágeno sin sabor: 30 de 6.7 g (201 g). Colágeno Berry: 30 de 10 g (300 g).</p></details>
+        <details><summary>¿En qué se distinguen los dos Colágenos?</summary><p>Por porción traen las mismas cantidades de colágeno hidrolizado (5 g), L-lisina, vitaminas y minerales. Cambian el sabor, la porción (6.7 g y 10 g), el contenido neto (201 g y 300 g) y que Berry lleva saborizantes, endulzantes y colorantes.</p></details>
+        <details><summary>¿Cómo son los envíos y pagos?</summary><p>Envío gratis al comprar 2 productos; con 1 producto el envío cuesta $150 MXN <span class="ph">[por confirmar]</span>. Armas tu pedido aquí y lo terminas por WhatsApp, donde te confirmamos forma de pago y entrega <span class="ph">[formas de pago y tiempos por confirmar]</span>.</p></details>
+        <details><summary>¿Por qué no dicen para qué sirve cada uno?</summary><p>Porque son suplementos alimenticios: complementan tu alimentación. Por eso aquí describimos lo que puedes comprobar en la etiqueta: qué contienen, cuánto, cómo se preparan y cómo se guardan.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · CONTACTO -->
+<section class="con" id="contacto" aria-labelledby="con-h">
+  <div class="wrap">
+    <div>
+      <p class="kick">Contacto</p>
+      <h2 class="voice" id="con-h">¿Dudas con tu pedido? Escríbenos.</h2>
+      <p class="con-p">Marca mexicana de suplementos alimenticios · San Pedro Garza García, N. L. Te respondemos por WhatsApp, teléfono o correo.</p>
+      <p class="con-p">Fundada por <span class="ph" style="color:var(--ink)">[Nombre]</span>, Lic. en Nutrición (<span class="ph" style="color:var(--ink)">[Institución]</span>), Céd. Prof. <span class="ph" style="color:var(--ink)">[número]</span>.</p>
+      <div class="con-act">
+        <a class="btn" href="https://api.whatsapp.com/send?phone=5218180124362" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+          Escribir por WhatsApp</a>
+        <a class="btn btn--paper" href="tel:+528180124362">Llamar 81-8012-4362</a>
+      </div>
+    </div>
+    <div class="card leo">
+      <div class="card-in">
+        <h3>Datos de contacto</h3>
+        <dl>
+          <div><dt>Ventas</dt><dd>Gral. Porfirio Díaz 1000, Local 3, Zona Los Callejones, San Pedro Garza García, N. L., 66230</dd></div>
+          <div><dt>Teléfono</dt><dd><a href="tel:+528180124362">81-8012-4362</a></dd></div>
+          <div><dt>WhatsApp</dt><dd><a href="https://api.whatsapp.com/send?phone=5218180124362" target="_blank" rel="noopener">81-8012-4362</a></dd></div>
+          <div><dt>Correo</dt><dd><a href="mailto:ventas@perfectgenlabs.com.mx">ventas@perfectgenlabs.com.mx</a></dd></div>
+          <div><dt>Redes</dt><dd><a href="https://www.facebook.com/PerfectGenlabs" target="_blank" rel="noopener">Facebook /PerfectGenlabs</a> · <a href="https://www.instagram.com/athleticbodiesstudio" target="_blank" rel="noopener">Instagram @athleticbodiesstudio</a></dd></div>
+          <div><dt>Privacidad</dt><dd><a href="https://perfectgenlabs.com.mx/aviso-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot paper">
+  <div class="wrap">
+    <p class="ley">ESTE PRODUCTO NO ES UN MEDICAMENTO. EL CONSUMO DE ESTE PRODUCTO ES RESPONSABILIDAD DE QUIEN LO RECOMIENDA Y DE QUIEN LO USA.</p>
+    <div class="foot-row">
+      <span><b>Aliméntate sanamente y haz ejercicio.</b> Fabricado en instalación con certificación GMP · Hecho en México.</span>
+      <span>Precios en pesos mexicanos, IVA incluido.</span>
+    </div>
+    <div class="foot-row" style="border-top:0;margin-top:2px;padding-top:0">
+      <span>© 2026 Perfect Genlabs de México S.A. de C.V. · Gral. Porfirio Díaz 1000, Local 3, Zona Los Callejones, San Pedro Garza García, N. L., 66230 · 81-8012-4362</span>
+      <a href="https://perfectgenlabs.com.mx/aviso-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>
+    </div>
+  </div>
+</footer>
+
+<!-- cart drawer -->
+<div class="cart" id="cart" aria-hidden="true">
+  <div class="cart-bg" data-close-cart></div>
+  <div class="cart-p" role="dialog" aria-modal="true" aria-labelledby="cart-h" tabindex="-1">
+    <div class="cart-h"><h2 id="cart-h">Tu carrito</h2><button class="x" type="button" data-close-cart aria-label="Cerrar carrito">✕</button></div>
+    <div class="prog"><p id="prog-t">Envío gratis al comprar 2 productos.</p><div class="bar" aria-hidden="true"><i></i><i></i></div></div>
+    <div class="cart-body" id="cart-body"></div>
+    <div class="cart-f">
+      <div class="tot">
+        <div><span>Subtotal</span><span id="c-sub">$0</span></div>
+        <div><span>Envío</span><span id="c-ship">—</span></div>
+        <div class="big"><span>Total</span><span><span id="c-tot">$0</span><small>MXN · IVA incluido</small></span></div>
+      </div>
+      <p class="ley">ESTE PRODUCTO NO ES UN MEDICAMENTO. EL CONSUMO DE ESTE PRODUCTO ES RESPONSABILIDAD DE QUIEN LO RECOMIENDA Y DE QUIEN LO USA.</p>
+      <a class="btn" id="c-wa" href="https://api.whatsapp.com/send?phone=5218180124362" target="_blank" rel="noopener" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+        Finalizar pedido por WhatsApp</a>
+      <p class="cart-legal">Perfect Genlabs de México S.A. de C.V. · Gral. Porfirio Díaz 1000, Local 3, Zona Los Callejones, San Pedro Garza García, N. L., 66230 · 81-8012-4362 · ventas@perfectgenlabs.com.mx · <a href="https://perfectgenlabs.com.mx/aviso-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>. Envío de 1 producto: $150 MXN (por confirmar).</p>
+    </div>
+  </div>
+</div>
+
+<!-- phone: sticky cart bar -->
+<div class="mbar" aria-label="Carrito">
+  <p class="mbar-t"><span data-count-txt>0 productos</span><b data-total>$0</b></p>
+  <button class="btn" type="button" data-open-cart>Ver carrito</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PRICE = 1000, SHIP = 150;
+  var WA = "https://api.whatsapp.com/send?phone=5218180124362&text=";
+  var LEY = "ESTE PRODUCTO NO ES UN MEDICAMENTO. EL CONSUMO DE ESTE PRODUCTO ES RESPONSABILIDAD DE QUIEN LO RECOMIENDA Y DE QUIEN LO USA.";
+  var PREC = "No se deje al alcance de los niños. Si es susceptible a alguno de los ingredientes evite su consumo. Manténgase en un lugar fresco y seco. Este producto se vende por peso, no por volumen.";
+  var ALER = "Elaborado en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo.";
+
+  function colRows(per100){
+    var n = ["Colágeno hidrolizado","L-Lisina","Vitamina C <i>(ácido ascórbico)</i>","Vitamina E <i>(tocoferol)</i>","Magnesio","Zinc","Manganeso","Vitamina A <i>(retinol)</i>","Biotina","Vitamina D3 <i>(colecalciferol)</i>"];
+    var pp = ["5 g","1 g","300 mg","50 mg","15 mg","15 mg","2 mg","1 000 µg","300 µg","10 µg"];
+    return n.map(function(x, i){ return [x, pp[i], per100[i]]; });
+  }
+  var COL_ING = "Colágeno hidrolizado bovino (tipo 1), L-lisina, ácido ascórbico, citrato de magnesio, acetato de tocoferol, citrato de zinc, gluconato de manganeso, acetato de retinol, biotina, colecalciferol";
+  var COL_FIGS = [["5","g","Colágeno hidrolizado"],["300","mg","Vitamina C"],["300","µg","Biotina"]];
+
+  /* real label data: prototype/_content/productos-2026.md */
+  var P = [
+    { id:"creatina", name:"Creatina", flavor:"Sin sabor", z:"Creatina", red:false, meta:"Sin sabor · 300 g",
+      neto:"300 g (0.66 lb)", porcion:"5 g (1 scoop)", porciones:"60", base:"creatina",
+      energy:["83.68 kJ / 20.00 kcal","1673.60 kJ / 400.00 kcal"],
+      rows:[["Proteínas","5.00 g","100.00 g"],["Grasas (lípidos)","0.00 g","0.00 g"],["Carbohidratos (hidratos de carbono)","0.00 g","0.00 g"],["Sodio","0.00 mg","0.00 mg"]],
+      groups:[{ h:"Ingrediente", rows:[["Creatina monohidratada <i>(micronizada)</i>","5.00 g","100 g"]] }],
+      ingr:"Creatina monohidratada (micronizada).",
+      uso:"Mezcla un scoop (5 g) en 236 ml (8 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos. Consúmelo de una a dos veces por día.",
+      per:"<b>5 g</b> de creatina monohidratada (micronizada)",
+      about:"Un solo ingrediente. Micronizada: se disuelve fácil y no tiene sabor, así que puedes mezclarla con tu bebida habitual.",
+      tub:{ w:11.8, bh:13, lh:3.4, nf:2.55, figs:[["5","g","Creatina monohidratada"]] } },
+    { id:"electrolitos", name:"Electrolitos", flavor:"Citrus Punch", z:'Elec<span class="zr">T</span>roli<span class="zr">T</span>os', red:true, meta:"Citrus Punch · 400 g",
+      neto:"400 g (0.88 lb)", porcion:"8 g (1 scoop)", porciones:"50", base:"electrolitos",
+      energy:["51.88 kJ / 12.40 kcal","648.52 kJ / 155.00 kcal"],
+      rows:[["Proteínas","0.00 g","0.00 g"],["Grasas (lípidos)","0.00 g","0.00 g"],["Carbohidratos (hidratos de carbono)","3.10 g","38.75 g"],["Sodio","800 mg","—"]],
+      groups:[{ h:"Por porción", rows:[["Taurina","500 mg","—"],["Potasio <i>(cloruro de potasio)</i>","200 mg","—"],["Magnesio <i>(citrato de magnesio)</i>","60 mg","—"]] }],
+      sum:true,
+      ingr:"Cloruro de sodio, taurina, citrato de magnesio, cloruro de potasio, maltodextrina, saborizante natural y saborizante artificial, ácido cítrico, ácido málico, dióxido de silicio, sucralosa 210 mg/100 g y stevia 80 mg/100 g.",
+      uso:"Mezcla un scoop (8 g) en 296 ml (10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos. Consúmelo de una a dos veces por día.",
+      sodio:"Contiene sodio. Si llevas una dieta baja en sodio, consulta a un profesional de la salud antes de consumirlo.",
+      per:"<b>800 mg</b> sodio · <b>200 mg</b> potasio · <b>60 mg</b> magnesio · <b>500 mg</b> taurina",
+      about:"Sabor Citrus Punch, endulzado con sucralosa y stevia. 12.4 kcal por porción.",
+      tub:{ w:13.2, bh:15.2, lh:3.8, nf:2.2, figs:[["1060","mg","Mezcla de electrolitos"],["500","mg","Taurina"]] } },
+    { id:"colsin", name:"Colágeno", flavor:"Sin sabor", z:'Col<span class="zl">Á</span><span class="zl">G</span>en<span class="zl">O</span>', red:false, meta:"Sin sabor · 201 g",
+      neto:"201 g (0.44 lb)", porcion:"6.7 g (1 scoop)", porciones:"30", base:"colágeno hidrolizado",
+      energy:["75.31 kJ / 18.00 kcal","1124.41 kJ / 268.74 kcal"],
+      rows:[["Proteínas","4.50 g","67.19 g"],["Grasas (lípidos)","0.00 g","0.00 g"],["Carbohidratos (hidratos de carbono)","0.00 g","0.00 g"],["Sodio","0.00 mg","0.00 mg"]],
+      groups:[{ h:"Por porción", rows:colRows(["77.4 g","14.9 g","4.5 g","746.5 mg","224 mg","224 mg","29.9 mg","14.9 mg","4.5 mg","149.3 µg"]) }],
+      ingr:COL_ING + " y lecitina de soya.",
+      uso:"Mezcla 1 scoop (6.7 g) en 236 ml (8–10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos. De preferencia por las mañanas.",
+      per:"<b>5 g</b> colágeno hidrolizado · <b>300 mg</b> vitamina C · <b>300 µg</b> biotina",
+      about:"Sin sabor. Colágeno hidrolizado bovino (tipo 1) con L-lisina, vitaminas y minerales.",
+      tub:{ w:12.4, bh:11, lh:3.4, nf:2.7, figs:COL_FIGS } },
+    { id:"colberry", name:"Colágeno", flavor:"Berry", z:"Colágeno", red:true, meta:"Sabor Berry · 300 g",
+      neto:"300 g (0.66 lb)", porcion:"10 g (1 scoop)", porciones:"30", base:"colágeno hidrolizado",
+      energy:["95.40 kJ / 22.80 kcal","953.95 kJ / 228.00 kcal"],
+      rows:[["Proteínas","4.50 g","45.00 g"],["Grasas (lípidos)","0.00 g","0.00 g"],["Carbohidratos (hidratos de carbono)","1.20 g","12.00 g"],["Sodio","10.55 mg","105.50 mg"]],
+      groups:[{ h:"Por porción", rows:colRows(["50 g","10 g","3 g","500 mg","150 mg","150 mg","20 mg","10 mg","3 mg","100 µg"]) }],
+      ingr:COL_ING + ", saborizante natural y saborizante artificial, maltodextrina, ácido cítrico, ácido málico, goma xantana, lecitina de soya, dióxido de silicio, stevia 180 mg/100 g, sucralosa 180 mg/100 g y colorante (rojo 6, rojo 5 y amarillo 5).",
+      uso:"Mezcla 1 scoop (10 g) en 236 ml (8–10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos. De preferencia por las mañanas.",
+      per:"<b>5 g</b> colágeno hidrolizado · <b>300 mg</b> vitamina C · <b>300 µg</b> biotina",
+      about:"Sabor Berry, endulzado con stevia y sucralosa. Mismas cantidades por porción que Colágeno sin sabor.",
+      tub:{ w:12.8, bh:11.4, lh:3.5, nf:2.75, figs:COL_FIGS } }
+  ];
+  var byId = {}; P.forEach(function(p){ byId[p.id] = p; });
+  function full(p){ return p.name + " " + (p.flavor === "Sin sabor" ? "sin sabor" : p.flavor); }
+  function money(n){ return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  /* one tub component (round 2), drawn from label data */
+  function tubHTML(p, mini, ts){
+    var t = p.tub;
+    return '<span class="tub' + (mini ? " tub--mini" : "") + '" style="--w:' + t.w + 'em;--bh:' + t.bh + 'em;--lh:' + t.lh + 'em;--nf:' + t.nf + 'em' + (ts ? ";--ts:" + ts : "") + '" aria-hidden="true">' +
+      '<span class="tub-lid"></span><span class="tub-body"><span class="tub-lbl">' +
+        '<span class="tub-head"><span class="tub-logo"><img src="../assets/logo.png" alt="" width="153" height="42"></span><span class="tub-porc"><b>' + p.porciones + '</b>Porciones</span></span>' +
+        '<span class="tub-slab"><span class="tub-name brush">' + p.z + '</span>' +
+          '<span class="tub-figs">' + t.figs.map(function(f){ return '<span><b>' + f[0] + '<small>' + f[1] + '</small></b><i>' + f[2] + '</i></span>'; }).join("") +
+          '<span class="tub-flv' + (p.red ? " red" : "") + '">' + p.flavor + '</span></span></span>' +
+        '<span class="tub-desc">Suplemento alimenticio en polvo a base de ' + p.base + '</span>' +
+        '<span class="tub-net">Cont. net ' + p.neto + '</span>' +
+      '</span></span></span>';
+  }
+
+  function labelHTML(p){
+    var i = 0;
+    function r(cells, cls){ i++; return '<div class="row' + (cls ? " " + cls : "") + '" style="--i:' + i + '"><span>' + cells[0] + '</span><span class="pp">' + cells[1] + '</span><span' + (cells[2] === "—" ? ' class="na"' : "") + '>' + cells[2] + '</span></div>'; }
+    var rows = r(["<b>Contenido energético</b>", p.energy[0].replace(" / ","<br>"), p.energy[1].replace(" / ","<br>")]) + p.rows.map(function(x){ return r(x); }).join("");
+    var g = p.groups.map(function(gr){
+      return '<div class="grp">' + gr.h + '</div>' + gr.rows.map(function(x, k){ return r(x, k === gr.rows.length - 1 ? "end" : ""); }).join("");
+    }).join("");
+    var sum = p.sum ? '<div class="sum">Sodio <b>800</b> + potasio <b>200</b> + magnesio <b>60</b> <span class="sum-t"><b>1060 mg</b> mezcla de electrolitos</span></div><p class="fn">—: dato declarado solo por porción.</p>' : "";
+    return '<div class="lab" data-pane="tbl">' +
+      '<div class="lab-tabs" role="tablist" aria-label="Partes de la etiqueta">' +
+        '<button type="button" role="tab" aria-selected="true" data-pane-btn="tbl">Tabla nutrimental</button>' +
+        '<button type="button" role="tab" aria-selected="false" data-pane-btn="ing">Ingredientes y uso</button></div>' +
+      '<div class="tbl">' +
+        '<div class="lab-h"><h3>Información nutrimental</h3><span class="lab-of">' + full(p) + '</span></div>' +
+        '<div class="serv"><b>Tamaño de porción</b><span>' + p.porcion + '</span></div>' +
+        '<div class="serv"><b>Porciones por envase</b><span>' + p.porciones + '</span></div>' +
+        '<div class="nt"><div class="row hd"><span>Contenido</span><span>Por porción</span><span>Por 100 g</span></div>' + rows + g + '</div>' + sum +
+      '</div>' +
+      '<div class="ingp">' +
+        '<div class="blk" style="--i:3"><h4>Ingredientes</h4>' + p.ingr + '</div>' +
+        '<div class="blk lt" style="--i:5"><h4>Modo de uso</h4>' + p.uso + '</div>' +
+      '</div>' +
+      '<div class="prec">' +
+        '<div class="blk" style="--i:7"><h4>Precauciones</h4>' + PREC + (p.sodio ? ' <span class="warnline">' + p.sodio + '</span>' : "") + '</div>' +
+        '<div class="blk lt" style="--i:9"><h4>Alérgenos</h4>' + ALER + '</div>' +
+        '<p class="marks"><span class="gmp" aria-hidden="true">GMP</span><span>Fabricado en instalación con certificación GMP · Hecho en México · Lote y caducidad impresos en el envase</span></p>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buyHTML(p){
+    return '<div class="buy leo"><div class="buy-in">' +
+      '<div class="buy-top"><h2 class="buy-name"><span class="brush slab">' + p.z + '</span><span class="sr"> ' + p.flavor + '</span></h2>' +
+        '<span class="buy-flv' + (p.red ? " red" : "") + '" aria-hidden="true">' + (p.id === "colberry" ? "Sabor Berry" : p.flavor) + '</span></div>' +
+      '<p class="buy-den">Suplemento alimenticio en polvo a base de ' + p.base + '</p>' +
+      '<div class="buy-mid"><div class="shelf">' + tubHTML(p, false) + '</div>' +
+        '<dl><div><dt>Contenido</dt><dd>' + p.neto + ' · ' + p.porciones + ' porciones</dd></div>' +
+          '<div><dt>Porción</dt><dd>' + p.porcion + '</dd></div>' +
+          '<div><dt>Por porción</dt><dd>' + p.per + '</dd></div>' +
+          '<div><dt>Sabor</dt><dd>' + p.about + '</dd></div></dl></div>' +
+      '<div class="price"><p><span class="price-n">' + money(PRICE) + '<small>MXN</small></span><span class="price-iva">IVA incluido</span></p>' +
+        '<p class="ship"><b>Envío gratis</b> al comprar 2 productos.</p></div>' +
+      '<button class="btn add" type="button" data-add="' + p.id + '">Agregar al carrito</button>' +
+      '<p class="ley">' + LEY + '</p>' +
+    '</div></div>';
+  }
+
+  /* ---------- selector + panels ---------- */
+  var sel = document.getElementById("sel"), ind = sel.querySelector(".sel-ind"), panels = document.getElementById("panels");
+  P.forEach(function(p, k){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "sel-b"; b.id = "t-" + p.id;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "p-" + p.id);
+    b.setAttribute("aria-selected", k === 0 ? "true" : "false"); b.tabIndex = k === 0 ? 0 : -1;
+    b.dataset.id = p.id;
+    b.innerHTML = '<span class="sel-n brush">' + p.z + '</span><span class="sel-m">' + p.meta + '</span>';
+    b.setAttribute("aria-label", full(p) + ", " + p.neto);
+    sel.appendChild(b);
+    var d = document.createElement("div");
+    d.className = "panel"; d.id = "p-" + p.id; d.setAttribute("role", "tabpanel"); d.setAttribute("aria-labelledby", "t-" + p.id);
+    if (k) d.hidden = true;
+    d.innerHTML = buyHTML(p) + labelHTML(p);
+    panels.appendChild(d);
+  });
+  var tabs = [].slice.call(sel.querySelectorAll(".sel-b"));
+  function placeInd(btn, instant){
+    if (!btn) return;
+    if (instant) ind.style.transition = "none";
+    ind.style.width = btn.offsetWidth + "px";
+    ind.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    if (instant){ void ind.offsetWidth; ind.style.transition = ""; }
+  }
+  function current(){ return tabs.filter(function(t){ return t.getAttribute("aria-selected") === "true"; })[0]; }
+  function choose(id, focus){
+    tabs.forEach(function(t){ var on = t.dataset.id === id; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+    [].forEach.call(panels.children, function(pn){
+      var on = pn.id === "p-" + id;
+      pn.hidden = !on;
+      pn.classList.remove("in");
+      if (on && !reduce){ void pn.offsetWidth; pn.classList.add("in"); }
+    });
+    var b = current(); placeInd(b);
+    if (sel.scrollWidth > sel.clientWidth) sel.scrollTo({ left:b.offsetLeft - 16, behavior:reduce ? "auto" : "smooth" });
+  }
+  tabs.forEach(function(t, k){
+    t.addEventListener("click", function(){ choose(t.dataset.id); });
+    t.addEventListener("keydown", function(e){
+      var n = null;
+      if (e.key === "ArrowRight") n = (k + 1) % tabs.length;
+      if (e.key === "ArrowLeft") n = (k - 1 + tabs.length) % tabs.length;
+      if (e.key === "Home") n = 0;
+      if (e.key === "End") n = tabs.length - 1;
+      if (n !== null){ e.preventDefault(); choose(tabs[n].dataset.id, true); }
+    });
+  });
+  requestAnimationFrame(function(){ placeInd(current(), true); });
+  addEventListener("resize", function(){ placeInd(current(), true); });
+  if (document.fonts) document.fonts.ready.then(function(){ placeInd(current(), true); });
+
+  /* phone: label tabs inside each card */
+  panels.addEventListener("click", function(e){
+    var b = e.target.closest("[data-pane-btn]"); if (!b) return;
+    var lab = b.closest(".lab"); lab.dataset.pane = b.dataset.paneBtn;
+    [].forEach.call(lab.querySelectorAll("[data-pane-btn]"), function(x){ x.setAttribute("aria-selected", x === b); });
+  });
+
+  /* ---------- cart (in memory only) ---------- */
+  var cart = {}, order = [];
+  var drawer = document.getElementById("cart"), cbody = document.getElementById("cart-body"), lastFocus = null;
+  function count(){ return order.reduce(function(s, id){ return s + cart[id]; }, 0); }
+  function add(id){ if (!cart[id]){ cart[id] = 0; order.push(id); } cart[id]++; render(); }
+  function setQty(id, q){ if (q <= 0){ delete cart[id]; order = order.filter(function(x){ return x !== id; }); } else cart[id] = q; render(); }
+  function render(){
+    var n = count(), sub = n * PRICE, ship = n === 0 ? 0 : (n >= 2 ? 0 : SHIP), tot = sub + ship;
+    [].forEach.call(document.querySelectorAll("[data-count]"), function(el){ el.textContent = n; });
+    [].forEach.call(document.querySelectorAll("[data-open-cart]"), function(el){ if (el.classList.contains("cartbtn")) el.setAttribute("aria-label", "Abrir carrito, " + n + (n === 1 ? " producto" : " productos")); });
+    document.querySelector("[data-count-txt]").textContent = n + (n === 1 ? " producto" : " productos");
+    document.querySelector("[data-total]").textContent = money(tot);
+    var pt = document.getElementById("prog-t");
+    pt.textContent = n === 0 ? "Envío gratis al comprar 2 productos." : (n === 1 ? "Te falta 1 producto para el envío gratis." : "¡Tu envío es gratis!");
+    pt.className = n >= 2 ? "ok" : "";
+    [].forEach.call(drawer.querySelectorAll(".bar i"), function(b, k){ b.classList.toggle("f", n > k); });
+    if (!n){
+      cbody.innerHTML = '<div class="empty"><p>Tu carrito está vacío. Elige un producto y agrégalo; con 2 productos el envío es gratis.</p><button class="btn btn--ink" type="button" data-goto>Ver productos</button></div>';
+    } else {
+      cbody.innerHTML = order.map(function(id){
+        var p = byId[id], q = cart[id];
+        return '<div class="line"><div>' + tubHTML(p, true) + '</div>' +
+          '<div><p class="line-n">' + p.name + '<small>' + (p.id === "colberry" ? "Sabor Berry" : p.flavor) + ' · ' + p.neto + ' · ' + money(PRICE) + ' c/u</small></p>' +
+          '<div style="display:flex;align-items:center"><span class="qty"><button type="button" data-q="' + id + '" data-d="-1" aria-label="Quitar uno de ' + full(p) + '">−</button><output aria-live="polite">' + q + '</output><button type="button" data-q="' + id + '" data-d="1" aria-label="Agregar uno de ' + full(p) + '">+</button></span>' +
+          '<button class="rm" type="button" data-rm="' + id + '">Quitar</button></div></div>' +
+          '<p class="line-t">' + money(q * PRICE) + '</p></div>';
+      }).join("");
+    }
+    document.getElementById("c-sub").textContent = money(sub);
+    document.getElementById("c-ship").textContent = n === 0 ? "—" : (ship ? money(ship) + " (por confirmar)" : "Gratis");
+    document.getElementById("c-tot").textContent = money(tot);
+    var wa = document.getElementById("c-wa");
+    if (n){
+      var msg = "Hola, Perfect Genlabs. Quiero hacer este pedido:\n" +
+        order.map(function(id){ var p = byId[id]; return "• " + cart[id] + " × " + full(p) + " (" + p.neto + ") — " + money(cart[id] * PRICE); }).join("\n") +
+        "\nSubtotal: " + money(sub) + "\nEnvío: " + (ship ? money(ship) : "gratis") + "\nTotal: " + money(tot) + " MXN, IVA incluido";
+      wa.href = WA + encodeURIComponent(msg); wa.removeAttribute("aria-disabled");
+    } else { wa.href = "https://api.whatsapp.com/send?phone=5218180124362"; wa.setAttribute("aria-disabled", "true"); }
+  }
+  function openCart(){
+    lastFocus = document.activeElement;
+    drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false");
+    setTimeout(function(){ drawer.querySelector(".cart-p").focus(); }, 30);
+  }
+  function closeCart(){
+    drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    var a = t.closest("[data-add]");
+    if (a){
+      add(a.dataset.add);
+      a.classList.add("done"); a.textContent = "Agregado al carrito ✓";
+      setTimeout(function(){ a.classList.remove("done"); a.textContent = "Agregar al carrito"; }, 1600);
+      var cb = document.querySelector(".cartbtn"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
+      openCart(); return;
+    }
+    if (t.closest("[data-open-cart]")){ openCart(); return; }
+    if (t.closest("[data-close-cart]")){ closeCart(); return; }
+    var q = t.closest("[data-q]"); if (q){ setQty(q.dataset.q, cart[q.dataset.q] + Number(q.dataset.d)); return; }
+    var rm = t.closest("[data-rm]"); if (rm){ setQty(rm.dataset.rm, 0); return; }
+    if (t.closest("[data-goto]")){ closeCart(); document.getElementById("productos").scrollIntoView(); }
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && drawer.classList.contains("open")) closeCart();
+    if (e.key === "Tab" && drawer.classList.contains("open")){
+      var f = [].slice.call(drawer.querySelectorAll("button,a[href]:not([aria-disabled])")), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+  render();
+
+  /* ---------- cómo leer la etiqueta ---------- */
+  var T = [
+    ["den","Denominación","Suplemento alimenticio en polvo a base de electrolitos","Dice qué tipo de producto es, en qué presentación viene y cuál es su ingrediente base. «Suplemento alimenticio» es una categoría legal en México: productos que complementan la alimentación. No son medicamentos."],
+    ["neto","Contenido neto","Cont. net 400 g (0.88 lb)","Cuánto producto trae el envase, sin contar el bote. Se vende por peso y no por volumen: es normal que el polvo se asiente y el bote no se vea lleno hasta el borde."],
+    ["porcion","Tamaño de porción","8 g (1 scoop)","La cantidad a la que se refieren todos los datos de la columna «Por porción». Si usas medio scoop, cada valor de esa columna se reduce a la mitad."],
+    ["porciones","Porciones por envase","50","Cuántas porciones trae el envase: el contenido neto dividido entre el tamaño de porción. Aquí, 400 g ÷ 8 g = 50."],
+    ["cols","Por porción / por 100 g","Dos columnas de valores","«Por porción» dice cuánto hay en un scoop. «Por 100 g» pone a todos los productos en la misma base, para compararlos aunque sus porciones sean distintas. Un guion (—) indica que ese dato se declara solo por porción."],
+    ["kcal","Contenido energético","51.88 kJ / 12.40 kcal por porción","Es lo que coloquialmente se llama «calorías». Se declara en dos unidades que expresan lo mismo: kilojoules (kJ) y kilocalorías (kcal). 1 kcal = 4.184 kJ, por eso 12.40 kcal = 51.88 kJ."],
+    ["ingr","Ingredientes","Cloruro de sodio, taurina, citrato de magnesio…","Se enlistan en orden descendente: del que más hay en la fórmula al que menos. Aquí el primero es cloruro de sodio y los últimos son los endulzantes, sucralosa y stevia, que además declaran su cantidad por cada 100 g."],
+    ["prec","Precauciones y alérgenos","No se deje al alcance de los niños…","Las precauciones dicen cómo guardar y manejar el producto. La declaración de alérgenos avisa qué otros ingredientes se procesan en la misma planta, aunque no formen parte de la fórmula."],
+    ["ley","Leyendas","Este producto no es un medicamento…","Todo suplemento alimenticio en México debe llevarlas, en mayúsculas y negritas. Recuerdan que no es un medicamento y que su consumo es responsabilidad de quien lo recomienda y de quien lo usa."],
+    ["lote","Lote y caducidad","Impresos en el envase","El lote identifica el grupo de producción al que pertenece tu envase; tenlo a la mano si nos escribes por una duda o aclaración. La caducidad indica hasta cuándo se conservan las características del producto, guardado como dice la etiqueta."]
+  ];
+  var terms = document.getElementById("terms"), ex = document.getElementById("ex"), xl = document.getElementById("xl"), curT = null;
+  T.forEach(function(t){
+    var b = document.createElement("button"); b.type = "button"; b.dataset.term = t[0]; b.textContent = t[1]; b.setAttribute("aria-pressed", "false");
+    terms.appendChild(b);
+  });
+  function setTerm(key){
+    if (key === curT) return; curT = key;
+    var t = T.filter(function(x){ return x[0] === key; })[0];
+    [].forEach.call(xl.querySelectorAll(".ann"), function(el){ el.classList.toggle("on", el.dataset.term === key); });
+    [].forEach.call(terms.children, function(b){ b.setAttribute("aria-pressed", b.dataset.term === key); });
+    document.getElementById("ex-t").textContent = t[1];
+    document.getElementById("ex-h").textContent = t[2];
+    document.getElementById("ex-p").textContent = t[3];
+    ex.classList.remove("flip"); if (!reduce){ void ex.offsetWidth; ex.classList.add("flip"); }
+  }
+  terms.addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) setTerm(b.dataset.term); });
+  [].forEach.call(xl.querySelectorAll(".ann"), function(el){
+    el.setAttribute("aria-label", "Explicar: " + el.dataset.tag);
+    el.addEventListener("mouseenter", function(){ setTerm(el.dataset.term); });
+    el.addEventListener("focus", function(){ setTerm(el.dataset.term); });
+    el.addEventListener("click", function(){ setTerm(el.dataset.term); });
+    el.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); setTerm(el.dataset.term); } });
+  });
+  setTerm("porcion");
+
+  /* ---------- nav: menu on phone, active link ---------- */
+  var nav = document.getElementById("nav"), mb = document.querySelector(".menubtn");
+  mb.addEventListener("click", function(){ var o = nav.classList.toggle("open"); mb.setAttribute("aria-expanded", o); mb.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú"); });
+  nav.addEventListener("click", function(e){ if (e.target.closest("a")){ nav.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); } });
+  var links = [].slice.call(nav.querySelectorAll("a"));
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){ if (en.isIntersecting) links.forEach(function(a){ a.setAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id ? "true" : "false"); }); });
+    }, { rootMargin:"-45% 0px -50% 0px" });
+    ["productos","leer","preguntas","contacto"].forEach(function(id){ io.observe(document.getElementById(id)); });
+  }
+})();
+</script>
+</body>
+</html>
