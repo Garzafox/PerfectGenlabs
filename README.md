@@ -1,4 +1,4 @@
-# Perfect Genlabs · prototype branch (throwaway)
+# Perfect Genlabs
 
 Website for Perfect Genlabs, a Mexican brand of *suplementos alimenticios* (San Pedro Garza García, N. L.).
 Built with **[TanStack Start](https://tanstack.com/start)** (React, file-based routing, SSR via Nitro) and **plain CSS** (no Tailwind).
@@ -49,13 +49,12 @@ pnpm check:copy http://localhost:3000/     # report in .cumplimiento/
 - PGL Tina (`--font-name`) is for product names only: `letter-spacing: 0`, size ≥ 20px.
 
 ## Prototype
-The design exploration (every homepage round, the font work, and the 7 bottle renderings) is preserved on the
-[`prototype`](https://github.com/Garzafox/PerfectGenlabs/tree/prototype) branch, checked out as a worktree at `prototype/`
-(ignored on `main`):
+The design exploration (every homepage round, the PGL Tina font work and the 7 bottle renderings) is kept, read-only, in
+[`prototype/`](prototype/README.md). The homepage above was ported from `prototype/round3/c.html`. The app ignores the folder
+(TypeScript, Vite, Nitro).
 
 ```bash
-git worktree add prototype prototype   # once, after cloning
-pnpm prototype                          # http://localhost:4321/
+pnpm prototype   # http://localhost:4321/
 ```
 
-See `docs/decisions.md`.
+See `docs/decisions.md` for what it decided.

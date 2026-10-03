@@ -17,5 +17,5 @@ __unconfig*
 __pycache__/
 *.pyc
 
-# prototype branch, checked out as a worktree here (see docs/decisions.md)
-/prototype/
+# prototype: generated compliance reports
+prototype/round3/_cumplimiento/_reportes/
