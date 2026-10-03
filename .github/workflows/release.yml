@@ -1,0 +1,45 @@
+# Manual promotion of `staging` to `production`. This is the release button
+# (Actions → "Release staging to production" → Run workflow).
+#
+# Dokploy's production app tracks the `production` branch with autoDeploy on,
+# so everything that lands there goes live. Pushes made with GITHUB_TOKEN do
+# not trigger other workflows, but the Dokploy GitHub App's webhook does
+# arrive, so the push below is the deploy.
+
+name: Release staging to production
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Fast-forward production to staging
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: staging
+          fetch-depth: 0
+
+      # What this run replaces, so a release can be undone by pushing the old
+      # commit back to `production`.
+      - name: Record the release in the run summary
+        run: |
+          {
+            echo "### Release"
+            echo "- production was \`$(git rev-parse origin/production)\`"
+            echo "- releasing staging \`$(git rev-parse HEAD)\`"
+            echo ""
+            git log --oneline origin/production..HEAD
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Fast-forward, without --force: a hotfix pushed straight to
+      # `production` makes this fail instead of being silently overwritten.
+      - name: Fast-forward production
+        run: git push origin HEAD:production

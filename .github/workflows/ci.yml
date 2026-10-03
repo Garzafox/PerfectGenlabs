@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # No version here: it reads `packageManager` from package.json.
+      - uses: pnpm/action-setup@v6
+
+      # The same major as the Dockerfile, so CI and the container agree.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Build
+        run: pnpm run build
+
+      # The container runs `node .output/server/index.mjs`. If the build stops
+      # producing it, the image would build and then fail to start.
+      - name: Build leaves the server entry the container runs
+        run: |
+          test -f .output/server/index.mjs
+          test -d .output/public
+
+      # The same Dockerfile Dokploy builds, so a broken image fails the PR and
+      # never reaches the staging branch.
+      - name: Docker build
+        run: docker build --target runtime -t perfect-genlabs:ci .
