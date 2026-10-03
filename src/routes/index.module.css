@@ -1,0 +1,41 @@
+.page {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  gap: 24px;
+  padding: var(--gutter);
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.logo {
+  width: 153px;
+  height: auto;
+}
+
+.title {
+  margin: 0;
+  font: italic 900 clamp(40px, 7vw, 88px) / 0.95 var(--font-brand);
+  text-transform: uppercase;
+}
+
+.title span {
+  color: var(--y);
+}
+
+.lead {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--mute);
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 32px/1.3 var(--font-name);
+  letter-spacing: 0;
+}

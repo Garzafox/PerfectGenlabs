@@ -1,24 +1,41 @@
 # Perfect Genlabs · prototype branch (throwaway)
 
-Throwaway design prototype for the Perfect Genlabs site redesign. **Not production code**; the real app lives on `main`.
-It is kept here as the primary source for the decisions recorded in `main:docs/decisions.md`.
-
-This branch is checked out as a git worktree at `prototype/` inside the `main` checkout, so every path below is also valid from
-the repo root as `prototype/<path>`:
+Website for Perfect Genlabs, a Mexican brand of *suplementos alimenticios* (San Pedro Garza García, N. L.).
+Built with **[TanStack Start](https://tanstack.com/start)** (React, file-based routing, SSR via Nitro) and **plain CSS** (no Tailwind).
 
 ```bash
-git worktree add prototype prototype   # once, from the main checkout (prototype/ is ignored on main)
-pnpm prototype                          # from the main checkout, or from here
+pnpm install
+pnpm dev         # http://localhost:3000
+pnpm build       # production build → .output/
+pnpm typecheck
 ```
-Then open http://localhost:4321/.
 
+## Structure
 | Path | What |
 |---|---|
-| `index.html` | Switcher shell: `?round=3` (homepages A/B/C, default), `?round=2`, `?round=botes` (7 tub renderings) · `?device=fill\|laptop\|tablet\|phone\|all` |
-| `round3/c.html` + `c-botes/` | **The winner**: homepage C with E's renders and B's 3D label reader in the drawer |
-| `round3/_v1 _v2 _v3` | Earlier versions of the round-3 pages |
-| `round3/_cumplimiento/revisar.py` | Copy-compliance checker (Mexican supplement-advertising law) |
-| `botes/` | Bottle round: A–D React Three Fiber, E Blender bake, F Canvas 2D, G real photos; `_kit/` = label artwork, measurements, tools |
-| `fuentes/` | PGL Tina font: tracing pipeline, validator, specimen |
-| `BRIEF*.md` | The brief for every round (what was asked and decided) |
-| `research/` | Legal research on supplement advertising in Mexico |
+| `src/routes/` | File-based routes (`__root.tsx` = document shell, `index.tsx` = home) |
+| `src/styles/tokens.css` | Design tokens: colours, fonts, leopard layers |
+| `src/styles/base.css` | Reset, base typography, the required legal notice (`.leyenda`) |
+| `*.module.css` | Component styles (CSS Modules), next to the component |
+| `public/fonts/` | PGL Tina, the product-name typeface |
+| `public/brand/` | Logo and leopard pattern |
+| `docs/decisions.md` | What the design prototype decided, and why |
+| `docs/mexico-suplementos-publicidad.md` | Legal research that governs all copy |
+| `docs/productos.md` | Label data for the four products |
+
+## Styling rules
+- Plain CSS only: global tokens and base in `src/styles/`, component styles in co-located `*.module.css`.
+- Use the tokens (`var(--y)`, `var(--font-name)`, …), not raw values.
+- PGL Tina (`--font-name`) is for product names only: `letter-spacing: 0`, size ≥ 20px.
+
+## Prototype
+The design exploration (every homepage round, the font work, and the 7 bottle renderings) is preserved on the
+[`prototype`](https://github.com/Garzafox/PerfectGenlabs/tree/prototype) branch, checked out as a worktree at `prototype/`
+(ignored on `main`):
+
+```bash
+git worktree add prototype prototype   # once, after cloning
+pnpm prototype                          # http://localhost:4321/
+```
+
+See `docs/decisions.md`.
