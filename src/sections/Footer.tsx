@@ -1,6 +1,7 @@
 import { Leyenda } from '#/components/Leyenda'
 import { AVISO_PRIVACIDAD, PERMISO_COFEPRIS, RAZON_SOCIAL } from '#/data/negocio'
 import { GMP } from '#/data/productos'
+import { reabrirCookies } from '#/lib/analytics'
 import { cx } from '#/lib/cx'
 import s from './Footer.module.css'
 
@@ -22,7 +23,11 @@ export function Footer() {
           Precios en MXN con IVA incluido ·{' '}
           <a href={AVISO_PRIVACIDAD} target="_blank" rel="noopener">
             Aviso de privacidad
-          </a>
+          </a>{' '}
+          ·{' '}
+          <button type="button" className={s.enlace} onClick={reabrirCookies}>
+            Cookies
+          </button>
           <br />
           Sitio por{' '}
           <a href="https://gggfox.com" target="_blank" rel="noopener">
