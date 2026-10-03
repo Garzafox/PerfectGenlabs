@@ -1,0 +1,36 @@
+/* PGL Tina product names: letter-spacing 0 (the whole-word logos fire), line-height ≈ 1.3, never under 20px */
+.z {
+  font-family: var(--font-name);
+  font-weight: 400;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  font-kerning: normal;
+  line-height: var(--z-lh, 1.3);
+  color: #fff;
+  -webkit-text-stroke: var(--zs, 0.06em) #111;
+  paint-order: stroke fill;
+  display: inline-block;
+  white-space: nowrap;
+  padding: var(--z-pad, 0.08em 0 0.1em);
+}
+.letters {
+  font-feature-settings:
+    'liga' 0,
+    'rlig' 0;
+}
+.redT {
+  text-shadow:
+    -0.03em 0 0 var(--red),
+    0.03em 0 0 var(--red);
+}
+.yellow {
+  color: var(--y);
+}
+.flavor {
+  font-size: 20px;
+  --zs: 0.05em;
+}
+.red {
+  color: var(--red);
+}

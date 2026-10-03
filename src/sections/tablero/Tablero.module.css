@@ -1,0 +1,37 @@
+.tab {
+  background: var(--deep);
+  padding: 40px 0 44px;
+  border-top: 1px solid var(--line);
+}
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
+  align-items: end;
+  margin-bottom: 22px;
+}
+.title {
+  margin-top: 10px;
+  --hd-size: clamp(30px, 3.1vw, 46px);
+  --hd-size-phone: clamp(30px, 3.1vw, 46px);
+}
+/* also tints and sizes the eyebrow inside the head, as in the prototype */
+.head p {
+  color: #cfcfc6;
+  font-size: 15.5px;
+}
+@media (max-width: 1179px) {
+  .head {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .head > p {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .tab {
+    padding: 26px 0 calc(var(--mbar-h) + 14px);
+  }
+}

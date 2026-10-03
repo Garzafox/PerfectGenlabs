@@ -1,0 +1,77 @@
+/* leopard spots drifting around a black label slab */
+.cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: stretch;
+  flex: 1 0 auto;
+  min-height: 50px;
+  padding: 6px 6px 6px 28px;
+  background:
+    var(--leo-spots) 0 0 / 130px,
+    var(--leo-wrap) 0 0 / 130px,
+    var(--foil);
+  transform: skewX(var(--slant));
+  transition: transform 0.2s var(--ease);
+  animation: drift 24s linear infinite;
+}
+@keyframes drift {
+  to {
+    background-position:
+      260px 130px,
+      260px 130px,
+      0 0;
+  }
+}
+.inner {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+  padding: 0 16px;
+  font: italic 800 15px/1 var(--font-brand);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.add,
+.done {
+  grid-area: 1 / 1;
+  display: inline-block;
+  transform: skewX(calc(-1 * var(--slant)));
+}
+.done {
+  visibility: hidden;
+}
+.ok .add {
+  visibility: hidden;
+}
+.ok .done {
+  visibility: visible;
+}
+.ok .inner {
+  color: var(--y);
+}
+.cta:hover,
+.cta:focus-visible {
+  animation-play-state: paused;
+}
+.cta:hover .inner {
+  color: var(--y);
+}
+.cta:active {
+  transform: skewX(var(--slant)) scale(0.96);
+}
+@media (max-width: 760px) {
+  .cta {
+    padding-left: 22px;
+  }
+  .inner {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+}

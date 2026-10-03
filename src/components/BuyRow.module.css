@@ -1,0 +1,33 @@
+.buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.cta {
+  margin-right: 6px;
+}
+.price {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.price b {
+  font: 900 34px/1 var(--font-display);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.price span {
+  font: 700 12px/1.2 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-top: 3px;
+}
+@media (max-width: 760px) {
+  .buy {
+    gap: 8px 10px;
+  }
+}
