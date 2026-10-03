@@ -10,7 +10,8 @@
     "generate-routes": "tsr generate",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prototype": "python3 -m http.server 4321 --directory prototype"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.41",

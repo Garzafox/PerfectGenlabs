@@ -2,8 +2,8 @@
 
 The redesign was explored as a throwaway prototype. All variants, briefs, tools and assets live on the
 **[`prototype` branch](https://github.com/Garzafox/PerfectGenlabs/tree/prototype)**; that branch is the primary source.
-Run it with `git worktree add ../perfect_genlabs-prototype prototype && cd ../perfect_genlabs-prototype && pnpm prototype`,
-then open http://localhost:4321/.
+It is checked out as a git worktree at `prototype/` (ignored on `main`): `git worktree add prototype prototype` once, then
+`pnpm prototype` and open http://localhost:4321/.
 
 ## Verdict
 - **Homepage: round-3 C "Tablero"** (`prototype/round3/c.html`).

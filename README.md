@@ -30,4 +30,12 @@ pnpm typecheck
 
 ## Prototype
 The design exploration (every homepage round, the font work, and the 7 bottle renderings) is preserved on the
-[`prototype`](https://github.com/Garzafox/PerfectGenlabs/tree/prototype) branch. See `docs/decisions.md`.
+[`prototype`](https://github.com/Garzafox/PerfectGenlabs/tree/prototype) branch, checked out as a worktree at `prototype/`
+(ignored on `main`):
+
+```bash
+git worktree add prototype prototype   # once, after cloning
+pnpm prototype                          # http://localhost:4321/
+```
+
+See `docs/decisions.md`.

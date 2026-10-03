@@ -14,3 +14,6 @@ dist-ssr
 __unconfig*
 __pycache__/
 *.pyc
+
+# prototype branch, checked out as a worktree here (see docs/decisions.md)
+/prototype/
