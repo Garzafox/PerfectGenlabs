@@ -2,8 +2,9 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 
 import appCss from '../styles.css?url'
 
+/* Same families as the prototype (round-3 C): Archivo for the label guide, Barlow (Semi) Condensed for the glossary and FAQ */
 const fonts =
-  'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Kanit:ital,wght@1,700;1,800;1,900&family=Sofia+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap'
+  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600;700;800;900&family=Kanit:ital,wght@1,700;1,800;1,900&family=Sofia+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -19,6 +20,7 @@ export const Route = createRootRoute({
       { rel: 'stylesheet', href: fonts },
       { rel: 'preload', href: '/fonts/tina.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', href: '/brand/logo.png', type: 'image/png' },
     ],
   }),
   shellComponent: RootDocument,

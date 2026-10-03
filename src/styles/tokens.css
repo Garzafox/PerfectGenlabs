@@ -30,10 +30,16 @@
   --font-brand: 'Kanit', system-ui, sans-serif;
   --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --font-body: 'Sofia Sans', system-ui, sans-serif;
+  /* ported desktop sections: label guide (A) and glossary / FAQ + contact (B) */
+  --font-label: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-cond: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-semi: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
 
   /* layout & motion */
   --gutter: clamp(16px, 2.8vw, 40px);
-  --header-h: 64px;
+  --header-h: 64px; /* measured and updated by the header (two rows on phones) */
+  --mbar-h: 0px; /* phone sticky cart bar */
+  --max-w: 1360px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --slant: -12deg;
 
@@ -41,4 +47,11 @@
   --leo-spots: url('/brand/leopard-spots.svg');
   --leo-wrap: url('/brand/leopard-wrap.svg');
   --foil: repeating-linear-gradient(115deg, #1b2f8f 0px, #2f6bff 70px, #8fe6ff 110px, #3a54e8 150px, #7a5cff 210px, #2a8fd8 260px, #1b2f8f 320px);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 100px;
+    --mbar-h: 64px;
+  }
 }

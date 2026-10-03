@@ -1,0 +1,50 @@
+/* Business data: price, shipping, seller and contact. Placeholders are marked; the owner confirms the final values. */
+
+/** Placeholder price per product, MXN, IVA incluido (LFPC 7 Bis: show the total price). */
+export const PRECIO = 1000
+/** Placeholder shipping for 1 product, MXN; free from ENVIO_GRATIS_DESDE products. */
+export const ENVIO = 150
+export const ENVIO_GRATIS_DESDE = 2
+
+/** Required legal notice (leyenda): under every price/CTA, in the cart and in the footer. Rendered with `.leyenda`. */
+export const LEYENDA =
+  'Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.'
+
+export const MARCA = 'Perfect Genlabs'
+export const RAZON_SOCIAL = 'Perfect Genlabs de México S.A. de C.V.'
+/** As printed on the labels. */
+export const DOMICILIO = 'Porfirio Díaz No. 1000, Local 2, Centro, San Pedro Garza García, Nuevo León, C.P. 66230'
+export const CIUDAD = 'San Pedro Garza García, N. L.'
+export const TELEFONO = '81-8012-4362'
+export const TEL_HREF = 'tel:+528180124362'
+export const WHATSAPP = 'https://wa.me/528180124362'
+export const CORREO = 'ventas@perfectgenlabs.com.mx'
+export const FACEBOOK = { href: 'https://www.facebook.com/PerfectGenlabs', texto: 'Facebook /PerfectGenlabs' }
+export const AVISO_PRIVACIDAD = 'https://perfectgenlabs.com.mx/aviso-privacidad.html'
+export const PERMISO_COFEPRIS = '[en trámite]'
+
+/** Brand line with the founder placeholder (a fact about the team, never an endorsement). */
+export const EQUIPO = {
+  marca: MARCA,
+  texto: `Marca mexicana de suplementos alimenticios · ${CIUDAD} Fundada por [Nombre], Lic. en Nutrición ([Institución]), Céd. Prof. [número].`,
+}
+
+export const MENSAJE_PREGUNTA = 'Hola, tengo una pregunta sobre sus productos.'
+export const waLink = (texto: string) => `${WHATSAPP}?text=${encodeURIComponent(texto)}`
+
+/** "$1,000": formatted by hand so server and browser always agree (no Intl/ICU differences during hydration). */
+export const dinero = (n: number) => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+/** Shipping cost for a number of products in the cart. */
+export const costoEnvio = (n: number) => (n === 0 || n >= ENVIO_GRATIS_DESDE ? 0 : ENVIO)
+
+export const ENVIO_GRATIS = `Envío gratis al comprar ${ENVIO_GRATIS_DESDE} productos.`
+export const ENVIO_UNO = `Con 1 producto, el envío cuesta ${dinero(ENVIO)} MXN.`
+/** Free-shipping progress copy for the cart, the phone bar and the shop's envío block. */
+export const mensajeEnvio = (n: number) =>
+  n >= ENVIO_GRATIS_DESDE
+    ? '¡Tu envío es gratis!'
+    : n === ENVIO_GRATIS_DESDE - 1
+      ? 'Te falta 1 producto para el envío gratis.'
+      : ENVIO_GRATIS
+export const productos = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`

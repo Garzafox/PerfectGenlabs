@@ -16,6 +16,26 @@ body {
   color: var(--w);
   font: 400 1rem/1.5 var(--font-body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  padding-bottom: var(--mbar-h);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
 }
 
 img,
@@ -34,13 +54,42 @@ textarea {
   color: inherit;
 }
 
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* no double-tap zoom on buttons: rapid taps on "Agregar" / "+" must count every tap (iOS) */
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
 a {
   color: inherit;
 }
 
 :focus-visible {
   outline: 3px solid var(--y);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+/* layout primitives */
+.wrap {
+  width: min(var(--max-w), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* Required legal notice (leyenda): full size, bold, uppercase, never fine print, never hidden */
@@ -57,9 +106,8 @@ a {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
