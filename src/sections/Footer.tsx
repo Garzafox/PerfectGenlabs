@@ -23,6 +23,11 @@ export function Footer() {
           <a href={AVISO_PRIVACIDAD} target="_blank" rel="noopener">
             Aviso de privacidad
           </a>
+          <br />
+          Sitio por{' '}
+          <a href="https://gggfox.com" target="_blank" rel="noopener">
+            gggfox.com
+          </a>
         </small>
       </div>
     </footer>

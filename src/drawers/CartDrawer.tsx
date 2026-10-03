@@ -36,7 +36,7 @@ export function textoPedido(lineas: readonly Linea[], subtotal: number, envio: n
   ].join('\n')
 }
 
-/** Cart: progress → lines → "Agrega otro producto" → totals → leyenda → WhatsApp button → seller line. */
+/** Cart: progress → lines → "Agrega otro producto" → leyenda; pinned below: totals → WhatsApp button → seller line. */
 export function CartDrawer() {
   const carrito = useCarrito()
   const { agregar, cajon } = useUi()
@@ -143,6 +143,9 @@ export function CartDrawer() {
             </ul>
           </div>
         )}
+        <Leyenda />
+      </div>
+      <div className={s.foot}>
         {n > 0 && (
           <dl className={s.sum}>
             <dt>Subtotal</dt>
@@ -154,9 +157,6 @@ export function CartDrawer() {
             <dt className={s.iva}>IVA incluido</dt>
           </dl>
         )}
-        <Leyenda />
-      </div>
-      <div className={s.foot}>
         <a
           className={cx(ui.btn, s.wa)}
           href={n ? waLink(textoPedido(lineas, subtotal, envio, total)) : '#'}

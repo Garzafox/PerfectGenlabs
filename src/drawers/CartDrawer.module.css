@@ -198,7 +198,7 @@
 .xsAdd:hover b {
   color: var(--ink);
 }
-/* totals sit below every product */
+/* totals pinned in the foot, right above the WhatsApp button */
 .sum {
   display: grid;
   grid-template-columns: 1fr auto;

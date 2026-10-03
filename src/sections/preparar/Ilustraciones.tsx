@@ -1,12 +1,18 @@
 /* Step illustrations for Cómo prepararlo (decorative). */
 
+/* a spoon seen from above, tilted up-right: oval bowl, tapered handle; the powder mound grows with the serving (5–10 g) */
 export function Scoop({ g }: { g: number }) {
-  const h = 8 + g * 2.6
+  const rx = Math.min(15, 5 + g)
+  const ry = rx * 0.68
   return (
     <svg viewBox="0 0 84 96" aria-hidden="true">
-      <path d={`M14 58 Q42 ${58 - h} 70 58 Z`} fill="#F1F0EA" />
-      <path d="M10 58h64v6a24 24 0 0 1-24 24h-16a24 24 0 0 1-24-24z" fill="#FCEF00" />
-      <rect x="72" y="60" width="12" height="7" fill="#FCEF00" />
+      <g transform="rotate(-30 42 48)">
+        <path d="M37 45.6C43 46.6 47 46.9 52 46.6L78 44.6a4.4 4.4 0 0 1 0 8.8L52 51.4C47 51.1 43 51.4 37 52.4Z" fill="#FCEF00" />
+        <ellipse cx="21" cy="48" rx="18" ry="13" fill="#FCEF00" />
+        <ellipse cx="21.5" cy="48" rx="14.5" ry="10" fill="#D9CD00" />
+        <ellipse cx="21" cy="48.5" rx={rx} ry={ry} fill="#F1F0EA" />
+        <ellipse cx={21 - rx * 0.3} cy={48 - ry * 0.3} rx={rx * 0.45} ry={ry * 0.4} fill="#fff" />
+      </g>
     </svg>
   )
 }
