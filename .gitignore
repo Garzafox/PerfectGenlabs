@@ -16,4 +16,4 @@ __pycache__/
 *.pyc
 
 # prototype: generated compliance reports
-prototype/round3/_cumplimiento/_reportes/
+round3/_cumplimiento/_reportes/
