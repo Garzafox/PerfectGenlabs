@@ -1,5 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 
+import { gaSnippet } from '#/lib/analytics'
 import appCss from '../styles.css?url'
 
 /* Same families as the prototype (round-3 C): Archivo for the label guide, Barlow (Semi) Condensed for the glossary and FAQ */
@@ -27,6 +28,7 @@ export const Route = createRootRoute({
       { rel: 'icon', href: '/favicon/android-icon-192x192.png', type: 'image/png', sizes: '192x192' },
       { rel: 'apple-touch-icon', href: '/favicon/apple-icon-180x180.png', sizes: '180x180' },
     ],
+    scripts: [{ children: gaSnippet }],
   }),
   shellComponent: RootDocument,
 })
