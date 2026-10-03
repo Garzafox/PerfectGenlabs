@@ -16,6 +16,7 @@ import {
 } from '#/data/negocio'
 import type { ProductoId } from '#/data/productos'
 import { PRODUCTO, sublinea } from '#/data/productos'
+import { evento, itemGa } from '#/lib/analytics'
 import { cx } from '#/lib/cx'
 import type { Linea } from '#/state/carrito'
 import { useCarrito } from '#/state/carrito'
@@ -164,7 +165,11 @@ export function CartDrawer() {
           rel="noopener"
           aria-disabled={n ? undefined : 'true'}
           tabIndex={n ? undefined : -1}
-          onClick={(e) => !n && e.preventDefault()}
+          data-pedido
+          onClick={(e) => {
+            if (!n) return e.preventDefault()
+            evento('begin_checkout', { currency: 'MXN', value: subtotal, items: lineas.map((l) => itemGa(l.id, l.cantidad)) })
+          }}
         >
           <span>Finalizar pedido por WhatsApp</span>
         </a>

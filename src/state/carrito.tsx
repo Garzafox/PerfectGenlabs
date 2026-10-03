@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, useReducer } from 'react'
 import type { ReactNode } from 'react'
 import { costoEnvio, PRECIO } from '#/data/negocio'
 import type { ProductoId } from '#/data/productos'
+import { eventoCarrito } from '#/lib/analytics'
 
 export interface Linea {
   id: ProductoId
@@ -40,16 +41,24 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
     const n = lineas.reduce((a, l) => a + l.cantidad, 0)
     const subtotal = n * PRECIO
     const envio = costoEnvio(n)
+    const cantidadDe = (id: ProductoId) => lineas.find((l) => l.id === id)?.cantidad ?? 0
+    const cambiar = (id: ProductoId, cantidad: number) => {
+      eventoCarrito(id, Math.max(0, cantidad) - cantidadDe(id))
+      dispatch({ tipo: 'cantidad', id, cantidad })
+    }
     return {
       lineas,
       n,
       subtotal,
       envio,
       total: subtotal + envio,
-      cantidadDe: (id) => lineas.find((l) => l.id === id)?.cantidad ?? 0,
-      agregar: (id) => dispatch({ tipo: 'agregar', id }),
-      cambiar: (id, cantidad) => dispatch({ tipo: 'cantidad', id, cantidad }),
-      quitar: (id) => dispatch({ tipo: 'cantidad', id, cantidad: 0 }),
+      cantidadDe,
+      agregar: (id) => {
+        eventoCarrito(id, 1)
+        dispatch({ tipo: 'agregar', id })
+      },
+      cambiar,
+      quitar: (id) => cambiar(id, 0),
     }
   }, [lineas])
   return <CarritoContext.Provider value={value}>{children}</CarritoContext.Provider>
