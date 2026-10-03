@@ -1,9 +1,7 @@
 # Design decisions (from the prototype)
 
-The redesign was explored as a throwaway prototype. All variants, briefs, tools and assets live on the
-**[`prototype` branch](https://github.com/Garzafox/PerfectGenlabs/tree/prototype)**; that branch is the primary source.
-It is checked out as a git worktree at `prototype/` (ignored on `main`): `git worktree add prototype prototype` once, then
-`pnpm prototype` and open http://localhost:4321/.
+The redesign was explored as a throwaway prototype. All variants, briefs, tools and assets are kept in
+[`prototype/`](../prototype/README.md), the primary source. Run `pnpm prototype` and open http://localhost:4321/.
 
 ## Verdict
 - **Homepage: round-3 C "Tablero"** (`prototype/round3/c.html`).
@@ -40,7 +38,7 @@ on the body. See [`mexico-suplementos-publicidad.md`](mexico-suplementos-publici
 - **Contact:** phone links `tel:+528180124362`; ventas@perfectgenlabs.com.mx; privacy notice link.
 - **Colágeno:** never state a daily frequency.
 - **Other legal items** (COFEPRIS permit, GMP certificate, barcode digits, final prices) are documented by the owner.
-- **Compliance checker:** the prototype has one, `prototype/round3/_cumplimiento/revisar.py`. Port it as a test when the homepage is built.
+- **Compliance checker:** ported from the prototype as `scripts/revisar-copy.py` (`pnpm check:copy <url>`); it must report 0 errors.
 
 ## Not chosen
 Round-3 A (Etiqueta) and B (Ingredientes); round 2; bottle variants A, C, D, F and G (G showed that the existing photos can't be used as

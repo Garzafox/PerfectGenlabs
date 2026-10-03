@@ -1,0 +1,200 @@
+.faqs {
+  padding: 36px 0 40px;
+  border-top: 2px solid var(--ink);
+}
+.faq {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container: faq / inline-size;
+}
+.faq h2 {
+  font: 900 30px/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 12px 0 12px;
+}
+.qa {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(6, auto) minmax(150px, 1fr);
+}
+.item {
+  display: contents;
+}
+.q {
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 9px 12px;
+  text-align: left;
+  border-top: 2px solid var(--ink);
+  font: 800 16.5px/1.15 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.q::after {
+  content: '→';
+  flex: none;
+  font: 900 18px/1 var(--font-display);
+  color: var(--graphite);
+  transition: transform 0.2s var(--ease);
+}
+.q:hover {
+  background: #e4e3db;
+}
+.q:hover::after {
+  transform: translateX(3px);
+}
+.q[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--y);
+}
+.q[aria-selected='true']::after {
+  color: var(--y);
+}
+.item:last-child .q {
+  border-bottom: 2px solid var(--ink);
+}
+.a {
+  grid-column: 1;
+  grid-row: 7;
+  display: none;
+  flex-direction: column;
+  background: var(--ink);
+  color: #ededE6;
+  padding: 18px 22px 18px;
+  margin-top: 12px;
+  border-left: 6px solid var(--y);
+  font-size: 19px;
+  line-height: 1.55;
+  animation: rise 0.25s var(--ease);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.on .a {
+  display: flex;
+}
+.nx {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 18px;
+  border-top: 1px solid #2e2e2a;
+}
+.nx button {
+  font-size: 13px;
+}
+.nx a {
+  font: 700 13px/1.2 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.nx a:hover {
+  color: #fff;
+}
+.nx :focus-visible {
+  outline-color: var(--y);
+}
+.qn {
+  display: block;
+  font: 800 12px/1 var(--font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--y);
+  margin-bottom: 8px;
+}
+@container faq (min-width: 620px) {
+  .qa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: repeat(6, auto) 1fr;
+    column-gap: 18px;
+  }
+  .a {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin-top: 0;
+  }
+}
+/* tablet (761–1023): every answer as a 2-column card grid, nothing to pick */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .qa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .item {
+    display: flex;
+    flex-direction: column;
+    background: var(--ink);
+    border-left: 6px solid var(--y);
+  }
+  .item .q {
+    pointer-events: none;
+    border: 0;
+    background: none;
+    color: var(--y);
+    padding: 18px 20px 6px;
+    min-height: 0;
+    font-size: 18px;
+  }
+  .item .q::after {
+    content: none;
+  }
+  .item .a {
+    display: block;
+    grid-column: auto;
+    grid-row: auto;
+    margin: 0;
+    border: 0;
+    padding: 4px 20px 20px;
+    font-size: 19px;
+    line-height: 1.5;
+    animation: none;
+  }
+  .qn,
+  .nx {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .faqs {
+    padding: 26px 0 calc(var(--mbar-h) + 14px);
+  }
+  .faq h2 {
+    font-size: 26px;
+    margin: 10px 0 10px;
+  }
+  .q {
+    min-height: 44px;
+    font-size: 15.5px;
+    padding: 8px 10px;
+  }
+  .a {
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 14px 16px 14px;
+    margin-top: 10px;
+  }
+  .nx {
+    padding-top: 12px;
+    gap: 8px 14px;
+  }
+}

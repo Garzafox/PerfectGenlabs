@@ -1,0 +1,162 @@
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(10, 10, 9, 0.96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.in {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 64px;
+}
+.logo img {
+  width: 140px;
+  height: auto;
+}
+.nav {
+  display: flex;
+  gap: 26px;
+  margin-left: auto;
+}
+.nav a {
+  font: 700 15px var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+  color: #dcdcd3;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+  white-space: nowrap;
+}
+.nav a:hover {
+  color: #fff;
+  border-color: #555;
+}
+.nav a[aria-current='true'] {
+  color: #fff;
+  border-color: var(--y);
+}
+.short {
+  display: none;
+}
+.cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px 0 12px;
+  background: var(--y);
+  color: var(--ink);
+  font: 800 14px/1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cart svg {
+  width: 22px;
+  height: 22px;
+}
+.count {
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--y);
+  font: 900 15px/1 var(--font-display);
+  padding: 0 5px;
+}
+.pop {
+  animation: pop 0.5s var(--ease);
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+@media (max-width: 1179px) {
+  .nav {
+    gap: 18px;
+  }
+}
+@media (max-width: 900px) {
+  .nav a {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .in {
+    gap: 20px;
+  }
+  .nav {
+    gap: 15px;
+  }
+  .nav a {
+    font-size: 14px;
+    letter-spacing: 0.07em;
+  }
+  .long {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+  .label {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .top {
+    height: 101px;
+  }
+  .in {
+    height: 54px;
+    gap: 12px;
+  }
+  .logo img {
+    width: 118px;
+  }
+  .nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 54px;
+    height: 46px;
+    margin: 0;
+    padding: 0 var(--gutter);
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    align-items: center;
+    background: rgba(10, 10, 9, 0.98);
+    border-top: 1px solid var(--line);
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav a {
+    font-size: 13.5px;
+    letter-spacing: 0.07em;
+  }
+  .cart {
+    margin-left: auto;
+    height: 40px;
+  }
+  .long {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+  .label {
+    display: none;
+  }
+}

@@ -1,0 +1,208 @@
+/* each card has its own surface + border; the whole card opens the label */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  padding: 12px 12px 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s var(--ease);
+  animation: tileIn 0.6s var(--ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.tile:has(.see:focus-visible) {
+  border-color: var(--y);
+}
+.tile:active:not(:has(button:active)) {
+  transform: scale(0.992);
+}
+.stage {
+  flex: 1;
+  min-height: 170px;
+  display: flex;
+  padding: 6px;
+  background:
+    var(--leo-spots) 0 0 / 210px,
+    var(--leo-wrap) 0 0 / 210px,
+    var(--foil);
+  position: relative;
+}
+.stageIn {
+  flex: 1;
+  position: relative;
+  background: var(--paper);
+  overflow: hidden;
+  --tubh: 74%;
+}
+.tb {
+  --ph: calc(var(--tubh) / 0.86875);
+  position: absolute;
+  left: 50%;
+  bottom: calc(6% - var(--ph) * 0.0640625);
+  height: var(--ph);
+  aspect-ratio: 600 / 640;
+  transform: translateX(-50%);
+  transition: transform 0.35s var(--ease);
+}
+.tb picture,
+.tb picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* turntable frame on top, aligned on the tub's width and base */
+.tt {
+  position: absolute;
+  left: -2.72%;
+  top: -13.89%;
+  width: 105.44%;
+  height: 123.56%;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.tt:not([src]) {
+  display: none;
+}
+.tb[data-turn] .tt {
+  opacity: 1;
+}
+.tb[data-turn] picture {
+  opacity: 0;
+  transition: opacity 0s 0.2s;
+}
+.see {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  background: var(--ink);
+  color: var(--y);
+  font: 800 14px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.see svg {
+  width: 15px;
+  height: 15px;
+}
+.see::after {
+  content: '→';
+  transition: transform 0.2s var(--ease);
+}
+.see:focus-visible {
+  background: var(--y);
+  color: var(--ink);
+}
+/* hover states only where a real pointer hovers (no sticky hover after a tap on phones) */
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--y);
+    background: #171715;
+  }
+  .tile:hover .tb {
+    transform: translateX(-50%) translateY(-5px);
+  }
+  .tile:hover .see {
+    background: var(--y);
+    color: var(--ink);
+  }
+  .tile:hover .see::after {
+    transform: translateX(3px);
+  }
+}
+.slab {
+  background: #000;
+  margin-top: -4px;
+  padding: 2px 12px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  clip-path: polygon(0 6%, 18% 0, 46% 5%, 72% 0, 100% 4%, 100% 100%, 0 100%);
+}
+.slab h3 {
+  font: inherit;
+}
+.name {
+  font-size: clamp(26px, 2.15vw, 32px);
+}
+.spec {
+  font: 700 14px/1.2 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-top: -4px;
+}
+.spec b {
+  color: var(--y);
+  font-weight: 800;
+}
+.fact {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #dadad2;
+}
+
+/* desktop: one row of cards on a shared subgrid, so names, prices and buttons line up across cards */
+@media (min-width: 1180px) {
+  .tile {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    row-gap: 10px;
+  }
+}
+@media (max-width: 1179px) {
+  .fact {
+    display: none;
+  }
+  .stage {
+    min-height: 200px;
+  }
+  .stageIn {
+    --tubh: 70%;
+  }
+  .see {
+    left: 10px;
+    top: 10px;
+    min-height: 34px;
+    font-size: 13px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 760px) {
+  .tile {
+    scroll-snap-align: start;
+    padding: 10px 10px 12px;
+    gap: 8px;
+  }
+  .stage {
+    min-height: 150px;
+  }
+  .see {
+    left: 12px;
+    top: 12px;
+  }
+}

@@ -1,0 +1,207 @@
+import { useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
+import { MiniTub } from '#/components/MiniTub'
+import { Mu } from '#/components/Mu'
+import { ProductName } from '#/components/ProductName'
+import { DATOS, valorCorto, valorTexto } from '#/data/tablero'
+import type { Valor } from '#/data/tablero'
+import { sublinea } from '#/data/productos'
+import { cx } from '#/lib/cx'
+import { useOrden } from '#/state/orden'
+import { useUi } from '#/state/ui'
+import ui from '#/components/ui.module.css'
+import { ValorCelda } from './Valor'
+import s from './Board.module.css'
+
+interface Pos {
+  r: number
+  c: number
+}
+
+function Lectura({ x }: { x: Valor }) {
+  if (x.tipo === 'si')
+    return (
+      <>
+        Sí<small>{x.d}</small>
+      </>
+    )
+  if (x.tipo === 'txt')
+    return (
+      <>
+        {x.t}
+        {x.u && (
+          <small>
+            <Mu>{x.u}</Mu>
+          </small>
+        )}
+      </>
+    )
+  return (
+    <>
+      {x.v}
+      <small>{x.u}</small>
+    </>
+  )
+}
+
+/** Desktop board (≥ 1180 px): products as rows (page order), facts as columns; hover or arrow keys drive the read-out panel. */
+export function Board() {
+  const orden = useOrden()
+  const { abrirEtiqueta } = useUi()
+  const [vista, setVista] = useState<Pos>({ r: 0, c: 0 })
+  const [pin, setPin] = useState<Pos>({ r: 0, c: 0 })
+  const celdas = useRef<Array<HTMLDivElement | null>>([])
+  const C = DATOS.length
+
+  const enfocar = (r: number, c: number) => {
+    r = Math.max(0, Math.min(orden.length - 1, r))
+    c = Math.max(0, Math.min(C - 1, c))
+    setPin({ r, c })
+    setVista({ r, c })
+    celdas.current[r * C + c]?.focus({ preventScroll: true })
+  }
+  const tecla = (e: KeyboardEvent, r: number, c: number) => {
+    const mv = ({ ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] } as Record<string, [number, number]>)[e.key]
+    const stop = () => (e.preventDefault(), e.stopPropagation())
+    if (mv) (stop(), enfocar(r + mv[0], c + mv[1]))
+    else if (e.key === 'Home') (stop(), enfocar(e.ctrlKey ? 0 : r, 0))
+    else if (e.key === 'End') (stop(), enfocar(e.ctrlKey ? orden.length - 1 : r, C - 1))
+    else if (e.key === 'Enter' || e.key === ' ') (stop(), abrirEtiqueta(orden[r].id, e.currentTarget as HTMLElement))
+  }
+
+  const p = orden[vista.r]
+  const col = DATOS[vista.c]
+  const x = col.valor(p)
+
+  return (
+    <div className={s.sb}>
+      <div className={s.bar}>
+        <span>
+          <span className={s.dot} aria-hidden="true" />
+          {orden.length} productos × {C} datos
+        </span>
+        <span>
+          Fila: <b>{p.completo}</b> · Columna: <b>{col.titulo}</b>
+        </span>
+      </div>
+      <div className={s.body}>
+        <div
+          className={s.grid}
+          role="grid"
+          aria-label="Tablero de datos de etiqueta: productos por fila, datos por columna"
+          aria-describedby="tablero-lectura"
+          onMouseLeave={() => setVista(pin)}
+        >
+          <div role="row">
+            <div className={s.corner} role="columnheader">
+              <span>Dato →</span>
+              <span>Producto ↓</span>
+            </div>
+            {DATOS.map((d, ci) => (
+              <button
+                key={d.titulo}
+                type="button"
+                className={cx(s.ch, ci === vista.c && s.x)}
+                role="columnheader"
+                tabIndex={-1}
+                onMouseOver={() => setVista({ r: pin.r, c: ci })}
+                onClick={() => enfocar(pin.r, ci)}
+              >
+                {d.titulo}
+                <small>{d.sub}</small>
+              </button>
+            ))}
+          </div>
+          {orden.map((q, r) => (
+            <div role="row" key={q.id}>
+              <button
+                type="button"
+                className={cx(s.rh, r === vista.r && s.x)}
+                role="rowheader"
+                tabIndex={-1}
+                aria-label={`${q.completo}: ver etiqueta completa`}
+                onMouseOver={() => setVista({ r, c: pin.c })}
+                onClick={(e) => abrirEtiqueta(q.id, e.currentTarget)}
+              >
+                <MiniTub id={q.id} className={s.mt} />
+                <span>
+                  <ProductName p={q} className={s.name} />
+                  <span className={s.ps}>{sublinea(q)}</span>
+                </span>
+              </button>
+              {DATOS.map((d, ci) => {
+                const v = d.valor(q)
+                const sel = r === pin.r && ci === pin.c
+                return (
+                  <div
+                    key={d.titulo}
+                    ref={(el) => {
+                      celdas.current[r * C + ci] = el
+                    }}
+                    className={cx(
+                      s.cell,
+                      v.tipo === 'si' && s.lit,
+                      (r === vista.r || ci === vista.c) && s.x,
+                      r === vista.r && ci === vista.c && s.hot,
+                      sel && s.sel,
+                    )}
+                    role="gridcell"
+                    tabIndex={sel ? 0 : -1}
+                    style={{ '--bx': `${-ci * 41}px`, '--by': `${-r * 37}px` } as CSSProperties}
+                    aria-label={`${q.completo}, ${d.titulo}: ${valorTexto(v).replace(/"/g, '')}`}
+                    onMouseOver={() => setVista({ r, c: ci })}
+                    onClick={() => enfocar(r, ci)}
+                    onFocus={() => (r !== pin.r || ci !== pin.c) && enfocar(r, ci)}
+                    onKeyDown={(e) => tecla(e, r, ci)}
+                  >
+                    <ValorCelda x={v} s={s} />
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+        <aside className={s.ro} id="tablero-lectura" aria-live="polite">
+          <div className={s.roTag}>
+            <span>Lectura</span>
+            <span>
+              {vista.r + 1}·{vista.c + 1}
+            </span>
+          </div>
+          <div>
+            <p className={s.roCol}>{col.titulo}</p>
+            <p className={s.roDef}>{col.definicion}</p>
+          </div>
+          <div className={s.roCard} key={`${vista.r}-${vista.c}`}>
+            <ProductName p={p} className={s.roName} />
+            <p className={s.roVal}>
+              <Lectura x={x} />
+            </p>
+            <p className={s.roSrc}>
+              <b>En la etiqueta</b>
+              <Mu>{x.fuente}</Mu>
+            </p>
+          </div>
+          <ul className={s.roAll} aria-label={`${col.titulo} en los cuatro productos`}>
+            {orden.map((q) => (
+              <li key={q.id} className={cx(q.id === p.id && s.on)}>
+                <span>{q.completo}</span>
+                <b>
+                  <Mu>{valorCorto(col.valor(q))}</Mu>
+                </b>
+              </li>
+            ))}
+          </ul>
+          <div className={s.roFoot}>
+            <button type="button" className={ui.lnk} onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}>
+              Ver etiqueta completa →
+            </button>
+            <p className={s.hint}>
+              <kbd>Flechas</kbd> para moverte · <kbd>Enter</kbd> abre la etiqueta
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,77 @@
+.toast {
+  position: fixed;
+  z-index: 80;
+  right: max(var(--gutter), calc((100vw - var(--max-w)) / 2));
+  bottom: var(--tb, 24px);
+  width: min(380px, calc(100vw - 2 * var(--gutter)));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 12px 12px 14px;
+  background: #000;
+  border: 2px solid var(--y);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease),
+    visibility 0s 0.25s;
+}
+.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease);
+}
+.tk {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--y);
+  color: var(--ink);
+  font: 900 18px/1 var(--font-display);
+}
+.toast b {
+  display: block;
+  font: 800 15px/1.15 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ts {
+  display: block;
+  font: 700 12.5px/1.25 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--y);
+  margin-top: 2px;
+}
+.go {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 2px solid #fff;
+  font: 800 13px/1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.go:hover {
+  background: #fff;
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .toast {
+    top: auto;
+    bottom: calc(var(--mbar-h) + 10px + env(safe-area-inset-bottom));
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+}

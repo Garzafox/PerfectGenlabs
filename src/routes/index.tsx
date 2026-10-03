@@ -1,28 +1,87 @@
+import { useMemo } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-
+import { CartDrawer } from '#/drawers/CartDrawer'
+import { Scrim } from '#/drawers/Drawer'
+import { LabelDrawer } from '#/drawers/LabelDrawer'
+import { Toast } from '#/drawers/Toast'
+import { PRODUCTO } from '#/data/productos'
+import { ordenProductos, validarBusqueda } from '#/lib/orden'
+import { SECCION } from '#/lib/secciones'
+import { Etiqueta } from '#/sections/etiqueta/Etiqueta'
+import { Footer } from '#/sections/Footer'
+import { Header } from '#/sections/Header'
+import { Ingredientes } from '#/sections/ingredientes/Ingredientes'
+import { MobileBar } from '#/sections/MobileBar'
+import { Preparar } from '#/sections/preparar/Preparar'
+import { ContactoMovil } from '#/sections/preguntas/ContactoMovil'
+import { PreguntasContacto } from '#/sections/preguntas/PreguntasContacto'
+import { PreguntasMovil } from '#/sections/preguntas/PreguntasMovil'
+import { Tablero } from '#/sections/tablero/Tablero'
+import { Tienda } from '#/sections/tienda/Tienda'
+import { CarritoProvider } from '#/state/carrito'
+import { OrdenProvider } from '#/state/orden'
+import { UiProvider, useUi } from '#/state/ui'
 import s from './index.module.css'
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({
+  validateSearch: validarBusqueda,
+  loaderDeps: ({ search }) => ({ fijo: search.orden === 'fijo' }),
+  /* shuffled on the server for each page load; the client hydrates with the same order (dehydrated loader data) */
+  loader: ({ deps }) => ({ orden: ordenProductos(deps.fijo) }),
+  staleTime: Infinity,
+  head: () => ({
+    meta: [
+      { title: 'Perfect Genlabs · Suplementos alimenticios en polvo' },
+      {
+        name: 'description',
+        content:
+          'Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry: suplementos alimenticios en polvo hechos en México. Precio total con IVA en cada producto. Envío gratis al comprar 2 productos.',
+      },
+    ],
+  }),
+  component: Inicio,
+})
 
-// Placeholder until the homepage from the prototype (round-3 C) is ported — see docs/decisions.md
-function Home() {
+function Inicio() {
+  const { orden } = Route.useLoaderData()
+  const productos = useMemo(() => orden.map((id) => PRODUCTO[id]), [orden])
   return (
-    <main className={s.page}>
-      <img className={s.logo} src="/brand/logo.png" alt="Perfect Genlabs" width={153} height={42} />
-      <h1 className={s.title}>
-        Cuatro botes. <span>Todo a la vista.</span>
-      </h1>
-      <ul className={s.names} aria-label="Productos">
-        <li>Creatina</li>
-        <li>Electrolitos</li>
-        <li>Colágeno</li>
-        <li>Colágeno Berry</li>
-      </ul>
-      <p className={s.lead}>Sitio en construcción. Suplementos alimenticios · San Pedro Garza García, N. L.</p>
-      <p className="leyenda">
-        Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de
-        quien lo usa.
-      </p>
-    </main>
+    <OrdenProvider value={productos}>
+      <CarritoProvider>
+        <UiProvider>
+          <a className={s.skip} href={`#${SECCION.tienda}`}>
+            Saltar a la tienda
+          </a>
+          <Header />
+          <main>
+            <Tienda />
+            <Tablero />
+            <Etiqueta />
+            <Ingredientes />
+            <Preparar />
+            <PreguntasMovil />
+            <PreguntasContacto />
+            <ContactoMovil />
+          </main>
+          <Footer />
+          <MobileBar />
+          <Scrim />
+          <Toast />
+          <LabelDrawer />
+          <CartDrawer />
+          <Anuncio />
+        </UiProvider>
+      </CarritoProvider>
+    </OrdenProvider>
+  )
+}
+
+/** Screen-reader announcement after each add. */
+function Anuncio() {
+  const { anuncio } = useUi()
+  return (
+    <div className="sr-only" aria-live="polite">
+      {anuncio}
+    </div>
   )
 }

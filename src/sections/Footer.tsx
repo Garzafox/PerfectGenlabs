@@ -1,0 +1,30 @@
+import { Leyenda } from '#/components/Leyenda'
+import { AVISO_PRIVACIDAD, PERMISO_COFEPRIS, RAZON_SOCIAL } from '#/data/negocio'
+import { GMP } from '#/data/productos'
+import { cx } from '#/lib/cx'
+import s from './Footer.module.css'
+
+/** Compact footer: leyenda, legal line, privacy link. */
+export function Footer() {
+  return (
+    <footer className={s.foot}>
+      <div className={cx('wrap', s.in)}>
+        <img className={s.logo} src="/brand/logo.png" alt="Perfect Genlabs" width={153} height={42} loading="lazy" />
+        <div>
+          <Leyenda />
+          <small className={s.note}>
+            Aliméntate sanamente y haz ejercicio. · {GMP} · Hecho en México · Permiso de publicidad COFEPRIS No. {PERMISO_COFEPRIS}
+          </small>
+        </div>
+        <small className={s.meta}>
+          © 2026 {RAZON_SOCIAL}
+          <br />
+          Precios en MXN con IVA incluido ·{' '}
+          <a href={AVISO_PRIVACIDAD} target="_blank" rel="noopener">
+            Aviso de privacidad
+          </a>
+        </small>
+      </div>
+    </footer>
+  )
+}
