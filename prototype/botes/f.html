@@ -1,0 +1,871 @@
+<!-- PROTOTYPE bottle round · variant F: Lienzo 2D (throwaway, see ../BRIEF-BOTES.md). Canvas-2D cylinder warp of the kit's flat label; no WebGL. -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botes · F · Lienzo 2D</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Kanit:ital,wght@1,900&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"PGL Tina";src:url(../assets/fonts/tina.woff2) format("woff2");font-display:swap}
+:root{
+  --board:#0A0A09; --deep:#050505; --line:#2B2B28; --card:#121211; --edge:#3A3A35;
+  --y:#FCEF00; --red:#D8263A; --paper:#F0EFE8; --ink:#0B0B0A; --mute:#A4A49B; --w:#fff;
+  --brand:'Kanit', system-ui, sans-serif;
+  --z:'PGL Tina', 'Kanit', sans-serif;
+  --bf:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --body:'Sofia Sans', system-ui, sans-serif;
+  --gut:clamp(16px, 2.8vw, 40px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --leo-sp:url(../assets/new-branding/leopard-spots.svg);
+  --leo-wr:url(../assets/new-branding/leopard-wrap.svg);
+  --foil:repeating-linear-gradient(115deg,#1B2F8F 0px,#2F6BFF 70px,#8FE6FF 110px,#3A54E8 150px,#7A5CFF 210px,#2A8FD8 260px,#1B2F8F 320px);
+  --studio:radial-gradient(115% 85% at 42% 32%,#FAF9F4 0%,#ECEBE4 52%,#D9D7CD 100%);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--board);color:var(--w);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg,canvas{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:var(--y)}
+h1,h2,h3,p,ul,ol,figure,dl{margin:0}
+ul,ol{padding:0;list-style:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1360px, 100% - 2*var(--gut));margin-inline:auto}
+.eyebrow{display:flex;align-items:center;gap:10px;font:800 14px/1 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.eyebrow::before{content:"";width:28px;height:4px;background:var(--y);flex:none}
+.hd{font:italic 900 clamp(28px,3.2vw,46px)/1 var(--brand);text-transform:uppercase;letter-spacing:-.01em;margin-top:10px}
+.hd em{font-style:inherit;color:var(--y)}
+.lede{color:#CFCFC6;max-width:70ch;margin-top:10px;font-size:15.5px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+.top{padding:22px 0 18px}
+.top .hd{font-size:clamp(30px,4vw,56px)}
+
+/* PGL Tina names (copied from round3/c.html) */
+.z{font-family:var(--z);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:0;font-kerning:normal;line-height:1.3;color:#fff;-webkit-text-stroke:var(--zs,.06em) #111;paint-order:stroke fill;display:inline-block;white-space:nowrap;padding:.08em 0 .1em}
+.z-let{font-feature-settings:"liga" 0,"rlig" 0}
+.za-t{text-shadow:-.03em 0 0 var(--red),.03em 0 0 var(--red)}
+.za-y{color:var(--y)}
+.zr{color:var(--red)}
+
+/* ---------- 1 · hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:22px}
+.stagebox{position:relative;width:min(100%, calc((100svh - 250px) * 600 / 680), 600px);min-width:min(100%, 300px);aspect-ratio:600/680;background:var(--studio);border:1px solid #2F2F2B;overflow:hidden}
+.stagebox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none}
+.stagebox canvas:active{cursor:grabbing}
+.stagebox canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--y)}
+.badge{position:absolute;left:12px;top:12px;font:800 13px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--y);padding:7px 10px;pointer-events:none}
+.hint{position:absolute;right:12px;bottom:10px;font:700 12.5px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:#55554E;pointer-events:none}
+.loading{position:absolute;inset:auto 0 46% 0;text-align:center;font:800 14px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;color:#77776F}
+.panel{display:flex;flex-direction:column;gap:18px;min-width:0}
+.lbl{font:800 13px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border:1px solid var(--edge);background:var(--card);font:800 15px/1 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:#E8E8E0;transition:background-color .15s,color .15s,border-color .15s}
+.seg button[aria-pressed="true"]{background:var(--y);color:var(--ink);border-color:var(--y)}
+.seg button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.pname-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pname-big .z{font-size:clamp(34px,3.6vw,48px)}
+.pname-big .net{font:800 16px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.dial{display:flex;align-items:center;gap:12px;font:700 14px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.dial input{flex:1;min-width:150px;accent-color:var(--y)}
+.dial output{min-width:4ch;text-align:right;color:#E8E8E0;font-variant-numeric:tabular-nums}
+.note{border:1px solid var(--line);background:#0F0F0E;padding:12px 14px;font-size:14.5px;color:#CFCFC6}
+.note b{color:#EDEDE5}
+
+/* ---------- 2 · line-up ---------- */
+.counter{position:relative;margin-top:22px;background:var(--studio);border:1px solid #2F2F2B;aspect-ratio:1360/520;min-height:260px}
+.counter canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.caps p{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.caps b{font:900 clamp(13px,1.3vw,17px)/1.05 var(--bf);text-transform:uppercase;letter-spacing:.04em}
+.caps span{font:600 clamp(11.5px,1vw,13.5px)/1.25 var(--body);color:var(--mute)}
+
+/* ---------- 3 · C's product card (frame markup + CSS copied from round3/c.html) ---------- */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:22px}
+.tile{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--card);border:1px solid var(--edge);padding:12px 12px 14px;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s var(--ease)}
+.tile:has(.see:focus-visible){border-color:var(--y)}
+.tile:active{transform:scale(.992)}
+.stage{flex:1;min-height:170px;display:flex;padding:6px;background:var(--leo-sp) 0 0/210px,var(--leo-wr) 0 0/210px,var(--foil);position:relative}
+.stage-in{flex:1;position:relative;background:var(--paper);overflow:hidden;aspect-ratio:300/290}
+.stage-in canvas{position:absolute;inset:0;width:100%;height:100%}
+.see{position:absolute;left:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;background:var(--ink);color:var(--y);font:800 14px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;transition:background-color .15s,color .15s}
+.see::after{content:"→";transition:transform .2s var(--ease)}
+.see:focus-visible{background:var(--y);color:var(--ink)}
+@media (hover:hover){
+  .tile:hover{border-color:var(--y);background:#171715}
+  .tile:hover .see{background:var(--y);color:var(--ink)}
+  .tile:hover .see::after{transform:translateX(3px)}
+}
+.slab{background:#000;margin-top:-4px;padding:2px 12px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;clip-path:polygon(0 6%,18% 0,46% 5%,72% 0,100% 4%,100% 100%,0 100%)}
+.slab h3{margin:0;font:inherit}
+.slab .pname{font-size:clamp(26px,2.15vw,32px);margin:0}
+.slab .flv{font-size:20px;--zs:.05em}
+.spec{font:700 14px/1.2 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:-4px}
+.spec b{color:var(--y);font-weight:800}
+
+/* ---------- 4 · ficha técnica ---------- */
+.ficha{background:var(--deep)}
+.ficha dl{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px 24px;margin:18px 0 0;font-size:14.5px}
+.ficha dt{font:800 14px/1.3 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ficha dd{margin:0;color:#D6D6CE}
+.ficha code{font-size:13px;color:#EDEDE5;overflow-wrap:anywhere}
+.ficha .live{color:var(--y)}
+
+/* solo mode (?solo=<id>): one tub, full window, flat background — for comparar.py and stills */
+body.solo{background:var(--solo-bg,#e9e8e2);overflow:hidden}
+body.solo>*:not(#soloCv){display:none!important}
+#soloCv{position:fixed;inset:0;width:100vw;height:100vh}
+
+@media (max-width:1179px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:860px){ .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+@media (max-width:700px){
+  .hero{grid-template-columns:1fr}
+  .stagebox{max-width:460px;width:100%;margin:0 auto}
+  .counter{aspect-ratio:auto;height:min(106vw,500px)}
+  .caps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .ficha dl{grid-template-columns:1fr;gap:2px}
+  .ficha dd{margin-bottom:10px}
+  .tiles{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:87%;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1 * var(--gut));padding:0 var(--gut) 4px;scroll-padding:0 var(--gut);scrollbar-width:none}
+  .tiles::-webkit-scrollbar{display:none}
+  .tile{scroll-snap-align:start;padding:10px 10px 12px;gap:8px}
+  .see{left:12px;top:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <p class="eyebrow">Ronda de botes · variante F</p>
+  <h1 class="hd">Lienzo <em>2D</em></h1>
+  <p class="lede">La etiqueta plana enrollada sobre un cilindro, columna por columna, en un <code>&lt;canvas&gt;</code> 2D. Luz, brillo satinado, bordes oscuros y la tapa con su termoencogible se dibujan con degradados. Sin WebGL.</p>
+</header>
+
+<!-- 1 · hero -->
+<section aria-labelledby="h-hero" style="border-top:0;padding-top:8px">
+  <div class="wrap">
+    <h2 class="sr" id="h-hero">Bote grande</h2>
+    <div class="hero">
+      <div class="stagebox" id="stage">
+        <canvas id="heroCv" tabindex="0" role="slider" aria-label="Girar el bote" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="Frente"></canvas>
+        <noscript><img src="_kit/etiquetas/creatina-1024.png" alt="Etiqueta de Creatina, extendida" style="position:absolute;left:0;top:40%;width:100%"></noscript>
+        <p class="loading" id="heroLoading">Cargando etiqueta…</p>
+        <span class="badge" id="badge">Frente</span>
+        <span class="hint" aria-hidden="true">Arrastra para girar</span>
+      </div>
+      <div class="panel">
+        <div>
+          <p class="lbl" id="lp">Producto</p>
+          <div class="seg" id="segP" role="group" aria-labelledby="lp"></div>
+        </div>
+        <div>
+          <p class="lbl" id="lv">Vista</p>
+          <div class="seg" id="segV" role="group" aria-labelledby="lv">
+            <button type="button" data-v="0" aria-pressed="true">Ver frente</button>
+            <button type="button" data-v="180" aria-pressed="false">Ver reverso</button>
+          </div>
+        </div>
+        <label class="dial"><span>Giro</span><input type="range" id="dial" min="-180" max="180" step="1" value="0"><output id="dialOut">0°</output></label>
+        <div class="pname-big" id="pname"></div>
+        <p class="note">Arrastra el bote (o usa ← →) para leer la etiqueta completa. <b>Inicio</b> regresa al frente, <b>Fin</b> muestra el reverso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · line-up -->
+<section aria-labelledby="h-line">
+  <div class="wrap">
+    <p class="eyebrow">Línea completa</p>
+    <h2 class="hd" id="h-line">Los cuatro, <em>mismo tamaño</em></h2>
+    <p class="lede">10.5 × 9 cm cada uno, vistos con la misma cámara. Arrastra cualquiera para girarlo.</p>
+    <div class="counter"><canvas id="lineCv" aria-label="Los cuatro botes juntos: Creatina, Electrolitos, Colágeno sin sabor y Colágeno sabor Berry" role="img"></canvas></div>
+    <div class="caps" id="caps"></div>
+  </div>
+</section>
+
+<!-- 3 · in C's card -->
+<section aria-labelledby="h-card">
+  <div class="wrap">
+    <p class="eyebrow">En la tarjeta de C</p>
+    <h2 class="hd" id="h-card">Tamaño <em>real</em> de tarjeta</h2>
+    <p class="lede">El marco de la tarjeta de producto de la página C, con un lienzo pequeño en lugar del bote dibujado. Al pasar el cursor el bote da un cuarto de vuelta.</p>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<!-- 4 · ficha técnica -->
+<footer class="ficha" aria-labelledby="h-ficha">
+  <section style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <p class="eyebrow">Ficha técnica</p>
+      <h2 class="hd" id="h-ficha" style="font-size:clamp(24px,2.4vw,34px)">Cómo está hecho</h2>
+      <dl>
+        <dt>Técnica</dt>
+        <dd>Canvas 2D, sin WebGL. Cámara estenopeica sin inclinación (como un lente de descentramiento): las verticales quedan verticales y cada columna de pantalla corresponde a un solo ángulo del cilindro, así que la etiqueta se dibuja con <code>drawImage</code> por tiras (u = 0.5 + (θ + giro)/2π; θ se resuelve de x = R·sen θ / (D − R·cos θ)). Las tiras se agrupan donde el mapeo es casi lineal (error &lt; 0.25 px): ≈ 370–390 en el bote grande a 2× (lienzo ≈ 1150 × 1300), ≈ 200 por bote en la fila, ≈ 150 en una tarjeta. Los bordes superior e inferior salen elípticos solos. Encima: difusa cilíndrica y bordes oscuros (<code>multiply</code>), brillo satinado vertical (<code>screen</code>), y la máscara de bordes azules de las manchas teñida azul/turquesa según el ángulo y el giro (<code>screen</code>). Tapa, anillo, franjas negras del cuerpo, termoencogible y sombra en el piso: trazados y degradados, proporciones de <code>_kit/medidas.json</code>. Las capas que no dependen del giro se pintan una vez por tamaño; por cuadro sólo se repinta la etiqueta, los bordes azules y los pliegues del plástico.</dd>
+        <dt>Transferencia</dt>
+        <dd id="fTransfer">Etiquetas 4096 px (PNG, 0.50–0.64 MB c/u, 2.25 MB las cuatro) + máscaras de bordes (≈ 43 KB c/u) + <code>medidas.json</code> (3 KB). La página: <span id="fPage">≈ 54 KB sin comprimir, sin otras imágenes</span>. Cargado en esta visita: <span class="live" id="fLoaded">…</span></dd>
+        <dt>Texturas</dt>
+        <dd>Se descarga sólo la de 4096 × 1144 (pesa menos que la de 2048 del kit) y se reduce en el navegador a 2048 y 1024 para la fila y las tarjetas. Bote grande: 4096; fila y tarjetas: 1024 o 2048 según la densidad de pantalla. Memoria: ≈ 19 MB decodificados por etiqueta de 4096.</dd>
+        <dt>Costo por cuadro</dt>
+        <dd id="fCost">Medido con Chrome 154 sin ventana, GPU Apple M3 Max, girando con el puntero: <span id="fCostStatic">—</span>. En esta visita, bote grande: <span class="live" id="fCostLive">gira el bote para medir</span>. Sin movimiento no se dibuja nada (0 % CPU en reposo).</dd>
+        <dt>Movimiento reducido</dt>
+        <dd>Con <code>prefers-reduced-motion</code>: sin inercia, sin medio giro al cambiar de producto y sin cuarto de vuelta en las tarjetas; los botones Frente / Reverso saltan directo. Arrastrar sigue funcionando.</dd>
+        <dt>Sin WebGL</dt>
+        <dd>No aplica: es Canvas 2D, funciona en cualquier navegador actual. Sin JavaScript se muestra la etiqueta plana.</dd>
+      </dl>
+    </div>
+  </section>
+</footer>
+
+<script>
+'use strict';
+/* =================================================================== data =================================================================== */
+const KIT = '_kit/';
+const P = [
+  { id:'creatina',       name:'Creatina',     full:'Creatina sin sabor',        flavor:'Sin sabor',    red:false, net:'300 g (0.66 lb)', netG:300, n:60 },
+  { id:'electrolitos',   name:'Electrolitos', full:'Electrolitos Citrus Punch', flavor:'Citrus Punch', red:true,  net:'400 g (0.88 lb)', netG:400, n:50 },
+  { id:'colageno',       name:'Colágeno',     full:'Colágeno sin sabor',        flavor:'Sin sabor',    red:false, net:'201 g (0.44 lb)', netG:201, n:30 },
+  { id:'colageno-berry', name:'Colágeno',     full:'Colágeno sabor Berry',      flavor:'Sabor Berry',  red:true,  net:'300 g (0.66 lb)', netG:300, n:30 },
+];
+const ACC = { electrolitos:{cls:'za-t', idx:[4,9]}, colageno:{cls:'za-y', idx:[3,4,7]} };
+function zname(i){
+  const a = ACC[P[i].id], s = P[i].name.toUpperCase();
+  if(!a) return `<span class="z pname">${s}</span>`;
+  return `<span class="z z-let pname">${[...s].map((ch,k)=>a.idx.includes(k) ? `<span class="${a.cls}">${ch}</span>` : ch).join('')}</span>`;
+}
+const zflv = i => `<span class="z flv ${P[i].red?'zr':''}">${P[i].flavor.toUpperCase()}</span>`;
+const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q = new URLSearchParams(location.search);
+const TAU = Math.PI * 2;
+
+/* proportions: defaults = _kit/medidas.json (re-read at start so the page follows the kit) */
+let G = { R:4.5, labY0:0.6, labY1:8.5, shoulder:8.95, ringR:4.4, ringY0:8.95, ringY1:9.1, lidR:4.5, lidY0:9.1, lidY1:10.5, lidEdge:0.22, botR:0.3, wrapY:8.8 };
+function readMedidas(m){
+  G = { R:m.cuerpo.diametro/2, labY0:m.etiqueta.y_inferior, labY1:m.etiqueta.y_superior, shoulder:m.cuerpo.y_hombro,
+        ringR:m.anillo_tapa_cuerpo.diametro/2, ringY0:m.anillo_tapa_cuerpo.y_inferior, ringY1:m.anillo_tapa_cuerpo.y_superior,
+        lidR:m.tapa.diametro/2, lidY0:m.tapa.y_inferior, lidY1:m.tapa.y_superior, lidEdge:m.tapa.radio_borde_superior,
+        botR:m.cuerpo.radio_borde_inferior, wrapY:m.tapa.termoencogible.desde_y };
+}
+/* the photo cameras (medidas.json → medicion.camaras_foto), used with ?cam=foto; pitch is dropped (see technique) */
+let PHOTO_CAMS = {};
+
+/* lighting, in world azimuth (0 = +Z = label front at rest, + = towards screen right) */
+const LIGHT = { key:-0.78, fill:1.05 };
+
+/* ================================================================= textures ================================================================= */
+const TEX = {};
+function loadImg(src, tries = 3){
+  return new Promise((ok, no)=>{ const im = new Image(); im.decoding = 'async'; im.onload = ()=>ok(im); im.onerror = ()=>no(new Error('no se pudo cargar ' + src)); im.src = src; })
+    .catch(e => tries > 1 ? new Promise(r => setTimeout(r, 400)).then(() => loadImg(src + (src.includes('?') ? '' : '?r=' + tries), tries - 1)) : Promise.reject(e));
+}
+function half(src){
+  const c = document.createElement('canvas'); c.width = Math.round(src.width/2); c.height = Math.round(src.height/2);
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c;
+}
+function loadTex(id){
+  if(TEX[id]) return TEX[id].p;
+  const t = TEX[id] = { ready:false, lv:{} };
+  t.p = Promise.all([loadImg(`${KIT}etiquetas/${id}.png`), loadImg(`${KIT}etiquetas/${id}-rim.png`)]).then(([lab, rim])=>{
+    t.lv[4096] = { lab, rim };
+    t.ready = true; return t;
+  }, err => { delete TEX[id]; throw err; });   // a later call retries
+  return t.p;
+}
+/* the smallest level that keeps ~1 texel per device pixel at the front of a tub whose diameter is dpx device pixels */
+function level(id, dpx){
+  const t = TEX[id]; if(!t || !t.ready) return null;
+  const need = Math.PI * dpx * 0.85, w = need <= 1024 ? 1024 : need <= 2048 ? 2048 : 4096;
+  if(!t.lv[w]){
+    if(w === 2048) t.lv[2048] = { lab:half(t.lv[4096].lab), rim:half(t.lv[4096].rim) };
+    if(w === 1024){ const l2 = level(id, 600); t.lv[1024] = { lab:half(l2.lab), rim:half(l2.rim) }; }
+  }
+  return t.lv[w];
+}
+
+/* ================================================================= geometry ================================================================= */
+/* Camera: pinhole at (cam.X, cam.H, cam.D) looking along -Z with no pitch (shift lens): screen x = X/(D − Z), y = (H − Y)/(D − Z).
+   Verticals stay vertical, so one screen column = one cylinder angle θ, and the label can be drawn as vertical strips. */
+function mkCtx(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+const gauss = (x, w) => Math.exp(-(x*x)/(w*w));
+const cpos = x => Math.max(0, Math.cos(x));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function rng(seed){ let s = seed >>> 0 || 1; return ()=>((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+function tubLayout(scene, tub){
+  const cam = scene.cam, v = scene.view;
+  const ox = tub.X - cam.X, oy = tub.Y || 0, Dz = cam.D - (tub.Z || 0);   // tub position (Y: standing on a higher shelf)
+  const L = { tub, cam, v };
+  L.P = (th, Y, r) => { const d = Dz - r*Math.cos(th); return [v.cx + v.k*(ox + r*Math.sin(th))/d, v.cy + v.k*(cam.H - Y - oy)/d]; };
+  const rho = Math.hypot(ox, Dz), alpha = Math.atan2(-ox, Dz);   // azimuth of the camera as seen from the tub axis
+  L.alpha = alpha;
+  L.range = r => { const b = Math.acos(clamp(r/rho, -1, 1)); return [alpha - b, alpha + b]; };
+  L.Rpx = v.k * G.R / (Dz - G.R);   // ≈ screen radius in device px, for drag speed
+  L.th = { key:LIGHT.key, fill:LIGHT.fill, h:(LIGHT.key + alpha)/2, h2:(LIGHT.fill + alpha)/2 };
+  // bounding box (device px) including the ground shadow
+  const pts = [];
+  for(let i = 0; i <= 48; i++){ const t = i/48*TAU; pts.push(L.P(t, 0, G.R*1.9), L.P(t, G.lidY1, G.lidR)); }
+  const [a0, a1] = L.range(G.R); pts.push(L.P(a0, 5, G.R), L.P(a1, 5, G.R));
+  const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+  L.bb = { x:Math.floor(Math.min(...xs)) - 2, y:Math.floor(Math.min(...ys)) - 2 };
+  L.bb.w = Math.ceil(Math.max(...xs)) + 2 - L.bb.x; L.bb.h = Math.ceil(Math.max(...ys)) + 2 - L.bb.y;
+  buildStrips(L);
+  buildStatic(L);
+  buildWrinkles(L);
+  return L;
+}
+
+/* front arc of the circle (Y, r) between its silhouette points, as screen points */
+function arc(L, Y, r, n = 64, rev = false){
+  const [t0, t1] = L.range(r), out = [];
+  for(let i = 0; i <= n; i++){ const t = t0 + (t1 - t0) * (rev ? 1 - i/n : i/n); out.push(L.P(t, Y, r)); }
+  return out;
+}
+function bandPath(L, y0, y1, r0, r1 = r0){
+  const p = new Path2D(), top = arc(L, y1, r1), bot = arc(L, y0, r0, 64, true);
+  p.moveTo(...top[0]); for(const q of top) p.lineTo(...q); for(const q of bot) p.lineTo(...q); p.closePath(); return p;
+}
+function ellipsePath(L, Y, r, n = 96){
+  const p = new Path2D();
+  for(let i = 0; i <= n; i++){ const q = L.P(i/n*TAU, Y, r); i ? p.lineTo(...q) : p.moveTo(...q); }
+  p.closePath(); return p;
+}
+/* horizontal gradient across the cylinder (radius r): fn(θ) → [r,g,b,a 0..1] sampled at n angles, placed at their screen x */
+function cylGrad(ctx, L, r, fn, n = 40){
+  const [t0, t1] = L.range(r), x0 = L.P(t0, 0, r)[0], x1 = L.P(t1, 0, r)[0];
+  const g = ctx.createLinearGradient(x0, 0, x1, 0);
+  for(let i = 0; i <= n; i++){
+    // denser samples near the silhouettes (where x changes slowly per θ, the colour changes fast per x)
+    const s = i/n, t = t0 + (t1 - t0) * s, x = L.P(t, 0, r)[0];
+    const c = fn(t); g.addColorStop(clamp((x - x0)/(x1 - x0), 0, 1), `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${c[3] ?? 1})`);
+  }
+  return g;
+}
+
+/* label strips: integer screen columns, merged where θ(x) and the top/bottom edges are near-linear */
+function buildStrips(L){
+  const [t0, t1] = L.range(G.R), N = 3000, xs = new Float64Array(N + 1);
+  for(let i = 0; i <= N; i++) xs[i] = L.P(t0 + (t1 - t0) * i/N, 0, G.R)[0];
+  const xa = xs[0], xb = xs[N];
+  const thAt = x => { // inverse of x(θ) by bisection on the table + linear interpolation
+    if(x <= xa) return t0; if(x >= xb) return t1;
+    let lo = 0, hi = N; while(hi - lo > 1){ const m = (lo + hi) >> 1; xs[m] < x ? lo = m : hi = m; }
+    const f = (x - xs[lo]) / (xs[hi] - xs[lo]); return t0 + (t1 - t0) * (lo + f)/N;
+  };
+  const c0 = Math.floor(xa), c1 = Math.ceil(xb), n = c1 - c0;
+  const thB = new Float64Array(n + 1); for(let i = 0; i <= n; i++) thB[i] = thAt(c0 + i);
+  const yT = x => L.P(thAt(x), G.labY1, G.R)[1], yB = x => L.P(thAt(x), G.labY0, G.R)[1];
+  const TOL = 0.25, strips = [];
+  let i = 0;
+  while(i < n){
+    let w = 1;
+    const edge = (c0 + i < xa) || (c0 + i + 1 > xb);
+    if(!edge){
+      const ok = ww => {
+        if(c0 + i + ww > xb) return false;
+        const ta = thB[i], tb = thB[i + ww], ymT = yT(c0 + i + ww/2), ymB = yB(c0 + i + ww/2);
+        for(let k = 1; k < ww; k++){
+          const tl = ta + (tb - ta) * k/ww, xl = L.P(tl, 0, G.R)[0];
+          if(Math.abs(xl - (c0 + i + k)) > TOL) return false;
+        }
+        for(let k = 0; k <= ww; k += Math.max(1, ww >> 3)){
+          const x = c0 + i + Math.min(k, ww - .5) + .25;
+          if(Math.abs(yT(x) - ymT) > TOL || Math.abs(yB(x) - ymB) > TOL) return false;
+        }
+        return true;
+      };
+      while(w < 96 && i + w < n && ok(w + 1)) w++;
+    }
+    const xm = c0 + i + w/2, top = yT(xm), bot = yB(xm);
+    const cov = edge ? clamp(Math.min(c0 + i + 1, xb) - Math.max(c0 + i, xa), 0, 1) : 1;
+    strips.push({ x:c0 + i, w, ta:thB[i], tb:thB[i + w], y:top, h:bot - top, a:cov });
+    i += w;
+  }
+  L.strips = strips;
+}
+
+/* ------------------------------------------------------- static layers (once per size) ------------------------------------------------------- */
+function buildStatic(L){
+  const { bb, th } = L, R = G.R;
+  const back = mkCtx(bb.w, bb.h), mul = mkCtx(bb.w, bb.h), scr = mkCtx(bb.w, bb.h);
+  const b = back.getContext('2d'), m = mul.getContext('2d'), s = scr.getContext('2d');
+  for(const c of [b, m, s]) c.translate(-bb.x, -bb.y);
+  const key = t => cpos(t - th.key), fill = t => cpos(t - th.fill), view = t => cpos(t - L.alpha);
+
+  /* ground shadow: soft wide pool towards the back-right (light is front-left) + tight contact shadow */
+  {
+    const e = [], n = 48; for(let i = 0; i < n; i++) e.push(L.P(i/n*TAU, 0, R));
+    const ex = e.map(p=>p[0]), ey = e.map(p=>p[1]);
+    const cx = (Math.min(...ex) + Math.max(...ex))/2, cy = (Math.min(...ey) + Math.max(...ey))/2;
+    const rx = (Math.max(...ex) - Math.min(...ex))/2, ry = Math.max(1, (Math.max(...ey) - Math.min(...ey))/2);
+    const blob = (dx, dy, sc, stops) => {
+      b.save(); b.translate(cx + dx*rx, cy + dy*ry); b.scale(1, ry/rx);
+      const g = b.createRadialGradient(0, 0, 0, 0, 0, rx*sc); for(const [o, a] of stops) g.addColorStop(o, `rgba(18,16,12,${a})`);
+      b.fillStyle = g; b.beginPath(); b.arc(0, 0, rx*sc, 0, TAU); b.fill(); b.restore();
+    };
+    if(!L.tub.noShadow){
+      blob(.22, -.3, 1.8, [[0,.42],[.45,.28],[1,0]]);
+      blob(.04, .02, 1.1, [[0,.8],[.8,.66],[.91,.3],[1,0]]);
+    }
+  }
+
+  /* body (behind the label too, so the label's anti-aliased silhouette sits on black, not on the backdrop) */
+  const bodyCol = t => { const v = .052 + .17*Math.pow(key(t), 1.3) + .035*fill(t) + .06*Math.pow(1 - view(t), 5); return [v*255*1.02, v*255, v*255*.96]; };
+  b.fillStyle = cylGrad(b, L, R, bodyCol);
+  b.fill(bandPath(L, G.labY0 - .01, G.shoulder, R));
+  // bottom band with the 0.3 cm base radius: straight to y = botR, then curving in to r − botR at y = 0
+  {
+    const p = new Path2D(), top = arc(L, G.labY0, R), mid = arc(L, G.botR, R, 64, true), bot = arc(L, 0, R - G.botR, 64, true);
+    p.moveTo(...top[0]); for(const q of top) q && p.lineTo(...q);
+    p.lineTo(...mid[0]);
+    const [b0, b1] = [bot[0], bot[bot.length - 1]], [m0, m1] = [mid[0], mid[mid.length - 1]];
+    p.quadraticCurveTo(m0[0], b0[1], b0[0], b0[1]);   // right corner
+    for(const q of bot) p.lineTo(...q);
+    p.quadraticCurveTo(m1[0], b1[1], m1[0], m1[1]);   // left corner
+    p.closePath();
+    b.fillStyle = cylGrad(b, L, R, bodyCol); b.fill(p);
+    // darker towards the floor (less sky light), slight bounce right at the base curve
+    const y0 = L.P(L.alpha, G.labY0, R)[1], y1 = L.P(L.alpha, 0, R - G.botR)[1];
+    b.save(); b.clip(p); b.globalCompositeOperation = 'multiply';
+    const g = b.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#b8b8b8'); g.addColorStop(1, '#6a6a6a');
+    b.fillStyle = g; b.fillRect(bb.x, bb.y, bb.w, bb.h); b.restore();
+  }
+  // top body band (label top → shoulder): shadowed under the lid's overhang
+  {
+    const p = bandPath(L, G.labY1 - .01, G.shoulder, R);
+    b.save(); b.clip(p); b.globalCompositeOperation = 'multiply';
+    const y0 = L.P(L.alpha, G.shoulder, R)[1], y1 = L.P(L.alpha, G.labY1, R)[1];
+    const g = b.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#5a5a5a'); g.addColorStop(.35, '#d0d0d0'); g.addColorStop(1, '#f4f4f4');
+    b.fillStyle = g; b.fillRect(bb.x, bb.y, bb.w, bb.h); b.restore();
+  }
+  // lid–body ring: recessed, nearly black
+  b.fillStyle = cylGrad(b, L, G.ringR, t => { const v = .018 + .03*key(t); return [v*255, v*255, v*255]; });
+  b.fill(bandPath(L, G.ringY0 - .02, G.ringY1 + .02, G.ringR));
+
+  /* lid: glossy black under clear shrink wrap */
+  const lidTopY = G.lidY1 - G.lidEdge, rIn = G.lidR - G.lidEdge;
+  const lidCol = t => { const v = .06 + .08*key(t) + .13*gauss(t - th.h, .4) + .06*gauss(t - th.h2, .3) + .18*Math.pow(1 - view(t), 3.2); return [v*255, v*255, v*255*1.03]; };
+  const lidSide = bandPath(L, G.lidY0, lidTopY, G.lidR);
+  b.fillStyle = cylGrad(b, L, G.lidR, lidCol); b.fill(lidSide);
+  {
+    // environment: the upper part of the side reflects the bright room above, the bottom bevel catches a thin line
+    const yt = L.P(L.alpha, lidTopY, G.lidR)[1], yb = L.P(L.alpha, G.lidY0, G.lidR)[1];
+    b.save(); b.clip(lidSide); b.globalCompositeOperation = 'screen';
+    const g = b.createLinearGradient(0, yt, 0, yb);
+    g.addColorStop(0, 'rgba(170,170,166,.62)'); g.addColorStop(.22, 'rgba(130,130,126,.30)'); g.addColorStop(.5, 'rgba(70,70,70,.08)');
+    g.addColorStop(.86, 'rgba(0,0,0,0)'); g.addColorStop(.95, 'rgba(110,110,108,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = g; b.fillRect(bb.x, bb.y, bb.w, bb.h);
+    b.restore();
+  }
+  // rounded top edge: from (lidTopY, R) to (lidY1, R − edge); faces up-and-out, so it picks up the key light
+  const edgeCol = t => { const v = .07 + .10*key(t) + .55*gauss(t - th.h, .32) + .12*gauss(t - th.h2, .25) + .1*Math.pow(1 - view(t), 2); return [v*255, v*255, v*255]; };
+  const eb = bandPath(L, lidTopY, G.lidY1, G.lidR, rIn);
+  b.fillStyle = cylGrad(b, L, G.lidR, edgeCol); b.fill(eb);
+  // top face (only if the camera is above the lid)
+  if(L.cam.H > G.lidY1 + .05){
+    const face = ellipsePath(L, G.lidY1, rIn);
+    const fy0 = L.P(L.alpha + Math.PI, G.lidY1, rIn)[1], fy1 = L.P(L.alpha, G.lidY1, rIn)[1];
+    const g = b.createLinearGradient(0, fy0, 0, fy1); g.addColorStop(0, '#3b3b3a'); g.addColorStop(.55, '#1b1b1b'); g.addColorStop(1, '#101010');
+    b.fillStyle = g; b.fill(face);
+    // edge ring of the face (full ellipse of the rounded edge, so the back of the edge shows too)
+    b.save(); b.clip(face, 'evenodd'); b.restore();
+    b.strokeStyle = 'rgba(160,160,158,.35)'; b.lineWidth = Math.max(.6, L.v.k*.04/L.cam.D); b.stroke(ellipsePath(L, G.lidY1, rIn - .05));
+  }
+
+  /* ---- label shading (multiply): cylindrical diffuse, darker edges, warm cast ---- */
+  const labPath = bandPath(L, G.labY0, G.labY1, R);
+  L.labPath = labPath;
+  m.save(); m.clip(labPath);
+  m.fillStyle = cylGrad(m, L, R, t => {
+    const d = Math.min(1, .27 + .86*Math.pow(key(t), .8) + .16*fill(t));
+    const e = .42 + .58*Math.pow(view(t), .55);
+    const v = d*e; return [255*v, 255*v*.985, 255*v*.93];
+  }, 56);
+  m.fillRect(bb.x, bb.y, bb.w, bb.h);
+  { // vertical: a bit darker near the floor, a touch under the top band
+    const yt = L.P(L.alpha, G.labY1, R)[1], yb = L.P(L.alpha, G.labY0, R)[1];
+    const g = m.createLinearGradient(0, yt, 0, yb);
+    g.addColorStop(0, '#d9d9d9'); g.addColorStop(.06, '#f4f4f4'); g.addColorStop(.2, '#fff'); g.addColorStop(.7, '#fafafa'); g.addColorStop(.94, '#d6d6d6'); g.addColorStop(1, '#b8b8b8');
+    m.globalCompositeOperation = 'multiply'; m.fillStyle = g; m.fillRect(bb.x, bb.y, bb.w, bb.h);
+  }
+  // paper edges: a hair of shadow along the top and bottom of the label
+  m.globalCompositeOperation = 'multiply'; m.lineWidth = Math.max(1, L.v.k*.05/L.cam.D); m.strokeStyle = 'rgba(80,80,80,.55)';
+  for(const Y of [G.labY1, G.labY0]){ const a = arc(L, Y, R); m.beginPath(); a.forEach((q,i)=>i ? m.lineTo(...q) : m.moveTo(...q)); m.stroke(); }
+  m.restore();
+
+  /* ---- speculars (screen) ---- */
+  // satin label: one soft vertical streak at the key half-vector, a weaker one from the fill, thin rim light on the far edge
+  s.save(); s.clip(labPath);
+  s.fillStyle = cylGrad(s, L, R, t => {
+    const v = .24*gauss(t - th.h, .17) + .07*gauss(t - th.h, .5) + .05*gauss(t - th.h2, .22) + .07*gauss(t - (L.alpha + 1.32), .07);
+    return [255*v, 252*v, 240*v];
+  }, 64);
+  s.fillRect(bb.x, bb.y, bb.w, bb.h);
+  s.restore();
+  // lid: the key highlight broken into crisp vertical runs by the shrink wrap (static: it is the room's reflection)
+  {
+    const rnd = rng(7);
+    const run = (t, w, y0, y1, a, lean = 0) => {
+      const p0 = L.P(t - w, y0, G.lidR), p1 = L.P(t + w, y0, G.lidR), p2 = L.P(t + w + lean, y1, G.lidR), p3 = L.P(t - w + lean, y1, G.lidR);
+      const g = s.createLinearGradient(0, p0[1], 0, p3[1]);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.12, `rgba(236,236,232,${a})`); g.addColorStop(.82, `rgba(236,236,232,${a*.85})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      s.fillStyle = g; s.beginPath(); s.moveTo(...p0); s.lineTo(...p1); s.lineTo(...p2); s.lineTo(...p3); s.closePath(); s.fill();
+    };
+    s.save(); s.clip(lidSide);
+    run(th.h, .1, G.lidY0 + .05, lidTopY, .14);                       // soft glow under the streaks
+    run(th.h2, .07, G.lidY0 + .05, lidTopY, .05);
+    for(let i = 0; i < 9; i++){
+      const c = i < 6 ? th.h : th.h2, t = c + (rnd() - .5) * .22, w = .003 + rnd()*rnd()*.02;
+      const y0 = G.lidY0 + .04 + rnd()*.3, y1 = lidTopY - rnd()*.35;
+      run(t, w, y0, y1, (i < 6 ? .75 : .38) * (.4 + .6*rnd()), (rnd() - .5)*.015);
+    }
+    s.restore();
+  }
+  // the shrink wrap's lower edge (y 8.8): a thin, slightly irregular bright line on the lit side
+  {
+    const rnd = rng(11), [t0, t1] = L.range(R + .02), n = 48;
+    s.lineWidth = Math.max(.7, L.v.k*.025/L.cam.D);
+    s.strokeStyle = cylGrad(s, L, R + .02, t => [232, 232, 228, .04 + .55*gauss(t - th.h, .33) + .16*gauss(t - th.h2, .3)]);
+    s.beginPath();
+    let yy = G.wrapY;
+    for(let i = 0; i <= n; i++){ yy = .7*yy + .3*(G.wrapY + (rnd() - .5)*.07); const q = L.P(t0 + (t1 - t0)*i/n, yy, R + .02); i ? s.lineTo(...q) : s.moveTo(...q); }
+    s.stroke();
+    // the glossy film over the shoulder band
+    const p = bandPath(L, G.wrapY, G.shoulder, R + .02);
+    s.fillStyle = cylGrad(s, L, R, t => { const v = .18*gauss(t - th.h, .12) + .06*gauss(t - th.h2, .1); return [255*v, 255*v, 255*v]; });
+    s.fill(p);
+  }
+  // top face crinkles (static part)
+  if(L.cam.H > G.lidY1 + .05){
+    const rnd = rng(23);
+    s.lineCap = 'round';
+    for(let i = 0; i < 18; i++){
+      const t = th.h + (rnd() - .5)*1.6 + Math.PI*(rnd() < .35 ? 1 : 0), r0 = rIn*(.55 + rnd()*.4), r1 = Math.min(rIn - .05, r0 + .3 + rnd()*.8);
+      const a = .10 + .30*rnd()*gauss(Math.atan2(Math.sin(t - th.h), Math.cos(t - th.h)), 1.1);
+      s.strokeStyle = `rgba(230,230,228,${a})`; s.lineWidth = Math.max(.6, L.v.k*(.02 + rnd()*.04)/L.cam.D);
+      s.beginPath(); s.moveTo(...L.P(t, G.lidY1, r0)); s.quadraticCurveTo(...L.P(t + (rnd() - .5)*.25, G.lidY1, (r0 + r1)/2), ...L.P(t + (rnd() - .5)*.1, G.lidY1, r1)); s.stroke();
+    }
+  }
+  L.back = back; L.mul = mul; L.scr = scr;
+  L.rimCv = mkCtx(bb.w, bb.h);
+}
+
+/* rotating shrink-wrap wrinkles on the lid side: they belong to the tub, so they move with it and glint when they pass the light */
+function buildWrinkles(L){
+  const rnd = rng(L.tub.seed || 5), w = [];
+  for(let i = 0; i < 34; i++){
+    const y0 = G.lidY0 + .03 + rnd()*.6;
+    w.push({ a:rnd()*TAU, y0, y1:Math.min(G.lidY1 - G.lidEdge - .02, y0 + .35 + rnd()*.9), w:.002 + rnd()*rnd()*.012, s:.3 + rnd()*.7, lean:(rnd() - .5)*.03 });
+  }
+  L.wr = w;
+}
+
+/* ================================================================= per frame ================================================================= */
+function drawWrapped(ctx, img, strips, phi){
+  const W = img.width, H = img.height;
+  for(const s of strips){
+    let u0 = .5 + (s.ta + phi)/TAU; u0 -= Math.floor(u0);
+    const du = (s.tb - s.ta)/TAU, u1 = u0 + du;
+    if(s.a < 1) ctx.globalAlpha = s.a;
+    if(u1 <= 1) ctx.drawImage(img, u0*W, 0, Math.max(du*W, 1e-3), H, s.x, s.y, s.w, s.h);
+    else { // crosses the label seam (u = 1 → 0)
+      const f = (1 - u0)/du;
+      ctx.drawImage(img, u0*W, 0, Math.max((1 - u0)*W, 1e-3), H, s.x, s.y, s.w*f, s.h);
+      ctx.drawImage(img, 0, 0, Math.max((u1 - 1)*W, 1e-3), H, s.x + s.w*f, s.y, s.w*(1 - f), s.h);
+    }
+    if(s.a < 1) ctx.globalAlpha = 1;
+  }
+}
+function drawTub(ctx, L, tex, phi){
+  const { bb } = L;
+  ctx.drawImage(L.back, bb.x, bb.y);
+  if(!tex) return;
+  // 1. label, wrapped
+  drawWrapped(ctx, tex.lab, L.strips, phi);
+  // 2. cylindrical shading
+  ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(L.mul, bb.x, bb.y);
+  // 3. spot rims: the rim mask wrapped the same way, tinted blue → teal → violet by angle and turn, added with screen
+  const r = L.rimCv.getContext('2d');
+  r.globalCompositeOperation = 'copy'; r.fillStyle = '#000'; r.fillRect(0, 0, bb.w, bb.h);
+  r.globalCompositeOperation = 'source-over';
+  r.setTransform(1, 0, 0, 1, -bb.x, -bb.y); r.imageSmoothingQuality = 'high';
+  drawWrapped(r, tex.rim, L.strips, phi);
+  r.globalCompositeOperation = 'multiply';
+  const th = L.th, [t0, t1] = L.range(G.R), x0 = L.P(t0, 0, G.R)[0], x1 = L.P(t1, 0, G.R)[0];
+  const g = r.createLinearGradient(x0, 0, x1, 0);
+  for(let i = 0; i <= 16; i++){
+    const t = t0 + (t1 - t0)*i/16, x = L.P(t, 0, G.R)[0];
+    const hue = 212 + 22*Math.sin(2.2*t + 1.7*phi) - 16*gauss(t - th.h, .35);          // ~190 teal … ~235 blue, shifting with angle and turn
+    const lit = .2 + .5*gauss(t - th.h, .42) + .12*gauss(t - th.h2, .35);           // metal: bright near the reflection, dim elsewhere
+    const vis = Math.pow(cpos(t - L.alpha), .6);
+    g.addColorStop(clamp((x - x0)/(x1 - x0), 0, 1), `hsl(${hue.toFixed(1)} 68% ${(lit*vis*54).toFixed(1)}%)`);
+  }
+  r.fillStyle = g; r.fillRect(bb.x, bb.y, bb.w, bb.h);
+  // keep it only inside the label: 'screen' with opaque black is a no-op on the label, but not on a transparent canvas
+  r.globalCompositeOperation = 'destination-in'; r.fillStyle = '#000'; r.fill(L.labPath);
+  r.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'screen'; ctx.drawImage(L.rimCv, bb.x, bb.y);
+  // 4. speculars (label satin, lid, wrap edge)
+  ctx.drawImage(L.scr, bb.x, bb.y);
+  // 5. moving shrink-wrap wrinkles on the lid
+  const [l0, l1] = L.range(G.lidR);
+  for(const w of L.wr){
+    let t = w.a - phi; t = Math.atan2(Math.sin(t - L.alpha), Math.cos(t - L.alpha)) + L.alpha;
+    if(t - w.w < l0 || t + w.w > l1) continue;
+    const a = w.s * (.04 + .75*gauss(t - th.h, .2) + .18*gauss(t - th.h2, .2) + .1*Math.pow(1 - cpos(t - L.alpha), 2));
+    if(a < .02) continue;
+    const p0 = L.P(t - w.w, w.y0, G.lidR), p1 = L.P(t + w.w, w.y0, G.lidR), p2 = L.P(t + w.w + w.lean, w.y1, G.lidR), p3 = L.P(t - w.w + w.lean, w.y1, G.lidR);
+    const gg = ctx.createLinearGradient(0, p0[1], 0, p3[1]);
+    gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(.15, `rgba(240,240,236,${a.toFixed(3)})`); gg.addColorStop(.75, `rgba(240,240,236,${(a*.7).toFixed(3)})`); gg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(...p0); ctx.lineTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ================================================================== scenes ================================================================== */
+/* A scene = one canvas, a camera, some tubs. layout() fits the tubs into the canvas; draw() paints only when dirty. */
+const SCENES = [];
+function Scene(canvas, opt){
+  const S = { canvas, ctx:canvas.getContext('2d'), opt, tubs:opt.tubs, cam:opt.cam, dirty:true, L:[], perf:[] };
+  S.layout = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr || 2.5);
+    const r = canvas.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if(W === S.W && H === S.H && S.L.length && !S.force) return;
+    S.force = false; canvas.width = S.W = W; canvas.height = S.H = H; S.dpr = dpr;
+    // fit in normalized units: tub height (lid top front to base front) and total width
+    const cam = S.cam; let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+    for(const t of S.tubs){
+      for(let i = 0; i < 64; i++){ const a = i/64*TAU;
+        for(const [Y, rr] of [[0, G.R], [G.lidY1, G.lidR]]){ const z = rr*Math.cos(a) + (t.Z || 0), d = cam.D - z, x = (t.X - cam.X + rr*Math.sin(a))/d, y = (cam.H - Y - (t.Y || 0))/d;
+          minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); } }
+    }
+    const fh = opt.fitH ?? .78, fw = opt.fitW ?? .9;
+    const k = Math.min(H*fh/(maxy - miny), W*fw/(maxx - minx));
+    const baseY = H*(opt.baseY ?? .9);                   // where the lowest point of the tubs lands
+    S.view = { k, cx:W/2 - k*(minx + maxx)/2, cy:baseY - k*maxy };
+    S.L = S.tubs.map(t => tubLayout(S, t));
+    S.dirty = true;
+  };
+  S.draw = () => {
+    if(!S.dirty || !S.L.length) return;
+    S.dirty = false;
+    const t0 = performance.now(), c = S.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    if(opt.bg){ c.fillStyle = opt.bg; c.fillRect(0, 0, S.W, S.H); } else c.clearRect(0, 0, S.W, S.H);
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    S.L.forEach((L, i) => { const t = S.tubs[i]; drawTub(c, L, level(t.id, 2*L.Rpx), t.phi); });
+    const dt = performance.now() - t0;
+    if(S.measuring){ S.perf.push(dt); if(S.perf.length > 400) S.perf.shift(); }
+    S.lastDraw = dt;
+  };
+  S.hit = (clientX, clientY) => { // which tub is under the pointer (nearest tub centre)
+    const r = canvas.getBoundingClientRect(), x = (clientX - r.left) * S.dpr, y = (clientY - r.top) * S.dpr;
+    let best = 0, bd = Infinity;
+    S.L.forEach((L, i) => { const c = L.P(L.alpha, 5, G.R), d = Math.hypot(c[0] - x, c[1] - y); if(d < bd){ bd = d; best = i; } });
+    return best;
+  };
+  SCENES.push(S); return S;
+}
+let rafId = 0;
+const ANIMS = new Set();
+function kick(){ if(!rafId) rafId = requestAnimationFrame(frame); }
+function frame(now){
+  rafId = 0;
+  for(const a of [...ANIMS]) if(a(now) === false) ANIMS.delete(a);
+  for(const S of SCENES) S.draw();
+  if(ANIMS.size) kick();
+}
+function dirty(S){ S.dirty = true; kick(); }
+
+/* tween a tub's angle; returns a cancel function */
+function tween(S, tub, to, ms, onDone){
+  if(tub.anim) ANIMS.delete(tub.anim);
+  if(RM || ms <= 0){ tub.phi = to; dirty(S); onDone && onDone(); return; }
+  const from = tub.phi, t0 = performance.now();
+  const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
+  tub.anim = now => { const x = clamp((now - t0)/ms, 0, 1); tub.phi = from + (to - from)*ease(x); S.dirty = true; if(x >= 1){ tub.anim = null; onDone && onDone(); return false; } };
+  ANIMS.add(tub.anim); kick();
+}
+/* drag with inertia (pointer + touch), horizontal only; vertical pans still scroll the page (touch-action: pan-y) */
+function draggable(S, onTurn){
+  const cv = S.canvas; let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    if(e.button !== 0) return;
+    const i = S.hit(e.clientX, e.clientY), tub = S.tubs[i];
+    if(tub.anim){ ANIMS.delete(tub.anim); tub.anim = null; }
+    drag = { id:e.pointerId, x:e.clientX, i, tub, v:0, t:performance.now() };
+    cv.setPointerCapture(e.pointerId); S.measuring = true;
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const now = performance.now(), dx = (e.clientX - drag.x) * S.dpr, L = S.L[drag.i];
+    const dphi = -dx / L.Rpx;
+    drag.tub.phi += dphi; drag.x = e.clientX;
+    const dt = Math.max(1, now - drag.t); drag.v = .7*drag.v + .3*(dphi/dt); drag.t = now;
+    dirty(S); onTurn && onTurn(drag.tub);
+  });
+  const end = e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const tub = drag.tub; let v = drag.v; drag = null;
+    if(RM || Math.abs(v) < 2e-4){ S.measuring = false; return; }
+    let last = performance.now();
+    tub.anim = now => { const dt = now - last; last = now; tub.phi += v*dt; v *= Math.exp(-dt/380); S.dirty = true; onTurn && onTurn(tub);
+      if(Math.abs(v) < 1.5e-5){ tub.anim = null; S.measuring = false; return false; } };
+    ANIMS.add(tub.anim); kick();
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+
+/* ================================================================== pages ================================================================== */
+const HERO_CAM = { X:0, H:11.6, D:33 }, LINE_CAM = { X:0, H:15, D:62 }, CARD_CAM = { X:0, H:11.6, D:33 };
+function camFor(id){
+  if(Q.get('cam') === 'foto' && PHOTO_CAMS[id]) { const c = PHOTO_CAMS[id]; return { X:0, H:c.altura, D:c.distancia }; }
+  return { ...HERO_CAM, ...(Q.has('h') ? { H:+Q.get('h') } : {}), ...(Q.has('d') ? { D:+Q.get('d') } : {}) };
+}
+const deg = phi => { let d = Math.round(-phi*180/Math.PI) % 360; if(d > 180) d -= 360; if(d <= -180) d += 360; return d; };
+const nearest = (phi, target) => target + TAU*Math.round((phi - target)/TAU);
+
+function soloPage(id){
+  document.body.classList.add('solo');
+  if(Q.get('bg')) document.body.style.setProperty('--solo-bg', '#' + Q.get('bg'));
+  const cv = document.createElement('canvas'); cv.id = 'soloCv'; document.body.appendChild(cv);
+  // optional image roll for comparisons (?roll=deg); off by default, like the kit's r3f-boot ?cam=foto
+  const roll = Q.has('roll') ? +Q.get('roll') : 0;
+  if(roll) cv.style.transform = `rotate(${roll}deg)`;
+  const tub = { id, X:0, phi:-(+Q.get('yaw') || 0)*Math.PI/180, seed:3, noShadow:Q.get('sombra') === '0' };
+  const S = Scene(cv, { cam:camFor(id), tubs:[tub], fitH:+(Q.get('fit') || .86), baseY:+(Q.get('base') || .93), bg:Q.get('bg') ? '#' + Q.get('bg') : null });
+  S.layout();
+  loadTex(id).then(()=>{ dirty(S); requestAnimationFrame(()=>requestAnimationFrame(()=>{ window.__ready = true; })); });
+  addEventListener('resize', ()=>{ S.layout(); kick(); });
+  draggable(S);
+}
+
+function mainPage(){
+  const state = { p:0 };
+  /* --- hero --- */
+  const heroCv = $('#heroCv'), heroTub = { id:P[0].id, X:0, phi:0, seed:3 };
+  const hero = Scene(heroCv, { cam:camFor(P[0].id), tubs:[heroTub], fitH:.8, baseY:.9 });
+  const segP = $('#segP');
+  segP.innerHTML = P.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === 0}">${p.full}</button>`).join('');
+  const badge = $('#badge'), dial = $('#dial'), dialOut = $('#dialOut');
+  function syncHero(){
+    const d = deg(heroTub.phi), back = Math.abs(d) > 90;
+    badge.textContent = Math.abs(d) <= 30 ? 'Frente' : Math.abs(d) >= 150 ? 'Reverso' : (d < 0 ? 'Costado izquierdo' : 'Costado derecho');
+    dial.value = d; dialOut.textContent = d + '°';
+    heroCv.setAttribute('aria-valuenow', (d + 360) % 360); heroCv.setAttribute('aria-valuetext', badge.textContent);
+    $$('#segV button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === '0' ? Math.abs(d) <= 30 : Math.abs(d) >= 150)));
+  }
+  function showName(){ const i = state.p; $('#pname').innerHTML = `${zname(i)}<span class="net">${P[i].flavor} · ${P[i].net}</span>`; }
+  showName(); syncHero();
+  draggable(hero, syncHero);
+  segP.addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if(!b) return; setProduct(+b.dataset.p);
+  });
+  function setProduct(i){
+    if(i === state.p) return;
+    state.p = i; $$('button', segP).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.p === i)));
+    showName();
+    const id = P[i].id, ready = loadTex(id);
+    if(RM){ ready.then(()=>{ heroTub.id = id; heroTub.phi = 0; dirty(hero); syncHero(); }); return; }
+    // half a turn out with the old label, swap while the back faces the camera, spin on to the new front
+    tween(hero, heroTub, heroTub.phi + Math.PI, 420, () => ready.then(() => {
+      heroTub.id = id; dirty(hero);
+      tween(hero, heroTub, TAU*Math.ceil((heroTub.phi + 1e-3)/TAU), 640, () => { hero.measuring = false; syncHero(); });
+    }));
+    hero.measuring = true;
+  }
+  $('#segV').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if(!b) return;
+    tween(hero, heroTub, nearest(heroTub.phi, b.dataset.v === '0' ? 0 : Math.PI), 700, syncHero);
+  });
+  dial.addEventListener('input', () => { heroTub.phi = -(+dial.value)*Math.PI/180; dirty(hero); dialOut.textContent = dial.value + '°'; syncHero(); });
+  heroCv.addEventListener('keydown', e => {
+    const step = Math.PI/12; let to = null;
+    if(e.key === 'ArrowLeft') to = heroTub.phi + step; else if(e.key === 'ArrowRight') to = heroTub.phi - step;
+    else if(e.key === 'Home') to = nearest(heroTub.phi, 0); else if(e.key === 'End') to = nearest(heroTub.phi, Math.PI);
+    if(to === null) return; e.preventDefault();
+    tween(hero, heroTub, to, 240, syncHero); syncHero();
+  });
+
+  /* --- line-up --- */
+  const lineCv = $('#lineCv'), SP = 11.6;
+  const lineTubs = P.map((p, i) => ({ id:p.id, X:(i - 1.5)*SP, phi:0, seed:11 + i*7 }));
+  const narrow = () => matchMedia('(max-width:700px)').matches;
+  const line = Scene(lineCv, { cam:LINE_CAM, tubs:lineTubs, fitH:.8, fitW:.94, baseY:.88 });
+  $('#caps').innerHTML = P.map(p => `<p><b>${p.full}</b><span>${p.net}</span></p>`).join('');
+  draggable(line);
+
+  /* --- C's cards --- */
+  $('#tiles').innerHTML = P.map((p, i) => `
+    <article class="tile" data-tile="${i}" aria-labelledby="tn${i}">
+      <div class="stage"><div class="stage-in"><canvas aria-hidden="true"></canvas></div>
+        <button class="see" data-see="${i}" aria-label="Ver ${p.full} en grande">Ver bote</button></div>
+      <div class="slab"><h3 id="tn${i}">${zname(i)}<span class="sr"> ${p.flavor}</span></h3>${zflv(i)}</div>
+      <p class="spec"><b>${p.n} porciones</b> · ${p.netG} g</p>
+    </article>`).join('');
+  const cards = $$('.tile').map((el, i) => {
+    const tub = { id:P[i].id, X:0, phi:0, seed:31 + i };
+    const S = Scene($('canvas', el), { cam:CARD_CAM, tubs:[tub], fitH:.74, baseY:.94, maxDpr:2 });
+    if(matchMedia('(hover:hover)').matches && !RM){
+      el.addEventListener('pointerenter', () => tween(S, tub, -Math.PI/2, 1600));
+      el.addEventListener('pointerleave', () => tween(S, tub, 0, 1100));
+    }
+    el.addEventListener('click', () => { setProduct(i); $('#stage').scrollIntoView({ behavior:RM ? 'auto' : 'smooth', block:'center' }); });
+    return S;
+  });
+
+  /* line-up on phones: two rows → use two scenes would be cleaner; here: one canvas, camera set per layout */
+  const lineLayout = () => {
+    if(narrow()){
+      // phones: 2 × 2, the first two on a shelf 13.5 cm higher; one camera, far enough that both rows read the same size
+      lineTubs.forEach((t, i) => { t.X = ((i % 2) - .5)*SP; t.Y = i < 2 ? 13.5 : 0; });
+      line.cam = { X:0, H:26, D:110 };
+    } else { lineTubs.forEach((t, i) => { t.X = (i - 1.5)*SP; t.Y = 0; }); line.cam = LINE_CAM; }
+  };
+  lineLayout();
+
+  /* --- sizes --- */
+  const ro = new ResizeObserver(() => { lineLayout(); for(const S of SCENES){ S.force = S === line; S.layout(); } kick(); });
+  for(const S of SCENES) ro.observe(S.canvas);
+
+  /* --- textures: hero first, then the rest --- */
+  loadTex(P[0].id).then(() => { $('#heroLoading').remove(); dirty(hero); window.__heroReady = true; })
+    .catch(err => { $('#heroLoading').textContent = 'No se pudo cargar la etiqueta'; console.warn(err); });
+  Promise.all(P.map(p => loadTex(p.id).then(() => { for(const S of SCENES) if(S.tubs.some(t => t.id === p.id)) dirty(S); }))).then(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; reportTransfer(); }));
+  }, () => { $('#fLoaded').textContent = 'alguna etiqueta no cargó; recarga la página'; });
+
+  /* --- ficha: live numbers --- */
+  setInterval(() => {
+    const a = hero.perf.slice().sort((x, y) => x - y); if(a.length < 20) return;
+    const med = a[a.length >> 1], p95 = a[Math.floor(a.length*.95)];
+    $('#fCostLive').textContent = `mediana ${med.toFixed(2)} ms · p95 ${p95.toFixed(2)} ms de CPU por cuadro (${a.length} cuadros, ${hero.L[0].strips.length} tiras, lienzo ${hero.W}×${hero.H})`;
+  }, 1000);
+  window.__scenes = { hero, line, cards };
+}
+function reportTransfer(){
+  const rs = performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation'));
+  let tot = 0, tex = 0; for(const r of rs){ const s = r.transferSize || r.encodedBodySize || 0; tot += s; if(/etiquetas\//.test(r.name)) tex += s; }
+  $('#fLoaded').textContent = tot ? `${(tot/1048576).toFixed(2)} MB en total, ${(tex/1048576).toFixed(2)} MB de etiquetas (Resource Timing; 0 si vino de caché)` : 'sin datos (caché)';
+}
+/* the numbers measured for the report (see the final hand-off); kept here so the page states them without a live run */
+const MEASURED = 'bote grande 1.1–1.9 ms de CPU por cuadro (mediana de dos corridas; p95 2.1–2.5 ms), 60 fps estables arrastrando (intervalo de cuadro 16.7 ms, p95 16.8 ms); la fila de cuatro (lienzo 2716 × 1036) 2.3–3.1 ms; una tarjeta 0.2–0.5 ms. Con la CPU frenada 4× (aprox. un teléfono de gama media): bote grande 4.6–5 ms (p95 ≈ 9 ms), fila 7–10 ms, tarjeta 1.1–1.2 ms, y siguió a 60 fps';
+if(MEASURED) document.getElementById('fCostStatic').textContent = MEASURED;
+
+/* ================================================================== boot ================================================================== */
+fetch(KIT + 'medidas.json').then(r => r.ok ? r.json() : null).catch(() => null).then(m => {
+  if(m){ try { readMedidas(m); PHOTO_CAMS = m.medicion.camaras_foto || {}; } catch(e){ console.warn('medidas.json: formato inesperado', e); } }
+  const solo = Q.get('solo');
+  if(solo && P.some(p => p.id === solo)) soloPage(solo); else mainPage();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!-- PROTOTYPE font specimen: the chosen tub-lettering font (PGL Tina Logotipos) — throwaway, see BRIEF-R5.md -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuente de tina · prototipo</title>
+<style>
+  :root{--y:#FCEF00;--k:#111;--w:#fff;--red:#D8263A;--g:#8a8a80;
+    --leo-sp:url(../assets/new-branding/leopard-spots.svg);--leo-wr:url(../assets/new-branding/leopard-wrap.svg)}
+  /* animated metallic rim under the spots (same layers as the homepage variants) */
+  @property --fx{syntax:'<length>';inherits:true;initial-value:0px}
+  :root{--foil:repeating-linear-gradient(115deg,#1B2F8F calc(var(--fx) + 0px),#2F6BFF calc(var(--fx) + 70px),#8FE6FF calc(var(--fx) + 110px),#3A54E8 calc(var(--fx) + 150px),#7A5CFF calc(var(--fx) + 210px),#2A8FD8 calc(var(--fx) + 260px),#1B2F8F calc(var(--fx) + 320px));
+    animation:pgl-foil 12s linear infinite}
+  @keyframes pgl-foil{to{--fx:320px}}
+  @media (prefers-reduced-motion:reduce){:root{animation:none}}
+  @font-face{font-family:"Tina";src:url(logotipos/fuente.woff2) format("woff2");font-display:block}
+
+  *{box-sizing:border-box;border-radius:0}
+  body{margin:0;background:#0d0d0c;color:#eee;font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+  header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;padding:20px 24px;border-bottom:1px solid #2a2a28}
+  header h1{margin:0;font-size:20px;font-weight:800}
+  .badge{font:600 13px/1 ui-monospace,Menlo,monospace;padding:7px 10px;border:2px solid currentColor}
+  .badge.pass{color:#7CFF8A}.badge.fail{color:#FF8A7A}.badge.none{color:var(--g)}
+  .method{color:var(--g);flex-basis:100%;margin:0;max-width:900px}
+  section{padding:22px 24px;border-bottom:1px solid #222}
+  h2{margin:0 0 14px;font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
+
+  .z{font-family:"Tina",sans-serif;font-kerning:normal;font-feature-settings:"calt" 1,"liga" 1,"rlig" 1;line-height:1;white-space:nowrap}
+  /* product name like the tub: white fill, black outline */
+  .name{color:var(--w);-webkit-text-stroke:.06em var(--k);paint-order:stroke fill}
+
+  /* a tub label: leopard band at tub scale, one black ragged blob carrying ALL the text */
+  .label{background:var(--leo-sp) 0 0/520px,var(--leo-wr) 0 0/520px,var(--foil);padding:clamp(18px,3vw,34px);
+    display:grid;place-items:center;overflow:hidden}
+  .blob{background:var(--k);width:100%;padding:.9em 1.1em 1.3em;display:grid;gap:.5em;justify-items:start;
+    clip-path:polygon(0 9%,6% 2%,22% 5%,38% 0,57% 4%,74% 1%,92% 5%,100% 14%,98% 48%,100% 84%,93% 98%,71% 94%,52% 100%,31% 95%,12% 100%,2% 91%,1% 52%)}
+  .blob .fit{display:inline-block;line-height:1.35;padding:.12em 0 .22em}        /* room for the claws inside the black */
+  .letters{font-feature-settings:"calt" 1,"liga" 0,"rlig" 0}   /* per-letter colour accents need single letters, not the word logo */
+  .figs{display:flex;flex-wrap:wrap;gap:.35em 1.2em;align-items:baseline;font-size:clamp(20px,2.2vw,30px)}
+  .figs .z{color:var(--y)}
+  .figs .r{color:var(--red)}
+  .figs b{font:800 1.25em/1 ui-sans-serif,system-ui,sans-serif;color:var(--w);margin-right:.15em}
+  /* per-product accents, as on the tubs */
+  .t-red{text-shadow:-.03em 0 0 var(--red),.03em 0 0 var(--red)}
+  .y-fill{color:var(--y)}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+  .compare img{width:100%;display:block;border:2px solid #333}
+  .tubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+  .ladder .z{color:var(--w);margin:6px 0}
+  .alpha{color:var(--w);font-size:clamp(40px,6.4vw,92px);white-space:normal;line-height:1.25;word-break:break-all}
+  .report img{max-width:100%;border:2px solid #333;display:block}
+  .report pre{white-space:pre-wrap;color:#cfcfc8;font:12px/1.5 ui-monospace,Menlo,monospace;background:#151514;padding:12px;max-height:320px;overflow:auto}
+  @media (max-width:700px){.compare{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>PGL Tina Logotipos</h1>
+  <span id="badge" class="badge none">sin validar</span>
+  <p class="method">Letters traced from the tub photos (perspective removed), missing letters built from traced parts. Typing CREATINA, ELECTROLITOS, COLÁGENO or SIN SABOR swaps in the whole word exactly as painted.</p>
+</header>
+
+<section>
+  <h2>Tina real vs. esta fuente</h2>
+  <div class="compare">
+    <img src="_validador/ref/creatina-foto.jpg" alt="Letrero CREATINA en la tina real">
+    <div class="label"><div class="blob"><span class="z name fit">CREATINA</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>En las cuatro etiquetas</h2>
+  <div class="tubs">
+    <div class="label"><div class="blob">
+      <span class="z name fit">CREATINA</span>
+      <div class="figs"><span><b>5 g</b><span class="z">Creatina monohidratada</span></span><span class="z name">Sin sabor</span></div>
+    </div></div>
+    <div class="label"><div class="blob">
+      <span class="z name fit letters">ELEC<span class="t-red">T</span>ROLI<span class="t-red">T</span>OS</span>
+      <div class="figs"><span><b>1060 mg</b><span class="z">Mezcla de electrolitos</span></span><span><b>500 mg</b><span class="z">Taurina</span></span><span class="z r">Citrus Punch</span></div>
+    </div></div>
+    <div class="label"><div class="blob">
+      <span class="z name fit letters">COL<span class="y-fill">Á</span><span class="y-fill">G</span>EN<span class="y-fill">O</span></span>
+      <div class="figs"><span><b>5 g</b><span class="z">Colágeno hidrolizado</span></span><span><b>300 mg</b><span class="z">Vitamina C</span></span><span class="z name">Sin sabor</span></div>
+    </div></div>
+    <div class="label"><div class="blob">
+      <span class="z name fit">COLÁGENO</span>
+      <div class="figs"><span><b>300 µg</b><span class="z">Biotina</span></span><span class="z r">Sabor Berry</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ladder">
+  <h2>Tamaños (legibilidad)</h2>
+  <div class="z name" style="font-size:clamp(64px,11vw,160px)">Electrolitos</div>
+  <div class="z name" style="font-size:clamp(36px,5vw,72px)">Colágeno Berry · Citrus Punch</div>
+  <div class="z" style="font-size:36px">5 g creatina monohidratada · 300 mg vitamina C</div>
+  <div class="z" style="font-size:22px">Sin sabor · 60 porciones · Cont. net 300 g</div>
+  <div class="z" style="font-size:15px">Suplemento alimenticio en polvo a base de creatina</div>
+</section>
+
+<section>
+  <h2>Alfabeto</h2>
+  <div class="z alpha">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ ÁÉÍÓÚÜ 0123456789 ¡¿?!.,:;-+%&amp;/()#µ</div>
+</section>
+
+<section class="report">
+  <h2>Validador</h2>
+  <img id="cmp" src="logotipos/_reporte/letras.png" alt="Letra de la tina (blanco) vs letra de la fuente (amarillo)">
+  <pre id="rep">Sin reporte todavía.</pre>
+</section>
+
+<script>
+  // size every product name to fill its black blob (never spill onto the yellow)
+  function fit() {
+    document.querySelectorAll('.fit').forEach(el => {
+      const cs = getComputedStyle(el.parentElement);
+      const box = el.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      el.style.fontSize = '100px';
+      const w = el.getBoundingClientRect().width || 1;
+      el.style.fontSize = Math.max(28, Math.min(170, 100 * box / w)) + 'px';
+    });
+  }
+  document.fonts.load('100px Tina', 'CREATINA').then(() => document.fonts.ready).then(fit);
+  addEventListener('resize', fit);
+  fetch('logotipos/_reporte/reporte.json?' + Date.now()).then(r => r.json()).then(r => {
+    const b = document.getElementById('badge');
+    b.className = 'badge ' + (r.veredicto === 'PASS' ? 'pass' : 'fail');
+    b.textContent = `${r.veredicto} · fidelidad ${r.puntaje_estilo}/100`;
+    document.getElementById('rep').textContent =
+      r.checks.map(c => `${c.ok ? '✓' : '✗'} ${c.check}${c.detail ? ' — ' + c.detail : ''}`).join('\n') + '\n\n' +
+      Object.entries(r.partes || {}).map(([k, v]) => `${k.padEnd(16)} ${String(v.peso).padStart(3)}% · ${v.puntos}`).join('\n') +
+      '\n\nforma por letra: ' + Object.entries(r.forma_por_letra || {}).map(([k, v]) => k + v).join(' ') +
+      '\npalabras: ' + Object.entries(r.palabras || {}).map(([k, v]) => k + ' ' + v).join(' · ');
+    document.getElementById('cmp').src = 'logotipos/_reporte/letras.png?' + Date.now();
+  }).catch(() => {});
+</script>
+</body>
+</html>

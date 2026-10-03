@@ -1,0 +1,60 @@
+{
+  "_unidades": "cm; y = altura desde el apoyo (base) del bote. Normalizado a 10.5 cm de alto total x 9 cm de diametro (dato del dueno). Metodo en medidas.md.",
+  "total": { "alto": 10.5, "diametro": 9.0 },
+  "cuerpo": {
+    "diametro": 9.0,
+    "conicidad_max": 0.01,
+    "radio_borde_inferior": 0.3,
+    "y_base": 0.0,
+    "y_hombro": 8.95,
+    "acabado": "plastico negro mate (MeshPhysicalMaterial roughness ~0.7)"
+  },
+  "etiqueta": {
+    "y_inferior": 0.6,
+    "y_superior": 8.5,
+    "alto": 7.9,
+    "ancho_envolvente": 28.27,
+    "envolvente_completa": true,
+    "textura_px": [4096, 1144],
+    "u_frente": 0.5,
+    "u_costura": 0.0,
+    "nota": "ancho = circunferencia (pi x 9). La textura cubre 360 grados; frente centrado en u = 0.5; la union de la etiqueta queda atras (u = 0 / 1)."
+  },
+  "anillo_tapa_cuerpo": {
+    "y_inferior": 8.95,
+    "y_superior": 9.1,
+    "alto": 0.15,
+    "diametro": 8.8,
+    "nota": "hendidura fina entre cuerpo y tapa (se lee como linea oscura)"
+  },
+  "tapa": {
+    "y_inferior": 9.1,
+    "y_superior": 10.5,
+    "alto": 1.4,
+    "diametro": 9.0,
+    "radio_borde_superior": 0.22,
+    "costillas": { "visibles": false, "nota": "a traves del termoencogible el costado se ve liso; si se modelan, <= 0.03 cm de relieve, ~120 estrias" },
+    "acabado": "negro algo mas brillante que el cuerpo (roughness ~0.4)",
+    "termoencogible": { "desde_y": 8.8, "hasta": "toda la tapa incluida la cara superior", "material": "clearcoat 1, clearcoatRoughness ~0.15, arrugas en normal map; brillos especulares largos y quebrados" }
+  },
+  "medicion": {
+    "camara": "iPhone 14 Pro, 24 mm-eq, f = 2795 px en 3024 x 4032 (EXIF)",
+    "fracciones_del_alto_total": {
+      "_fotos": ["IMG_2674 creatina frente", "IMG_2680 berry frente", "IMG_2676 creatina tabla", "mediana"],
+      "base_a_etiqueta": [0.061, 0.056, 0.055, 0.056],
+      "etiqueta":        [0.771, 0.713, 0.758, 0.758],
+      "etiqueta_a_anillo": [0.027, 0.044, 0.045, 0.044],
+      "anillo":          [0.014, 0.010, 0.013, 0.013],
+      "tapa":            [0.128, 0.177, 0.130, 0.130]
+    },
+    "alto_sobre_diametro": { "fotos": [1.150, 1.161, 1.220], "dueno": 1.167 },
+    "tapa_sobre_cuerpo_diametro": [1.007, 0.985],
+    "camaras_foto": {
+      "_nota": "posicion de la camara de cada foto de frente, en cm desde la base sobre el eje; pitch < 0 mira hacia abajo. r3f-boot.html?cam=foto la usa.",
+      "creatina":       { "foto": "IMG_2674", "distancia": 19.7, "altura": 7.28, "pitch": -8.1, "yaw": -2.7, "roll": -3.3 },
+      "colageno":       { "foto": "IMG_2677", "distancia": 18.4, "altura": 5.51, "pitch": -6.2, "yaw": 3.9, "roll": 3.0 },
+      "colageno-berry": { "foto": "IMG_2680", "distancia": 15.1, "altura": 4.71, "pitch": 2.2, "yaw": -0.6, "roll": 0.4 },
+      "electrolitos":   { "foto": "IMG_2686", "distancia": 25.7, "altura": 10.05, "pitch": -23.6, "yaw": 0.7, "roll": 0.2 }
+    }
+  }
+}

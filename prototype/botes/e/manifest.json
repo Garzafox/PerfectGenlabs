@@ -1,0 +1,1905 @@
+{
+ "_bake": {
+  "card": {
+   "render_s": 51.6,
+   "renders": 4,
+   "wall_s": 56.2
+  },
+  "foto": {
+   "render_s": 44.2,
+   "renders": 4,
+   "wall_s": 47.1
+  },
+  "hero": {
+   "render_s": 278.6,
+   "renders": 8,
+   "wall_s": 281.7
+  },
+  "lineup": {
+   "render_s": 38.9,
+   "renders": 1,
+   "wall_s": 43.1
+  },
+  "turntable": {
+   "render_s": 1087.6,
+   "renders": 144,
+   "wall_s": 1091.1
+  }
+ },
+ "card/colageno": {
+  "avif": 27434,
+  "h": 640,
+  "w": 600,
+  "webp": 52464
+ },
+ "card/colageno-300": {
+  "avif": 12326,
+  "h": 320,
+  "w": 300,
+  "webp": 23058
+ },
+ "card/colageno-berry": {
+  "avif": 26534,
+  "h": 640,
+  "w": 600,
+  "webp": 51020
+ },
+ "card/colageno-berry-300": {
+  "avif": 11925,
+  "h": 320,
+  "w": 300,
+  "webp": 22634
+ },
+ "card/creatina": {
+  "avif": 25055,
+  "h": 640,
+  "w": 600,
+  "webp": 49580
+ },
+ "card/creatina-300": {
+  "avif": 11972,
+  "h": 320,
+  "w": 300,
+  "webp": 22860
+ },
+ "card/electrolitos": {
+  "avif": 25991,
+  "h": 640,
+  "w": 600,
+  "webp": 51048
+ },
+ "card/electrolitos-300": {
+  "avif": 12406,
+  "h": 320,
+  "w": 300,
+  "webp": 23334
+ },
+ "hero/colageno-berry-frente": {
+  "avif": 91986,
+  "h": 1800,
+  "w": 1440,
+  "webp": 171498
+ },
+ "hero/colageno-berry-reverso": {
+  "avif": 106971,
+  "h": 1800,
+  "w": 1440,
+  "webp": 176598
+ },
+ "hero/colageno-frente": {
+  "avif": 96397,
+  "h": 1800,
+  "w": 1440,
+  "webp": 170344
+ },
+ "hero/colageno-reverso": {
+  "avif": 104728,
+  "h": 1800,
+  "w": 1440,
+  "webp": 173360
+ },
+ "hero/creatina-frente": {
+  "avif": 86914,
+  "h": 1800,
+  "w": 1440,
+  "webp": 157090
+ },
+ "hero/creatina-reverso": {
+  "avif": 106037,
+  "h": 1800,
+  "w": 1440,
+  "webp": 175792
+ },
+ "hero/electrolitos-frente": {
+  "avif": 90182,
+  "h": 1800,
+  "w": 1440,
+  "webp": 162572
+ },
+ "hero/electrolitos-reverso": {
+  "avif": 108695,
+  "h": 1800,
+  "w": 1440,
+  "webp": 179900
+ },
+ "lineup/lineup": {
+  "avif": 125749,
+  "h": 1000,
+  "w": 2400,
+  "webp": 231080
+ },
+ "lineup/lineup-1200": {
+  "avif": 51205,
+  "h": 500,
+  "w": 1200,
+  "webp": 100746
+ },
+ "tt/colageno": {
+  "avif": 1207789,
+  "frames": 36,
+  "webp": 2286128
+ },
+ "tt/colageno-berry": {
+  "avif": 1222255,
+  "frames": 36,
+  "webp": 2297952
+ },
+ "tt/colageno-berry/00": {
+  "avif": 32556,
+  "h": 900,
+  "w": 720,
+  "webp": 62510
+ },
+ "tt/colageno-berry/01": {
+  "avif": 32445,
+  "h": 900,
+  "w": 720,
+  "webp": 62436
+ },
+ "tt/colageno-berry/02": {
+  "avif": 32645,
+  "h": 900,
+  "w": 720,
+  "webp": 62050
+ },
+ "tt/colageno-berry/03": {
+  "avif": 32404,
+  "h": 900,
+  "w": 720,
+  "webp": 61586
+ },
+ "tt/colageno-berry/04": {
+  "avif": 32456,
+  "h": 900,
+  "w": 720,
+  "webp": 61088
+ },
+ "tt/colageno-berry/05": {
+  "avif": 32608,
+  "h": 900,
+  "w": 720,
+  "webp": 61566
+ },
+ "tt/colageno-berry/06": {
+  "avif": 33010,
+  "h": 900,
+  "w": 720,
+  "webp": 61842
+ },
+ "tt/colageno-berry/07": {
+  "avif": 33560,
+  "h": 900,
+  "w": 720,
+  "webp": 62670
+ },
+ "tt/colageno-berry/08": {
+  "avif": 33577,
+  "h": 900,
+  "w": 720,
+  "webp": 62432
+ },
+ "tt/colageno-berry/09": {
+  "avif": 34665,
+  "h": 900,
+  "w": 720,
+  "webp": 64078
+ },
+ "tt/colageno-berry/10": {
+  "avif": 35111,
+  "h": 900,
+  "w": 720,
+  "webp": 66206
+ },
+ "tt/colageno-berry/11": {
+  "avif": 35935,
+  "h": 900,
+  "w": 720,
+  "webp": 67386
+ },
+ "tt/colageno-berry/12": {
+  "avif": 36402,
+  "h": 900,
+  "w": 720,
+  "webp": 70178
+ },
+ "tt/colageno-berry/13": {
+  "avif": 36240,
+  "h": 900,
+  "w": 720,
+  "webp": 67694
+ },
+ "tt/colageno-berry/14": {
+  "avif": 36690,
+  "h": 900,
+  "w": 720,
+  "webp": 67204
+ },
+ "tt/colageno-berry/15": {
+  "avif": 36541,
+  "h": 900,
+  "w": 720,
+  "webp": 67334
+ },
+ "tt/colageno-berry/16": {
+  "avif": 35875,
+  "h": 900,
+  "w": 720,
+  "webp": 66010
+ },
+ "tt/colageno-berry/17": {
+  "avif": 35428,
+  "h": 900,
+  "w": 720,
+  "webp": 64548
+ },
+ "tt/colageno-berry/18": {
+  "avif": 34961,
+  "h": 900,
+  "w": 720,
+  "webp": 64010
+ },
+ "tt/colageno-berry/19": {
+  "avif": 34914,
+  "h": 900,
+  "w": 720,
+  "webp": 63524
+ },
+ "tt/colageno-berry/20": {
+  "avif": 34791,
+  "h": 900,
+  "w": 720,
+  "webp": 63682
+ },
+ "tt/colageno-berry/21": {
+  "avif": 34639,
+  "h": 900,
+  "w": 720,
+  "webp": 63792
+ },
+ "tt/colageno-berry/22": {
+  "avif": 34374,
+  "h": 900,
+  "w": 720,
+  "webp": 64056
+ },
+ "tt/colageno-berry/23": {
+  "avif": 34217,
+  "h": 900,
+  "w": 720,
+  "webp": 64228
+ },
+ "tt/colageno-berry/24": {
+  "avif": 34326,
+  "h": 900,
+  "w": 720,
+  "webp": 64002
+ },
+ "tt/colageno-berry/25": {
+  "avif": 34144,
+  "h": 900,
+  "w": 720,
+  "webp": 63816
+ },
+ "tt/colageno-berry/26": {
+  "avif": 33610,
+  "h": 900,
+  "w": 720,
+  "webp": 63092
+ },
+ "tt/colageno-berry/27": {
+  "avif": 33636,
+  "h": 900,
+  "w": 720,
+  "webp": 63040
+ },
+ "tt/colageno-berry/28": {
+  "avif": 33011,
+  "h": 900,
+  "w": 720,
+  "webp": 62846
+ },
+ "tt/colageno-berry/29": {
+  "avif": 32959,
+  "h": 900,
+  "w": 720,
+  "webp": 65480
+ },
+ "tt/colageno-berry/30": {
+  "avif": 32608,
+  "h": 900,
+  "w": 720,
+  "webp": 62772
+ },
+ "tt/colageno-berry/31": {
+  "avif": 32174,
+  "h": 900,
+  "w": 720,
+  "webp": 62764
+ },
+ "tt/colageno-berry/32": {
+  "avif": 32320,
+  "h": 900,
+  "w": 720,
+  "webp": 62316
+ },
+ "tt/colageno-berry/33": {
+  "avif": 32165,
+  "h": 900,
+  "w": 720,
+  "webp": 61608
+ },
+ "tt/colageno-berry/34": {
+  "avif": 32534,
+  "h": 900,
+  "w": 720,
+  "webp": 61822
+ },
+ "tt/colageno-berry/35": {
+  "avif": 32724,
+  "h": 900,
+  "w": 720,
+  "webp": 62284
+ },
+ "tt/colageno-berry/s": {
+  "avif": 627515,
+  "frames": 36,
+  "webp": 1240250
+ },
+ "tt/colageno-berry/s00": {
+  "avif": 17440,
+  "h": 540,
+  "w": 432,
+  "webp": 34850
+ },
+ "tt/colageno-berry/s01": {
+  "avif": 17447,
+  "h": 540,
+  "w": 432,
+  "webp": 34822
+ },
+ "tt/colageno-berry/s02": {
+  "avif": 17476,
+  "h": 540,
+  "w": 432,
+  "webp": 34450
+ },
+ "tt/colageno-berry/s03": {
+  "avif": 17429,
+  "h": 540,
+  "w": 432,
+  "webp": 34614
+ },
+ "tt/colageno-berry/s04": {
+  "avif": 17466,
+  "h": 540,
+  "w": 432,
+  "webp": 34146
+ },
+ "tt/colageno-berry/s05": {
+  "avif": 17358,
+  "h": 540,
+  "w": 432,
+  "webp": 34530
+ },
+ "tt/colageno-berry/s06": {
+  "avif": 17162,
+  "h": 540,
+  "w": 432,
+  "webp": 34140
+ },
+ "tt/colageno-berry/s07": {
+  "avif": 17321,
+  "h": 540,
+  "w": 432,
+  "webp": 34410
+ },
+ "tt/colageno-berry/s08": {
+  "avif": 17338,
+  "h": 540,
+  "w": 432,
+  "webp": 34164
+ },
+ "tt/colageno-berry/s09": {
+  "avif": 17707,
+  "h": 540,
+  "w": 432,
+  "webp": 34466
+ },
+ "tt/colageno-berry/s10": {
+  "avif": 18125,
+  "h": 540,
+  "w": 432,
+  "webp": 35466
+ },
+ "tt/colageno-berry/s11": {
+  "avif": 18493,
+  "h": 540,
+  "w": 432,
+  "webp": 36002
+ },
+ "tt/colageno-berry/s12": {
+  "avif": 18633,
+  "h": 540,
+  "w": 432,
+  "webp": 37212
+ },
+ "tt/colageno-berry/s13": {
+  "avif": 18528,
+  "h": 540,
+  "w": 432,
+  "webp": 36158
+ },
+ "tt/colageno-berry/s14": {
+  "avif": 18471,
+  "h": 540,
+  "w": 432,
+  "webp": 35820
+ },
+ "tt/colageno-berry/s15": {
+  "avif": 18375,
+  "h": 540,
+  "w": 432,
+  "webp": 35794
+ },
+ "tt/colageno-berry/s16": {
+  "avif": 18046,
+  "h": 540,
+  "w": 432,
+  "webp": 34506
+ },
+ "tt/colageno-berry/s17": {
+  "avif": 17599,
+  "h": 540,
+  "w": 432,
+  "webp": 33834
+ },
+ "tt/colageno-berry/s18": {
+  "avif": 17305,
+  "h": 540,
+  "w": 432,
+  "webp": 33824
+ },
+ "tt/colageno-berry/s19": {
+  "avif": 17196,
+  "h": 540,
+  "w": 432,
+  "webp": 33578
+ },
+ "tt/colageno-berry/s20": {
+  "avif": 17100,
+  "h": 540,
+  "w": 432,
+  "webp": 33272
+ },
+ "tt/colageno-berry/s21": {
+  "avif": 17181,
+  "h": 540,
+  "w": 432,
+  "webp": 33362
+ },
+ "tt/colageno-berry/s22": {
+  "avif": 17287,
+  "h": 540,
+  "w": 432,
+  "webp": 33740
+ },
+ "tt/colageno-berry/s23": {
+  "avif": 17000,
+  "h": 540,
+  "w": 432,
+  "webp": 33606
+ },
+ "tt/colageno-berry/s24": {
+  "avif": 17124,
+  "h": 540,
+  "w": 432,
+  "webp": 33720
+ },
+ "tt/colageno-berry/s25": {
+  "avif": 16991,
+  "h": 540,
+  "w": 432,
+  "webp": 33382
+ },
+ "tt/colageno-berry/s26": {
+  "avif": 17089,
+  "h": 540,
+  "w": 432,
+  "webp": 33804
+ },
+ "tt/colageno-berry/s27": {
+  "avif": 16782,
+  "h": 540,
+  "w": 432,
+  "webp": 33542
+ },
+ "tt/colageno-berry/s28": {
+  "avif": 16751,
+  "h": 540,
+  "w": 432,
+  "webp": 33682
+ },
+ "tt/colageno-berry/s29": {
+  "avif": 16685,
+  "h": 540,
+  "w": 432,
+  "webp": 34912
+ },
+ "tt/colageno-berry/s30": {
+  "avif": 16821,
+  "h": 540,
+  "w": 432,
+  "webp": 34266
+ },
+ "tt/colageno-berry/s31": {
+  "avif": 16896,
+  "h": 540,
+  "w": 432,
+  "webp": 34372
+ },
+ "tt/colageno-berry/s32": {
+  "avif": 16942,
+  "h": 540,
+  "w": 432,
+  "webp": 34300
+ },
+ "tt/colageno-berry/s33": {
+  "avif": 17140,
+  "h": 540,
+  "w": 432,
+  "webp": 34386
+ },
+ "tt/colageno-berry/s34": {
+  "avif": 17355,
+  "h": 540,
+  "w": 432,
+  "webp": 34416
+ },
+ "tt/colageno-berry/s35": {
+  "avif": 17456,
+  "h": 540,
+  "w": 432,
+  "webp": 34702
+ },
+ "tt/colageno/00": {
+  "avif": 33785,
+  "h": 900,
+  "w": 720,
+  "webp": 65202
+ },
+ "tt/colageno/01": {
+  "avif": 33445,
+  "h": 900,
+  "w": 720,
+  "webp": 65368
+ },
+ "tt/colageno/02": {
+  "avif": 32952,
+  "h": 900,
+  "w": 720,
+  "webp": 63246
+ },
+ "tt/colageno/03": {
+  "avif": 32706,
+  "h": 900,
+  "w": 720,
+  "webp": 62760
+ },
+ "tt/colageno/04": {
+  "avif": 32129,
+  "h": 900,
+  "w": 720,
+  "webp": 61274
+ },
+ "tt/colageno/05": {
+  "avif": 32112,
+  "h": 900,
+  "w": 720,
+  "webp": 60420
+ },
+ "tt/colageno/06": {
+  "avif": 31976,
+  "h": 900,
+  "w": 720,
+  "webp": 60548
+ },
+ "tt/colageno/07": {
+  "avif": 32877,
+  "h": 900,
+  "w": 720,
+  "webp": 61634
+ },
+ "tt/colageno/08": {
+  "avif": 32614,
+  "h": 900,
+  "w": 720,
+  "webp": 61150
+ },
+ "tt/colageno/09": {
+  "avif": 33830,
+  "h": 900,
+  "w": 720,
+  "webp": 63010
+ },
+ "tt/colageno/10": {
+  "avif": 34160,
+  "h": 900,
+  "w": 720,
+  "webp": 65076
+ },
+ "tt/colageno/11": {
+  "avif": 35333,
+  "h": 900,
+  "w": 720,
+  "webp": 68428
+ },
+ "tt/colageno/12": {
+  "avif": 35349,
+  "h": 900,
+  "w": 720,
+  "webp": 66612
+ },
+ "tt/colageno/13": {
+  "avif": 35857,
+  "h": 900,
+  "w": 720,
+  "webp": 66810
+ },
+ "tt/colageno/14": {
+  "avif": 36140,
+  "h": 900,
+  "w": 720,
+  "webp": 67120
+ },
+ "tt/colageno/15": {
+  "avif": 36266,
+  "h": 900,
+  "w": 720,
+  "webp": 66766
+ },
+ "tt/colageno/16": {
+  "avif": 35774,
+  "h": 900,
+  "w": 720,
+  "webp": 65374
+ },
+ "tt/colageno/17": {
+  "avif": 34945,
+  "h": 900,
+  "w": 720,
+  "webp": 64144
+ },
+ "tt/colageno/18": {
+  "avif": 34267,
+  "h": 900,
+  "w": 720,
+  "webp": 63070
+ },
+ "tt/colageno/19": {
+  "avif": 34127,
+  "h": 900,
+  "w": 720,
+  "webp": 63134
+ },
+ "tt/colageno/20": {
+  "avif": 33801,
+  "h": 900,
+  "w": 720,
+  "webp": 62794
+ },
+ "tt/colageno/21": {
+  "avif": 33340,
+  "h": 900,
+  "w": 720,
+  "webp": 62296
+ },
+ "tt/colageno/22": {
+  "avif": 33242,
+  "h": 900,
+  "w": 720,
+  "webp": 61646
+ },
+ "tt/colageno/23": {
+  "avif": 33257,
+  "h": 900,
+  "w": 720,
+  "webp": 61280
+ },
+ "tt/colageno/24": {
+  "avif": 32780,
+  "h": 900,
+  "w": 720,
+  "webp": 61768
+ },
+ "tt/colageno/25": {
+  "avif": 32541,
+  "h": 900,
+  "w": 720,
+  "webp": 61890
+ },
+ "tt/colageno/26": {
+  "avif": 32388,
+  "h": 900,
+  "w": 720,
+  "webp": 61630
+ },
+ "tt/colageno/27": {
+  "avif": 32178,
+  "h": 900,
+  "w": 720,
+  "webp": 64562
+ },
+ "tt/colageno/28": {
+  "avif": 32231,
+  "h": 900,
+  "w": 720,
+  "webp": 62660
+ },
+ "tt/colageno/29": {
+  "avif": 32361,
+  "h": 900,
+  "w": 720,
+  "webp": 62334
+ },
+ "tt/colageno/30": {
+  "avif": 32258,
+  "h": 900,
+  "w": 720,
+  "webp": 62270
+ },
+ "tt/colageno/31": {
+  "avif": 32441,
+  "h": 900,
+  "w": 720,
+  "webp": 62174
+ },
+ "tt/colageno/32": {
+  "avif": 32976,
+  "h": 900,
+  "w": 720,
+  "webp": 63910
+ },
+ "tt/colageno/33": {
+  "avif": 33476,
+  "h": 900,
+  "w": 720,
+  "webp": 63840
+ },
+ "tt/colageno/34": {
+  "avif": 33660,
+  "h": 900,
+  "w": 720,
+  "webp": 64510
+ },
+ "tt/colageno/35": {
+  "avif": 34215,
+  "h": 900,
+  "w": 720,
+  "webp": 65418
+ },
+ "tt/colageno/s": {
+  "avif": 618970,
+  "frames": 36,
+  "webp": 1232828
+ },
+ "tt/colageno/s00": {
+  "avif": 17973,
+  "h": 540,
+  "w": 432,
+  "webp": 36016
+ },
+ "tt/colageno/s01": {
+  "avif": 17953,
+  "h": 540,
+  "w": 432,
+  "webp": 35988
+ },
+ "tt/colageno/s02": {
+  "avif": 17704,
+  "h": 540,
+  "w": 432,
+  "webp": 35236
+ },
+ "tt/colageno/s03": {
+  "avif": 17514,
+  "h": 540,
+  "w": 432,
+  "webp": 34670
+ },
+ "tt/colageno/s04": {
+  "avif": 17154,
+  "h": 540,
+  "w": 432,
+  "webp": 33896
+ },
+ "tt/colageno/s05": {
+  "avif": 16836,
+  "h": 540,
+  "w": 432,
+  "webp": 33444
+ },
+ "tt/colageno/s06": {
+  "avif": 16569,
+  "h": 540,
+  "w": 432,
+  "webp": 33262
+ },
+ "tt/colageno/s07": {
+  "avif": 16724,
+  "h": 540,
+  "w": 432,
+  "webp": 33754
+ },
+ "tt/colageno/s08": {
+  "avif": 16698,
+  "h": 540,
+  "w": 432,
+  "webp": 33460
+ },
+ "tt/colageno/s09": {
+  "avif": 17059,
+  "h": 540,
+  "w": 432,
+  "webp": 33374
+ },
+ "tt/colageno/s10": {
+  "avif": 17400,
+  "h": 540,
+  "w": 432,
+  "webp": 35008
+ },
+ "tt/colageno/s11": {
+  "avif": 17889,
+  "h": 540,
+  "w": 432,
+  "webp": 36010
+ },
+ "tt/colageno/s12": {
+  "avif": 18162,
+  "h": 540,
+  "w": 432,
+  "webp": 35390
+ },
+ "tt/colageno/s13": {
+  "avif": 18305,
+  "h": 540,
+  "w": 432,
+  "webp": 36012
+ },
+ "tt/colageno/s14": {
+  "avif": 18189,
+  "h": 540,
+  "w": 432,
+  "webp": 35486
+ },
+ "tt/colageno/s15": {
+  "avif": 18153,
+  "h": 540,
+  "w": 432,
+  "webp": 35436
+ },
+ "tt/colageno/s16": {
+  "avif": 17759,
+  "h": 540,
+  "w": 432,
+  "webp": 34308
+ },
+ "tt/colageno/s17": {
+  "avif": 17274,
+  "h": 540,
+  "w": 432,
+  "webp": 34014
+ },
+ "tt/colageno/s18": {
+  "avif": 17033,
+  "h": 540,
+  "w": 432,
+  "webp": 33430
+ },
+ "tt/colageno/s19": {
+  "avif": 16987,
+  "h": 540,
+  "w": 432,
+  "webp": 33588
+ },
+ "tt/colageno/s20": {
+  "avif": 16856,
+  "h": 540,
+  "w": 432,
+  "webp": 32848
+ },
+ "tt/colageno/s21": {
+  "avif": 16778,
+  "h": 540,
+  "w": 432,
+  "webp": 32960
+ },
+ "tt/colageno/s22": {
+  "avif": 16589,
+  "h": 540,
+  "w": 432,
+  "webp": 33364
+ },
+ "tt/colageno/s23": {
+  "avif": 16632,
+  "h": 540,
+  "w": 432,
+  "webp": 32508
+ },
+ "tt/colageno/s24": {
+  "avif": 16575,
+  "h": 540,
+  "w": 432,
+  "webp": 33158
+ },
+ "tt/colageno/s25": {
+  "avif": 16378,
+  "h": 540,
+  "w": 432,
+  "webp": 32508
+ },
+ "tt/colageno/s26": {
+  "avif": 16429,
+  "h": 540,
+  "w": 432,
+  "webp": 32774
+ },
+ "tt/colageno/s27": {
+  "avif": 16362,
+  "h": 540,
+  "w": 432,
+  "webp": 34384
+ },
+ "tt/colageno/s28": {
+  "avif": 16363,
+  "h": 540,
+  "w": 432,
+  "webp": 33700
+ },
+ "tt/colageno/s29": {
+  "avif": 16496,
+  "h": 540,
+  "w": 432,
+  "webp": 33458
+ },
+ "tt/colageno/s30": {
+  "avif": 16708,
+  "h": 540,
+  "w": 432,
+  "webp": 33744
+ },
+ "tt/colageno/s31": {
+  "avif": 16834,
+  "h": 540,
+  "w": 432,
+  "webp": 33960
+ },
+ "tt/colageno/s32": {
+  "avif": 17342,
+  "h": 540,
+  "w": 432,
+  "webp": 35090
+ },
+ "tt/colageno/s33": {
+  "avif": 17492,
+  "h": 540,
+  "w": 432,
+  "webp": 35186
+ },
+ "tt/colageno/s34": {
+  "avif": 17778,
+  "h": 540,
+  "w": 432,
+  "webp": 35324
+ },
+ "tt/colageno/s35": {
+  "avif": 18023,
+  "h": 540,
+  "w": 432,
+  "webp": 36080
+ },
+ "tt/creatina": {
+  "avif": 1166767,
+  "frames": 36,
+  "webp": 2244850
+ },
+ "tt/creatina/00": {
+  "avif": 30189,
+  "h": 900,
+  "w": 720,
+  "webp": 60534
+ },
+ "tt/creatina/01": {
+  "avif": 30364,
+  "h": 900,
+  "w": 720,
+  "webp": 60762
+ },
+ "tt/creatina/02": {
+  "avif": 30048,
+  "h": 900,
+  "w": 720,
+  "webp": 60314
+ },
+ "tt/creatina/03": {
+  "avif": 30195,
+  "h": 900,
+  "w": 720,
+  "webp": 60114
+ },
+ "tt/creatina/04": {
+  "avif": 30231,
+  "h": 900,
+  "w": 720,
+  "webp": 59450
+ },
+ "tt/creatina/05": {
+  "avif": 30370,
+  "h": 900,
+  "w": 720,
+  "webp": 59600
+ },
+ "tt/creatina/06": {
+  "avif": 30698,
+  "h": 900,
+  "w": 720,
+  "webp": 59512
+ },
+ "tt/creatina/07": {
+  "avif": 31394,
+  "h": 900,
+  "w": 720,
+  "webp": 60440
+ },
+ "tt/creatina/08": {
+  "avif": 31981,
+  "h": 900,
+  "w": 720,
+  "webp": 61320
+ },
+ "tt/creatina/09": {
+  "avif": 33333,
+  "h": 900,
+  "w": 720,
+  "webp": 62788
+ },
+ "tt/creatina/10": {
+  "avif": 34091,
+  "h": 900,
+  "w": 720,
+  "webp": 64506
+ },
+ "tt/creatina/11": {
+  "avif": 34767,
+  "h": 900,
+  "w": 720,
+  "webp": 66578
+ },
+ "tt/creatina/12": {
+  "avif": 35579,
+  "h": 900,
+  "w": 720,
+  "webp": 69966
+ },
+ "tt/creatina/13": {
+  "avif": 35882,
+  "h": 900,
+  "w": 720,
+  "webp": 67412
+ },
+ "tt/creatina/14": {
+  "avif": 36538,
+  "h": 900,
+  "w": 720,
+  "webp": 67564
+ },
+ "tt/creatina/15": {
+  "avif": 36558,
+  "h": 900,
+  "w": 720,
+  "webp": 67564
+ },
+ "tt/creatina/16": {
+  "avif": 36404,
+  "h": 900,
+  "w": 720,
+  "webp": 66686
+ },
+ "tt/creatina/17": {
+  "avif": 35856,
+  "h": 900,
+  "w": 720,
+  "webp": 65892
+ },
+ "tt/creatina/18": {
+  "avif": 34963,
+  "h": 900,
+  "w": 720,
+  "webp": 64438
+ },
+ "tt/creatina/19": {
+  "avif": 34280,
+  "h": 900,
+  "w": 720,
+  "webp": 64172
+ },
+ "tt/creatina/20": {
+  "avif": 34000,
+  "h": 900,
+  "w": 720,
+  "webp": 63124
+ },
+ "tt/creatina/21": {
+  "avif": 33487,
+  "h": 900,
+  "w": 720,
+  "webp": 62500
+ },
+ "tt/creatina/22": {
+  "avif": 33072,
+  "h": 900,
+  "w": 720,
+  "webp": 62178
+ },
+ "tt/creatina/23": {
+  "avif": 32752,
+  "h": 900,
+  "w": 720,
+  "webp": 61780
+ },
+ "tt/creatina/24": {
+  "avif": 32313,
+  "h": 900,
+  "w": 720,
+  "webp": 61960
+ },
+ "tt/creatina/25": {
+  "avif": 32022,
+  "h": 900,
+  "w": 720,
+  "webp": 64118
+ },
+ "tt/creatina/26": {
+  "avif": 31582,
+  "h": 900,
+  "w": 720,
+  "webp": 63198
+ },
+ "tt/creatina/27": {
+  "avif": 31323,
+  "h": 900,
+  "w": 720,
+  "webp": 60530
+ },
+ "tt/creatina/28": {
+  "avif": 30705,
+  "h": 900,
+  "w": 720,
+  "webp": 58802
+ },
+ "tt/creatina/29": {
+  "avif": 30716,
+  "h": 900,
+  "w": 720,
+  "webp": 58772
+ },
+ "tt/creatina/30": {
+  "avif": 30404,
+  "h": 900,
+  "w": 720,
+  "webp": 59026
+ },
+ "tt/creatina/31": {
+  "avif": 29989,
+  "h": 900,
+  "w": 720,
+  "webp": 58974
+ },
+ "tt/creatina/32": {
+  "avif": 30392,
+  "h": 900,
+  "w": 720,
+  "webp": 59750
+ },
+ "tt/creatina/33": {
+  "avif": 29849,
+  "h": 900,
+  "w": 720,
+  "webp": 59440
+ },
+ "tt/creatina/34": {
+  "avif": 30150,
+  "h": 900,
+  "w": 720,
+  "webp": 60306
+ },
+ "tt/creatina/35": {
+  "avif": 30290,
+  "h": 900,
+  "w": 720,
+  "webp": 60780
+ },
+ "tt/creatina/s": {
+  "avif": 612553,
+  "frames": 36,
+  "webp": 1230500
+ },
+ "tt/creatina/s00": {
+  "avif": 17070,
+  "h": 540,
+  "w": 432,
+  "webp": 34508
+ },
+ "tt/creatina/s01": {
+  "avif": 17103,
+  "h": 540,
+  "w": 432,
+  "webp": 34712
+ },
+ "tt/creatina/s02": {
+  "avif": 16916,
+  "h": 540,
+  "w": 432,
+  "webp": 34474
+ },
+ "tt/creatina/s03": {
+  "avif": 16937,
+  "h": 540,
+  "w": 432,
+  "webp": 34436
+ },
+ "tt/creatina/s04": {
+  "avif": 16686,
+  "h": 540,
+  "w": 432,
+  "webp": 33946
+ },
+ "tt/creatina/s05": {
+  "avif": 16707,
+  "h": 540,
+  "w": 432,
+  "webp": 33586
+ },
+ "tt/creatina/s06": {
+  "avif": 16610,
+  "h": 540,
+  "w": 432,
+  "webp": 33608
+ },
+ "tt/creatina/s07": {
+  "avif": 16684,
+  "h": 540,
+  "w": 432,
+  "webp": 33706
+ },
+ "tt/creatina/s08": {
+  "avif": 16645,
+  "h": 540,
+  "w": 432,
+  "webp": 34240
+ },
+ "tt/creatina/s09": {
+  "avif": 17170,
+  "h": 540,
+  "w": 432,
+  "webp": 34234
+ },
+ "tt/creatina/s10": {
+  "avif": 17496,
+  "h": 540,
+  "w": 432,
+  "webp": 34734
+ },
+ "tt/creatina/s11": {
+  "avif": 18069,
+  "h": 540,
+  "w": 432,
+  "webp": 35334
+ },
+ "tt/creatina/s12": {
+  "avif": 18210,
+  "h": 540,
+  "w": 432,
+  "webp": 37382
+ },
+ "tt/creatina/s13": {
+  "avif": 18385,
+  "h": 540,
+  "w": 432,
+  "webp": 35978
+ },
+ "tt/creatina/s14": {
+  "avif": 18367,
+  "h": 540,
+  "w": 432,
+  "webp": 36046
+ },
+ "tt/creatina/s15": {
+  "avif": 18448,
+  "h": 540,
+  "w": 432,
+  "webp": 36056
+ },
+ "tt/creatina/s16": {
+  "avif": 18102,
+  "h": 540,
+  "w": 432,
+  "webp": 35444
+ },
+ "tt/creatina/s17": {
+  "avif": 17718,
+  "h": 540,
+  "w": 432,
+  "webp": 34892
+ },
+ "tt/creatina/s18": {
+  "avif": 17359,
+  "h": 540,
+  "w": 432,
+  "webp": 34140
+ },
+ "tt/creatina/s19": {
+  "avif": 17218,
+  "h": 540,
+  "w": 432,
+  "webp": 34006
+ },
+ "tt/creatina/s20": {
+  "avif": 16989,
+  "h": 540,
+  "w": 432,
+  "webp": 33410
+ },
+ "tt/creatina/s21": {
+  "avif": 17276,
+  "h": 540,
+  "w": 432,
+  "webp": 33900
+ },
+ "tt/creatina/s22": {
+  "avif": 17098,
+  "h": 540,
+  "w": 432,
+  "webp": 33632
+ },
+ "tt/creatina/s23": {
+  "avif": 17044,
+  "h": 540,
+  "w": 432,
+  "webp": 33700
+ },
+ "tt/creatina/s24": {
+  "avif": 17036,
+  "h": 540,
+  "w": 432,
+  "webp": 33648
+ },
+ "tt/creatina/s25": {
+  "avif": 16749,
+  "h": 540,
+  "w": 432,
+  "webp": 34792
+ },
+ "tt/creatina/s26": {
+  "avif": 16615,
+  "h": 540,
+  "w": 432,
+  "webp": 34402
+ },
+ "tt/creatina/s27": {
+  "avif": 16283,
+  "h": 540,
+  "w": 432,
+  "webp": 32766
+ },
+ "tt/creatina/s28": {
+  "avif": 16078,
+  "h": 540,
+  "w": 432,
+  "webp": 32348
+ },
+ "tt/creatina/s29": {
+  "avif": 15914,
+  "h": 540,
+  "w": 432,
+  "webp": 32548
+ },
+ "tt/creatina/s30": {
+  "avif": 15903,
+  "h": 540,
+  "w": 432,
+  "webp": 32604
+ },
+ "tt/creatina/s31": {
+  "avif": 15996,
+  "h": 540,
+  "w": 432,
+  "webp": 32902
+ },
+ "tt/creatina/s32": {
+  "avif": 16016,
+  "h": 540,
+  "w": 432,
+  "webp": 33440
+ },
+ "tt/creatina/s33": {
+  "avif": 16211,
+  "h": 540,
+  "w": 432,
+  "webp": 33208
+ },
+ "tt/creatina/s34": {
+  "avif": 16572,
+  "h": 540,
+  "w": 432,
+  "webp": 33520
+ },
+ "tt/creatina/s35": {
+  "avif": 16873,
+  "h": 540,
+  "w": 432,
+  "webp": 34218
+ },
+ "tt/electrolitos": {
+  "avif": 1202271,
+  "frames": 36,
+  "webp": 2284832
+ },
+ "tt/electrolitos/00": {
+  "avif": 32232,
+  "h": 900,
+  "w": 720,
+  "webp": 62466
+ },
+ "tt/electrolitos/01": {
+  "avif": 31739,
+  "h": 900,
+  "w": 720,
+  "webp": 62356
+ },
+ "tt/electrolitos/02": {
+  "avif": 31629,
+  "h": 900,
+  "w": 720,
+  "webp": 61864
+ },
+ "tt/electrolitos/03": {
+  "avif": 31337,
+  "h": 900,
+  "w": 720,
+  "webp": 61490
+ },
+ "tt/electrolitos/04": {
+  "avif": 31190,
+  "h": 900,
+  "w": 720,
+  "webp": 60052
+ },
+ "tt/electrolitos/05": {
+  "avif": 31140,
+  "h": 900,
+  "w": 720,
+  "webp": 59960
+ },
+ "tt/electrolitos/06": {
+  "avif": 31272,
+  "h": 900,
+  "w": 720,
+  "webp": 60038
+ },
+ "tt/electrolitos/07": {
+  "avif": 31765,
+  "h": 900,
+  "w": 720,
+  "webp": 60982
+ },
+ "tt/electrolitos/08": {
+  "avif": 32207,
+  "h": 900,
+  "w": 720,
+  "webp": 60738
+ },
+ "tt/electrolitos/09": {
+  "avif": 33258,
+  "h": 900,
+  "w": 720,
+  "webp": 62678
+ },
+ "tt/electrolitos/10": {
+  "avif": 34022,
+  "h": 900,
+  "w": 720,
+  "webp": 64342
+ },
+ "tt/electrolitos/11": {
+  "avif": 35079,
+  "h": 900,
+  "w": 720,
+  "webp": 65510
+ },
+ "tt/electrolitos/12": {
+  "avif": 35391,
+  "h": 900,
+  "w": 720,
+  "webp": 69740
+ },
+ "tt/electrolitos/13": {
+  "avif": 35941,
+  "h": 900,
+  "w": 720,
+  "webp": 66556
+ },
+ "tt/electrolitos/14": {
+  "avif": 36396,
+  "h": 900,
+  "w": 720,
+  "webp": 67400
+ },
+ "tt/electrolitos/15": {
+  "avif": 36747,
+  "h": 900,
+  "w": 720,
+  "webp": 67532
+ },
+ "tt/electrolitos/16": {
+  "avif": 36566,
+  "h": 900,
+  "w": 720,
+  "webp": 66882
+ },
+ "tt/electrolitos/17": {
+  "avif": 36373,
+  "h": 900,
+  "w": 720,
+  "webp": 66960
+ },
+ "tt/electrolitos/18": {
+  "avif": 35931,
+  "h": 900,
+  "w": 720,
+  "webp": 65784
+ },
+ "tt/electrolitos/19": {
+  "avif": 35266,
+  "h": 900,
+  "w": 720,
+  "webp": 65080
+ },
+ "tt/electrolitos/20": {
+  "avif": 35109,
+  "h": 900,
+  "w": 720,
+  "webp": 64310
+ },
+ "tt/electrolitos/21": {
+  "avif": 34352,
+  "h": 900,
+  "w": 720,
+  "webp": 63884
+ },
+ "tt/electrolitos/22": {
+  "avif": 34166,
+  "h": 900,
+  "w": 720,
+  "webp": 63692
+ },
+ "tt/electrolitos/23": {
+  "avif": 33761,
+  "h": 900,
+  "w": 720,
+  "webp": 63502
+ },
+ "tt/electrolitos/24": {
+  "avif": 33892,
+  "h": 900,
+  "w": 720,
+  "webp": 63490
+ },
+ "tt/electrolitos/25": {
+  "avif": 33248,
+  "h": 900,
+  "w": 720,
+  "webp": 62726
+ },
+ "tt/electrolitos/26": {
+  "avif": 32916,
+  "h": 900,
+  "w": 720,
+  "webp": 65738
+ },
+ "tt/electrolitos/27": {
+  "avif": 32588,
+  "h": 900,
+  "w": 720,
+  "webp": 62778
+ },
+ "tt/electrolitos/28": {
+  "avif": 32339,
+  "h": 900,
+  "w": 720,
+  "webp": 62524
+ },
+ "tt/electrolitos/29": {
+  "avif": 32450,
+  "h": 900,
+  "w": 720,
+  "webp": 61996
+ },
+ "tt/electrolitos/30": {
+  "avif": 31785,
+  "h": 900,
+  "w": 720,
+  "webp": 60918
+ },
+ "tt/electrolitos/31": {
+  "avif": 32053,
+  "h": 900,
+  "w": 720,
+  "webp": 61812
+ },
+ "tt/electrolitos/32": {
+  "avif": 31855,
+  "h": 900,
+  "w": 720,
+  "webp": 61922
+ },
+ "tt/electrolitos/33": {
+  "avif": 31824,
+  "h": 900,
+  "w": 720,
+  "webp": 61602
+ },
+ "tt/electrolitos/34": {
+  "avif": 32103,
+  "h": 900,
+  "w": 720,
+  "webp": 62188
+ },
+ "tt/electrolitos/35": {
+  "avif": 32349,
+  "h": 900,
+  "w": 720,
+  "webp": 63340
+ },
+ "tt/electrolitos/s": {
+  "avif": 625723,
+  "frames": 36,
+  "webp": 1249828
+ },
+ "tt/electrolitos/s00": {
+  "avif": 17658,
+  "h": 540,
+  "w": 432,
+  "webp": 35810
+ },
+ "tt/electrolitos/s01": {
+  "avif": 17632,
+  "h": 540,
+  "w": 432,
+  "webp": 35662
+ },
+ "tt/electrolitos/s02": {
+  "avif": 17561,
+  "h": 540,
+  "w": 432,
+  "webp": 35308
+ },
+ "tt/electrolitos/s03": {
+  "avif": 17419,
+  "h": 540,
+  "w": 432,
+  "webp": 35048
+ },
+ "tt/electrolitos/s04": {
+  "avif": 17156,
+  "h": 540,
+  "w": 432,
+  "webp": 34686
+ },
+ "tt/electrolitos/s05": {
+  "avif": 16780,
+  "h": 540,
+  "w": 432,
+  "webp": 33952
+ },
+ "tt/electrolitos/s06": {
+  "avif": 16662,
+  "h": 540,
+  "w": 432,
+  "webp": 34052
+ },
+ "tt/electrolitos/s07": {
+  "avif": 16716,
+  "h": 540,
+  "w": 432,
+  "webp": 34182
+ },
+ "tt/electrolitos/s08": {
+  "avif": 16840,
+  "h": 540,
+  "w": 432,
+  "webp": 33714
+ },
+ "tt/electrolitos/s09": {
+  "avif": 17014,
+  "h": 540,
+  "w": 432,
+  "webp": 34086
+ },
+ "tt/electrolitos/s10": {
+  "avif": 17259,
+  "h": 540,
+  "w": 432,
+  "webp": 34558
+ },
+ "tt/electrolitos/s11": {
+  "avif": 17779,
+  "h": 540,
+  "w": 432,
+  "webp": 35270
+ },
+ "tt/electrolitos/s12": {
+  "avif": 17928,
+  "h": 540,
+  "w": 432,
+  "webp": 36932
+ },
+ "tt/electrolitos/s13": {
+  "avif": 18348,
+  "h": 540,
+  "w": 432,
+  "webp": 36020
+ },
+ "tt/electrolitos/s14": {
+  "avif": 18456,
+  "h": 540,
+  "w": 432,
+  "webp": 35960
+ },
+ "tt/electrolitos/s15": {
+  "avif": 18547,
+  "h": 540,
+  "w": 432,
+  "webp": 35582
+ },
+ "tt/electrolitos/s16": {
+  "avif": 18366,
+  "h": 540,
+  "w": 432,
+  "webp": 35542
+ },
+ "tt/electrolitos/s17": {
+  "avif": 18003,
+  "h": 540,
+  "w": 432,
+  "webp": 35152
+ },
+ "tt/electrolitos/s18": {
+  "avif": 17731,
+  "h": 540,
+  "w": 432,
+  "webp": 34398
+ },
+ "tt/electrolitos/s19": {
+  "avif": 17691,
+  "h": 540,
+  "w": 432,
+  "webp": 34386
+ },
+ "tt/electrolitos/s20": {
+  "avif": 17385,
+  "h": 540,
+  "w": 432,
+  "webp": 34326
+ },
+ "tt/electrolitos/s21": {
+  "avif": 17422,
+  "h": 540,
+  "w": 432,
+  "webp": 33556
+ },
+ "tt/electrolitos/s22": {
+  "avif": 17416,
+  "h": 540,
+  "w": 432,
+  "webp": 34246
+ },
+ "tt/electrolitos/s23": {
+  "avif": 17242,
+  "h": 540,
+  "w": 432,
+  "webp": 33240
+ },
+ "tt/electrolitos/s24": {
+  "avif": 17188,
+  "h": 540,
+  "w": 432,
+  "webp": 33882
+ },
+ "tt/electrolitos/s25": {
+  "avif": 17044,
+  "h": 540,
+  "w": 432,
+  "webp": 33806
+ },
+ "tt/electrolitos/s26": {
+  "avif": 16921,
+  "h": 540,
+  "w": 432,
+  "webp": 34834
+ },
+ "tt/electrolitos/s27": {
+  "avif": 16853,
+  "h": 540,
+  "w": 432,
+  "webp": 34018
+ },
+ "tt/electrolitos/s28": {
+  "avif": 16842,
+  "h": 540,
+  "w": 432,
+  "webp": 34180
+ },
+ "tt/electrolitos/s29": {
+  "avif": 16746,
+  "h": 540,
+  "w": 432,
+  "webp": 33998
+ },
+ "tt/electrolitos/s30": {
+  "avif": 16763,
+  "h": 540,
+  "w": 432,
+  "webp": 33856
+ },
+ "tt/electrolitos/s31": {
+  "avif": 16894,
+  "h": 540,
+  "w": 432,
+  "webp": 34610
+ },
+ "tt/electrolitos/s32": {
+  "avif": 17117,
+  "h": 540,
+  "w": 432,
+  "webp": 34930
+ },
+ "tt/electrolitos/s33": {
+  "avif": 17136,
+  "h": 540,
+  "w": 432,
+  "webp": 35072
+ },
+ "tt/electrolitos/s34": {
+  "avif": 17535,
+  "h": 540,
+  "w": 432,
+  "webp": 35406
+ },
+ "tt/electrolitos/s35": {
+  "avif": 17673,
+  "h": 540,
+  "w": 432,
+  "webp": 35568
+ }
+}

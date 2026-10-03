@@ -1,0 +1,7 @@
+{
+  "name": "perfect-genlabs",
+  "private": true,
+  "scripts": {
+    "prototype": "python3 -m http.server 4321 --directory prototype"
+  }
+}

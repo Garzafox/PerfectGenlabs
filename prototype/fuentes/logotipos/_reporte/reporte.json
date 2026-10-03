@@ -1,0 +1,207 @@
+{
+  "veredicto": "PASS",
+  "puntaje_estilo": 89.4,
+  "minimo": 82,
+  "partes": {
+    "letras_trazadas": {
+      "peso": 45,
+      "puntos": 100
+    },
+    "palabras": {
+      "peso": 25,
+      "puntos": 71
+    },
+    "familia": {
+      "peso": 15,
+      "puntos": 77
+    },
+    "distincion": {
+      "peso": 15,
+      "puntos": 100
+    }
+  },
+  "forma_por_letra": {
+    "A": 99,
+    "C": 98,
+    "E": 98,
+    "I": 99,
+    "L": 99,
+    "N": 99,
+    "O": 99,
+    "R": 99,
+    "S": 98,
+    "T": 99
+  },
+  "palabras": {
+    "CREATINA": 78,
+    "ECTROLITOS": 52
+  },
+  "familia_por_letra": {
+    "B": 71,
+    "D": 78,
+    "F": 84,
+    "G": 73,
+    "H": 88,
+    "J": 71,
+    "K": 75,
+    "M": 50,
+    "P": 93,
+    "Q": 87,
+    "U": 79,
+    "V": 83,
+    "W": 56,
+    "X": 70,
+    "Y": 77,
+    "Z": 73,
+    "0": 78,
+    "1": 77,
+    "2": 75,
+    "3": 82,
+    "4": 65,
+    "5": 92,
+    "6": 84,
+    "7": 71,
+    "8": 85,
+    "9": 85
+  },
+  "confusiones": [],
+  "checks": [
+    {
+      "check": "carga TTF",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "woff2 = ttf",
+      "ok": true,
+      "detail": "woff2 glyphs 79 vs ttf 79"
+    },
+    {
+      "check": "peso woff2 < 200 KB",
+      "ok": true,
+      "detail": "36 KB"
+    },
+    {
+      "check": "cobertura de caracteres",
+      "ok": true,
+      "detail": "96 ok"
+    },
+    {
+      "check": "espacio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "glifos con dibujo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "márgenes laterales sanos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "métricas verticales contienen goteos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "contraformas abiertas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cada letra es distinta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "minúsculas = mayúsculas (glifos, kern, calt)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "nombre propio (no Oswald/RFN)",
+      "ok": true,
+      "detail": "PGL Tina Logotipos"
+    },
+    {
+      "check": "licencia declarada (name ID 13)",
+      "ok": true,
+      "detail": "Prototype lettering traced from the Perfect Genlabs tub artw"
+    }
+  ],
+  "metricas": [
+    {
+      "metrica": "proporcion",
+      "tina": 4.47,
+      "tu_fuente": 4.957,
+      "puntos": 50
+    },
+    {
+      "metrica": "trazo",
+      "tina": 0.16,
+      "tu_fuente": 0.172,
+      "puntos": 72
+    },
+    {
+      "metrica": "densidad",
+      "tina": 0.456,
+      "tu_fuente": 0.502,
+      "puntos": 60
+    },
+    {
+      "metrica": "goteo",
+      "tina": 0.26,
+      "tu_fuente": 0.292,
+      "puntos": 64
+    },
+    {
+      "metrica": "goteos_letra",
+      "tina": 0.662,
+      "tu_fuente": 0.863,
+      "puntos": 33
+    },
+    {
+      "metrica": "picos_arriba",
+      "tina": 0.255,
+      "tu_fuente": 0.267,
+      "puntos": 91
+    },
+    {
+      "metrica": "rugosidad",
+      "tina": 24.288,
+      "tu_fuente": 24.373,
+      "puntos": 99
+    },
+    {
+      "metrica": "inclinacion",
+      "tina": 20.0,
+      "tu_fuente": 22.0,
+      "puntos": 67
+    },
+    {
+      "metrica": "rebote",
+      "tina": 0.161,
+      "tu_fuente": 0.164,
+      "puntos": 97
+    },
+    {
+      "metrica": "silueta",
+      "tina": 1.0,
+      "tu_fuente": 0.593,
+      "puntos": 69
+    }
+  ],
+  "arreglos_sugeridos": [
+    "[palabra ECTROLITOS] silueta 52/100 — compara comparison.png: anchos, interletrado, garras y alturas.",
+    "[familia M] 50/100 — trazo/rugosidad/tinta fuera del rango de las letras de la tina.",
+    "[familia W] 56/100 — trazo/rugosidad/tinta fuera del rango de las letras de la tina."
+  ],
+  "imagenes": [
+    "fuentes/logotipos/_reporte/letras.png",
+    "fuentes/logotipos/_reporte/comparison.png",
+    "fuentes/logotipos/_reporte/alfabeto.png"
+  ]
+}

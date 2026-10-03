@@ -1,0 +1,138 @@
+<!-- PROTOTYPE shell: homepage variants switchable via ?variant=, ?round= (3 default, 2 kept) and ?device= (fill|laptop|tablet|phone|all) — throwaway, see BRIEF-R7.md -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Genlabs · prototipo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #3a3a3a; overflow: hidden; }
+  #stage { position: fixed; inset: 0 0 64px; display: flex; align-items: center; justify-content: safe center; overflow-x: auto; gap: 28px; padding: 18px; box-sizing: border-box; }
+  body.fill #stage { inset: 0; padding: 0; }
+  .dev { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .dev .cap { font: 500 12px/1 ui-monospace, Menlo, monospace; color: #d6d6d6; letter-spacing: .04em; }
+  .dev .box { position: relative; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #0006, 0 24px 60px #0008; border-radius: 14px; }
+  .dev.phone .box { border-radius: 30px; box-shadow: 0 0 0 10px #111, 0 0 0 11px #555, 0 24px 60px #0009; }
+  .dev.tablet .box { border-radius: 20px; box-shadow: 0 0 0 12px #111, 0 0 0 13px #555, 0 24px 60px #0009; }
+  .dev iframe { border: 0; display: block; transform-origin: 0 0; background: #fff; }
+  body.fill .dev .cap { display: none; }
+  body.fill .dev .box { border-radius: 0; box-shadow: none; }
+
+  #pgl-switcher {
+    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2147483647;
+    display: flex; align-items: center; gap: 3px; padding: 5px; background: #111; color: #fff; border-radius: 999px;
+    font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: 0 0 0 2px #ff2bd6, 0 10px 30px #0008; white-space: nowrap;
+  }
+  #pgl-switcher button, #pgl-switcher a { all: unset; cursor: pointer; padding: 8px 10px; border-radius: 999px; color: #fff; }
+  #pgl-switcher button:hover, #pgl-switcher a:hover { background: #ffffff22; }
+  #pgl-switcher button[aria-pressed="true"] { background: #ff2bd6; color: #111; }
+  #pgl-switcher :focus-visible { outline: 2px solid #ff2bd6; outline-offset: 1px; }
+  #pgl-label { padding: 0 8px; min-width: 170px; text-align: center; }
+  #pgl-label b { color: #ff2bd6; margin-right: 6px; }
+  .sep { width: 1px; height: 18px; background: #ffffff30; margin: 0 3px; }
+  @media (max-width: 760px) { #pgl-label { min-width: 0; } #pgl-label span, .wide { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<nav id="pgl-switcher" aria-label="Cambiar variante y dispositivo del prototipo">
+  <button id="prev" aria-label="Variante anterior">←</button>
+  <div id="pgl-label" aria-live="polite"></div>
+  <button id="next" aria-label="Variante siguiente">→</button>
+  <div class="sep"></div>
+  <button data-dev="fill" title="Ocupar la ventana">⤢</button>
+  <button data-dev="laptop" class="wide" title="Laptop 1440×900">1440</button>
+  <button data-dev="tablet" title="Tablet 820×1180">tablet</button>
+  <button data-dev="phone" title="Teléfono 390×844">tel</button>
+  <button data-dev="all" class="wide" title="Laptop, tablet y teléfono lado a lado">los 3</button>
+  <div class="sep wide"></div>
+  <a id="open" class="wide" target="_blank" rel="noopener">abrir ↗</a>
+</nav>
+
+<script>
+  const ROUNDS = {
+    botes: { dir: 'botes', variants: [['A', 'Estudio · 3D'], ['B', 'Giro 360 · 3D'], ['C', 'Mostrador · 3D'], ['D', 'Tarjetas vivas · 3D'], ['E', 'Horneado'], ['F', 'Lienzo 2D'], ['G', 'Foto real']] },
+    '3': { dir: 'round3', variants: [['A', 'Etiqueta'], ['B', 'Ingredientes'], ['C', 'Tablero']] },
+    '2': { dir: 'round2', variants: [['A', 'Póster 2.0'], ['B', 'Etiqueta salvaje'], ['C', 'Por qué importa'], ['D', 'Arma tu stack'], ['E', 'Matriz']] },
+  };
+  const DEVICES = { laptop: [1440, 900, 'Laptop · 1440×900'], tablet: [820, 1180, 'Tablet · 820×1180'], phone: [390, 844, 'Teléfono · 390×844'] };
+  const params = new URLSearchParams(location.search);
+  const round = ROUNDS[params.get('round')] ? params.get('round') : '3';
+  const { dir, variants: VARIANTS } = ROUNDS[round];
+  const stage = document.getElementById('stage');
+  let src = '', device = params.get('device') || 'fill';
+
+  function onKey(e) {
+    const t = e.target;
+    if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  }
+  function frame(kind) {
+    const d = document.createElement('div');
+    d.className = 'dev ' + kind;
+    const f = document.createElement('iframe');
+    f.title = 'Variante del sitio · ' + kind;
+    f.src = src;
+    f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', onKey); } catch {} });
+    const box = document.createElement('div'); box.className = 'box'; box.appendChild(f);
+    const cap = document.createElement('div'); cap.className = 'cap';
+    d.append(box, cap);
+    return d;
+  }
+  function layout() {
+    document.body.classList.toggle('fill', device === 'fill');
+    const W = stage.clientWidth - 36, H = stage.clientHeight - 60;
+    const kinds = device === 'all' ? ['laptop', 'tablet', 'phone'] : [device];
+    if (device === 'fill') {
+      const f = stage.querySelector('iframe');
+      Object.assign(f.style, { width: stage.clientWidth + 'px', height: stage.clientHeight + 'px', transform: 'none' });
+      f.parentElement.style.width = stage.clientWidth + 'px'; f.parentElement.style.height = stage.clientHeight + 'px';
+      return;
+    }
+    // one scale for all frames so sizes stay comparable
+    // gaps (28px) and bezels (~26px per device) don't scale, so take them off before fitting
+    const sumW = kinds.reduce((s, k) => s + DEVICES[k][0], 0);
+    const maxH = Math.max(...kinds.map(k => DEVICES[k][1]));
+    const s = Math.min(1, (W - 28 * (kinds.length - 1) - 44 * kinds.length) / sumW, (H - 30) / maxH);
+    stage.querySelectorAll('.dev').forEach((d, i) => {
+      const [w, h, name] = DEVICES[kinds[i]];
+      const f = d.querySelector('iframe');
+      Object.assign(f.style, { width: w + 'px', height: h + 'px', transform: `scale(${s})` });
+      Object.assign(d.querySelector('.box').style, { width: w * s + 'px', height: h * s + 'px' });
+      d.querySelector('.cap').textContent = `${name}${s < 1 ? ` · ${Math.round(s * 100)}%` : ''}`;
+    });
+  }
+  function build() {
+    stage.innerHTML = '';
+    (device === 'all' ? ['laptop', 'tablet', 'phone'] : [device]).forEach(k => stage.appendChild(frame(k)));
+    document.querySelectorAll('[data-dev]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dev === device));
+    layout();
+  }
+  function show(key) {
+    const i = Math.max(0, VARIANTS.findIndex(v => v[0] === key));
+    const [k, name] = VARIANTS[i];
+    src = `${dir}/${k.toLowerCase()}.html`;
+    document.getElementById('pgl-label').innerHTML = `<b>${k}</b>${i + 1}/${VARIANTS.length} <span>· ${name}${round === '2' ? ' (ronda 2)' : round === 'botes' ? ' (botes)' : ''}</span>`;
+    document.getElementById('open').href = src;
+    params.set('variant', k); history.replaceState(null, '', `?${params}`);
+    document.title = `${k} · ${name} — Perfect Genlabs prototipo`;
+    build();
+    console.log('[prototype]', { round, variant: k, name, device });
+  }
+  function step(d) {
+    const i = VARIANTS.findIndex(v => v[0] === params.get('variant'));
+    show(VARIANTS[(i + d + VARIANTS.length) % VARIANTS.length][0]);
+  }
+  document.getElementById('prev').onclick = () => step(-1);
+  document.getElementById('next').onclick = () => step(1);
+  document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => {
+    device = b.dataset.dev; params.set('device', device); history.replaceState(null, '', `?${params}`); build();
+  });
+  addEventListener('keydown', onKey);
+  addEventListener('resize', layout);
+  show((params.get('variant') || 'A').toUpperCase());
+</script>
+</body>
+</html>

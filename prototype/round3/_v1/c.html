@@ -1,0 +1,1054 @@
+<!-- PROTOTYPE round 3 variant C: Tablero — throwaway, see ../BRIEF-R7.md (copy rules: ../../research/mexico-suplementos-publicidad.md) -->
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Genlabs · Tablero</title>
+<meta name="description" content="Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry: suplementos alimenticios en polvo hechos en México. Precio total con IVA en cada producto. Envío gratis al comprar 2 productos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Kanit:ital,wght@1,700;1,800;1,900&family=Sofia+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"PGL Tina";src:url(../assets/fonts/tina.woff2) format("woff2");font-display:swap}
+@property --fx{syntax:'<length>';inherits:true;initial-value:0px}
+:root{
+  --board:#0A0A09; --deep:#050505; --cell:#151513; --cell-x:#1F1F1C; --line:#2B2B28; --panel:#1C1C1A;
+  --y:#FCEF00; --red:#D8263A; --paper:#F1F0EA; --ink:#0B0B0A; --mute:#A4A49B; --graphite:#56564F; --w:#fff;
+  --brand:'Kanit', system-ui, sans-serif;
+  --z:'PGL Tina', 'Kanit', sans-serif;
+  --bf:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --body:'Sofia Sans', system-ui, sans-serif;
+  --gut:clamp(16px, 2.8vw, 40px);
+  --hh:64px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --slant:-12deg;
+  --leo-sp:url(../assets/new-branding/leopard-spots.svg);
+  --leo-wr:url(../assets/new-branding/leopard-wrap.svg);
+  --foil:repeating-linear-gradient(115deg,#1B2F8F calc(var(--fx) + 0px),#2F6BFF calc(var(--fx) + 70px),#8FE6FF calc(var(--fx) + 110px),#3A54E8 calc(var(--fx) + 150px),#7A5CFF calc(var(--fx) + 210px),#2A8FD8 calc(var(--fx) + 260px),#1B2F8F calc(var(--fx) + 320px));
+  animation:pgl-foil 12s linear infinite;
+}
+@keyframes pgl-foil{to{--fx:320px}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--board);color:var(--w);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+.wrap{width:min(1360px, 100% - 2*var(--gut));margin-inline:auto}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.paper :focus-visible{outline-color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;z-index:90;background:var(--y);color:var(--ink);padding:10px 14px;font:700 15px var(--body)}
+.skip:focus{top:12px}
+.mu{text-transform:none}
+section[id], [id="preguntas"]{scroll-margin-top:var(--hh)}
+
+/* ---------- type ---------- */
+.eyebrow{font:700 13px/1.2 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:4px;background:var(--y);flex:none}
+.paper .eyebrow{color:var(--graphite)}
+.paper .eyebrow::before{background:var(--ink)}
+.hd{font:italic 900 clamp(32px,3.4vw,50px)/1 var(--brand);text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance}
+.tab .hd{font-size:clamp(30px,3.1vw,46px)}
+.hd em{font-style:inherit;color:var(--y)}
+/* PGL Tina product names (BRIEF-R6: letter-spacing 0, line-height ~1.3, never under 20px) */
+.z{font-family:var(--z);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:0;font-kerning:normal;line-height:1.3;color:#fff;-webkit-text-stroke:var(--zs,.06em) #111;paint-order:stroke fill;display:inline-block;white-space:nowrap;padding:.08em 0 .1em}
+.z-let{font-feature-settings:"liga" 0,"rlig" 0}
+.za-t{text-shadow:-.03em 0 0 var(--red),.03em 0 0 var(--red)}
+.za-y{color:var(--y)}
+.zr{color:var(--red)}
+
+/* ---------- buttons ---------- */
+.btn{--bg:var(--y);--fg:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:.6rem 1.2rem;background:var(--bg);color:var(--fg);text-decoration:none;font:italic 800 15px/1 var(--brand);letter-spacing:.03em;text-transform:uppercase;transform:skewX(var(--slant));transition:transform .2s var(--ease),background-color .18s,color .18s;white-space:nowrap}
+.btn>span{display:inline-block;transform:skewX(calc(-1 * var(--slant)))}
+.btn:hover{transform:skewX(var(--slant)) translateX(3px)}
+.btn:active{transform:skewX(var(--slant)) translateX(3px) scale(.96)}
+.btn--k{--bg:var(--ink);--fg:var(--y)}
+.btn--o{--bg:transparent;--fg:var(--w);box-shadow:inset 0 0 0 2px var(--w)}
+.lnk{font:800 14px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--y);padding:7px 0;border-bottom:2px solid currentColor;display:inline-flex;gap:8px;align-items:center;text-decoration:none}
+.lnk:hover{color:var(--w)}
+.paper .lnk{color:var(--ink)}
+
+/* ---------- leyenda (BRIEF-R7 §1: bold, contrasting, ≥ body size, right under price/CTA) ---------- */
+.ley{font:800 16px/1.22 var(--bf);letter-spacing:.035em;text-transform:uppercase;color:var(--w);border-left:4px solid var(--y);padding:2px 0 2px 10px}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(10,10,9,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top-in{display:flex;align-items:center;gap:28px;height:64px}
+.top-logo img{width:140px;height:auto}
+.nav{display:flex;gap:26px;margin-left:auto}
+.nav a{font:700 15px var(--bf);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:3px solid transparent;color:#DCDCD3;transition:border-color .2s,color .2s;white-space:nowrap}
+.nav a:hover{color:#fff;border-color:#555}
+.nav a[aria-current="true"]{color:#fff;border-color:var(--y)}
+.nl-short{display:none}
+.cartbtn{position:relative;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 12px;background:var(--y);color:var(--ink);font:800 14px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase}
+.cartbtn svg{width:22px;height:22px}
+.cartbtn .ct{min-width:24px;height:24px;display:grid;place-items:center;background:var(--ink);color:var(--y);font:900 15px/1 var(--bf);padding:0 5px}
+.cartbtn.pop .ct{animation:pop .45s var(--ease)}
+@keyframes pop{40%{transform:scale(1.45)}}
+
+/* ---------- 1 · tienda (hero = the shop) ---------- */
+.shop{padding:22px 0 26px;background:var(--board)}
+.shop-head{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;margin-bottom:18px}
+.shop-head .hd{margin-top:10px}
+.ship{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:10px 16px 10px 14px;border:2px solid var(--y);background:#000;min-width:380px}
+.ship-k{font:italic 900 26px/1 var(--brand);color:var(--y);text-transform:uppercase;letter-spacing:-.005em}
+.ship-t{font:700 15px/1.2 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.ship-slots{grid-row:1 / span 2;grid-column:2;display:flex;gap:5px;justify-self:end}
+.ship-slots i{width:34px;height:40px;border:2px solid var(--y);transition:background-color .25s}
+.ship-slots i.on{background:var(--leo-sp) 0 0/80px,var(--leo-wr) 0 0/80px,var(--foil)}
+.ship-msg{grid-column:1;font:600 13px/1.25 var(--body);color:var(--mute);margin-top:3px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.tile{display:flex;flex-direction:column;gap:10px;min-width:0}
+.frame{display:block;width:100%;background:var(--leo-sp) 0 0/230px,var(--leo-wr) 0 0/230px,var(--foil);padding:11px;position:relative;text-align:left}
+.frame-in{display:grid;place-items:end center;height:clamp(200px, 31vh, 290px);background:var(--paper);position:relative;overflow:hidden;padding-bottom:4%}
+.frame-in svg{height:94%;width:auto;max-width:94%;transform-origin:50% 100%;transition:transform .35s var(--ease)}
+.frame:hover .frame-in svg,.frame:focus-visible .frame-in svg{transform:translateY(-6px) rotate(-2.5deg)}
+.peek{position:absolute;left:11px;top:11px;background:var(--ink);color:var(--y);font:800 12px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;padding:7px 9px;display:flex;gap:6px;align-items:center}
+.peek::after{content:"→";transition:transform .2s var(--ease)}
+.frame:hover .peek::after{transform:translateX(3px)}
+.slab{background:#000;margin-top:-4px;padding:2px 12px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;clip-path:polygon(0 6%,18% 0,46% 5%,72% 0,100% 4%,100% 100%,0 100%)}
+.slab .pname{font-size:clamp(26px,2.15vw,32px);margin:0}
+.slab .flv{font-size:20px;--zs:.05em}
+.spec{font:700 14px/1.2 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:-4px}
+.spec b{color:var(--y);font-weight:800}
+.fact{font-size:15px;line-height:1.4;color:#DADAD2;min-height:2.8em}
+.buy .btn{margin-right:7px}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line);margin-top:auto}
+.price{display:flex;flex-direction:column;line-height:1}
+.price b{font:900 34px/1 var(--bf);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.price span{font:700 12px/1.2 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--y);margin-top:3px}
+.add .lbl-ok{display:none}
+.add.ok .lbl-add{display:none}
+.add.ok .lbl-ok{display:inline-block}
+.tile.in{animation:tileIn .6s var(--ease) both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes tileIn{from{opacity:0;transform:translateY(16px)}}
+.dots{display:none}
+
+/* ---------- 2 · tablero (fact board) ---------- */
+.tab{background:var(--deep);padding:44px 0 48px;border-top:1px solid var(--line)}
+.tab-head{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:end;margin-bottom:22px}
+.tab-head .hd{margin-top:10px}
+.tab-head p{color:#CFCFC6;font-size:15.5px}
+.sb{border:1px solid var(--line);background:#000}
+.sb-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 14px;border-bottom:1px solid var(--line);font:700 13px var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.sb-bar b{color:var(--y);font-weight:800}
+.sb-bar .dot{display:inline-block;width:8px;height:8px;background:var(--y);margin-right:9px;vertical-align:1px;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.sb-body{display:grid;grid-template-columns:minmax(0,1fr) 290px}
+.grid{display:grid;grid-template-columns:210px repeat(9,minmax(0,1fr));gap:3px;background:var(--board);padding:3px}
+.grid>[role=row]{display:contents}
+.corner{background:#0E0E0D;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;gap:4px;font:700 12px/1.25 var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.corner span:last-child{color:#fff}
+.ch{background:#111110;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:10px 9px 9px;min-height:92px;text-align:left;position:relative;font:800 15px/1.05 var(--bf);letter-spacing:.04em;text-transform:uppercase;transition:background-color .15s,color .15s}
+.ch::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
+.ch.x{color:var(--y)}
+.ch.x::before{transform:scaleX(1)}
+.ch small{display:block;margin-top:6px;font:700 11px/1 var(--bf);letter-spacing:.12em;color:var(--mute)}
+.rh{background:#111110;display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;position:relative;min-height:104px;transition:background-color .15s}
+.rh::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--y);transform:scaleY(0);transition:transform .25s var(--ease)}
+.rh.x::before{transform:scaleY(1)}
+.rh .mt{flex:none;width:40px;height:56px}
+.rh .mt svg{width:100%;height:100%}
+.rh .pname{font-size:23px;line-height:1.25}
+.rh .ps{display:block;font:700 12px/1.1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.rh.x .ps{color:var(--y)}
+.cell{background:var(--cell);min-height:104px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10px 10px;text-align:left;position:relative;overflow:hidden;transition:background-color .15s}
+.cell.x{background:var(--cell-x)}
+.cell.hot{background:#262622}
+.cell.hot::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #fff;pointer-events:none;z-index:3}
+.cell.sel::before{content:"";position:absolute;right:0;top:0;border:8px solid transparent;border-top-color:var(--y);border-right-color:var(--y);z-index:4}
+.cell:focus-visible{outline:3px solid var(--y);outline-offset:-3px;z-index:5}
+.cell .v{font:900 clamp(26px,2.4vw,38px)/.95 var(--bf);font-variant-numeric:tabular-nums;letter-spacing:.005em}
+.cell .u{font:700 12px/1.1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--y);margin-top:5px}
+.cell .t{font:800 clamp(15px,1.25vw,19px)/1.02 var(--bf);text-transform:uppercase;letter-spacing:.02em}
+.cell .t.dim{color:#7C7C74}
+.cell.lit{background:var(--leo-sp) var(--bx,0) var(--by,0)/170px,var(--leo-wr) var(--bx,0) var(--by,0)/170px,var(--foil)}
+.cell.lit .yes{background:var(--ink);padding:6px 9px 5px;display:flex;flex-direction:column;gap:3px;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.cell.lit .yes b{font:900 26px/.9 var(--bf);color:#fff;text-transform:uppercase}
+.cell.lit .yes i{font:700 11.5px/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--y);font-style:normal}
+.cell.lit.hot::after{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 6px #fff}
+.ro{background:var(--panel);border-left:1px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.ro-tag{display:flex;justify-content:space-between;align-items:center;font:800 12px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.ro-col{font:900 25px/1 var(--bf);text-transform:uppercase;letter-spacing:.02em;color:var(--y)}
+.ro-def{font-size:14.5px;line-height:1.45;color:#D8D8CF}
+.ro-card{border-top:1px solid #34342F;padding-top:12px;display:flex;flex-direction:column;gap:6px;animation:roIn .22s var(--ease)}
+@keyframes roIn{from{opacity:0;transform:translateY(6px)}}
+.ro-card .pname{font-size:27px}
+.ro-val{font:900 44px/1 var(--bf);letter-spacing:.01em}
+.ro-val small{font:800 16px var(--bf);color:var(--y);letter-spacing:.1em;text-transform:uppercase;margin-left:6px}
+.ro-src{font-size:13.5px;line-height:1.4;color:var(--mute)}
+.ro-src b{display:block;font:800 11.5px var(--bf);letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-bottom:2px}
+.ro-all{display:flex;flex-direction:column;border-top:1px solid #34342F;padding-top:8px}
+.ro-all li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font:700 13px/1.2 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ro-all li b{color:#D8D8CF;font-weight:800;text-align:right}
+.ro-all li.on,.ro-all li.on b{color:var(--y)}
+.ro-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.hint{font:700 12px/1.4 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.hint kbd{font:inherit;border:1px solid #4A4A44;padding:1px 5px;color:#fff}
+/* board, phone/tablet pattern: pick a fact, see the four products */
+.mb{display:none}
+.chips{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px;background:#000;border:1px solid var(--line);scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;z-index:1;flex:none;min-height:42px;padding:0 13px;font:800 14px/1 var(--bf);letter-spacing:.08em;text-transform:uppercase;color:#CFCFC6;transition:color .2s;scroll-snap-align:start}
+.chip[aria-selected="true"]{color:var(--ink)}
+.ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;background:var(--y);transition:transform .32s var(--ease),width .32s var(--ease)}
+.mb-def{display:flex;gap:12px;align-items:flex-start;margin:14px 0 10px}
+.mb-def b{font:900 22px/1 var(--bf);text-transform:uppercase;color:var(--y);white-space:nowrap}
+.mb-def p{font-size:14px;line-height:1.4;color:#CFCFC6}
+.mb-rows{display:grid;gap:3px;background:var(--board)}
+.mrow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--cell);padding:8px 12px 8px 10px;text-align:left;width:100%;min-height:76px}
+.mrow .mt{width:42px;height:58px}
+.mrow .mt svg{width:100%;height:100%}
+.mrow .pname{font-size:22px}
+.mrow .ps{display:block;font:700 11.5px/1.1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.mrow .mv{text-align:right;justify-self:end}
+.mrow .mv .v{font:900 32px/.95 var(--bf);font-variant-numeric:tabular-nums}
+.mrow .mv .u{display:block;font:700 11.5px/1.1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--y);margin-top:3px}
+.mrow .mv .t{font:800 18px/1.05 var(--bf);text-transform:uppercase;max-width:150px;display:block}
+.mrow .mv .t.dim{color:#7C7C74}
+.mrow.lit .mv{background:var(--leo-sp) 0 0/120px,var(--leo-wr) 0 0/120px,var(--foil);padding:6px}
+.mrow.lit .mv>span{display:block;background:var(--ink);padding:5px 8px 4px}
+.mrow.lit .mv .v{font-size:24px;color:#fff;text-transform:uppercase}
+.mrow.anim .mv{animation:flip .32s var(--ease)}
+@keyframes flip{from{opacity:0;transform:translateY(-8px) rotateX(50deg)}}
+.mb-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font:700 13px var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.mb-nav button{width:46px;height:42px;border:2px solid var(--y);color:var(--y);font:900 20px/1 var(--bf)}
+
+/* ---------- 3 · cómo prepararlo + preguntas (paper) ---------- */
+.paper{background:var(--paper);color:var(--ink)}
+.prep{padding:46px 0 50px}
+.prep-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,3.4vw,56px);align-items:start}
+.prep .hd{margin:10px 0 16px}
+.pick{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--ink);padding:4px;gap:4px}
+.pk{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px 6px;min-height:66px;color:#fff;transition:color .2s}
+.pk .z{font-size:clamp(20px,1.7vw,24px)}
+.pk small{font:700 11.5px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:-2px}
+.pk[aria-checked="true"] small{color:var(--y)}
+.pick .ind2{position:absolute;z-index:0;top:4px;bottom:4px;left:0;background:#2A2A26;box-shadow:inset 0 -4px 0 var(--y);transition:transform .34s var(--ease),width .34s var(--ease)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;counter-reset:st}
+.step{background:var(--ink);color:#fff;padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) 84px;grid-template-rows:auto auto 1fr;column-gap:8px;min-height:212px;position:relative}
+.step .n{font:800 12px/1 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);grid-column:1}
+.step .n b{color:var(--y)}
+.step .big{font:900 58px/1 var(--bf);letter-spacing:.005em;color:var(--y);grid-column:1;margin-top:8px;font-variant-numeric:tabular-nums}
+.step .big small{font-size:26px;margin-left:3px}
+.step p{grid-column:1 / -1;font-size:14.5px;line-height:1.4;color:#D8D8CF;margin-top:8px;align-self:end}
+.step p b{color:#fff}
+.step .ill{grid-column:2;grid-row:1 / span 2;width:84px;height:96px;justify-self:end}
+.step .ill svg{width:100%;height:100%;overflow:visible}
+.step.swap .big{animation:rise .35s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.timer{position:absolute;right:14px;bottom:14px}
+.go{font:800 12.5px/1 var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--y);padding:8px 10px}
+.step.has-go p{padding-right:96px}
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.note{border:2px solid var(--ink);padding:10px 14px;font-size:14.5px;line-height:1.4}
+.note b{display:block;font:800 12px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+.note.warn{background:var(--ink);color:#fff}
+.note.warn b{color:var(--y)}
+.modo{font-size:13.5px;line-height:1.45;color:#3C3C37;margin-top:10px}
+.modo b{font-weight:800;color:var(--ink)}
+.faq h2{font:900 30px/1 var(--bf);text-transform:uppercase;letter-spacing:.02em;margin:12px 0 10px}
+.faq details{border-top:2px solid var(--ink)}
+.faq details:last-of-type{border-bottom:2px solid var(--ink)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font:800 17px/1.2 var(--bf);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:28px;height:28px;display:grid;place-items:center;background:var(--ink);color:var(--y);font:900 20px/1 var(--bf);transition:transform .2s var(--ease)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{font-size:15px;line-height:1.5;padding:0 0 14px;color:#2A2A26;max-width:56ch}
+
+/* ---------- 4 · contacto ---------- */
+.contact{padding:40px 0 44px;background:var(--board)}
+.cframe{background:var(--leo-sp) 0 0/300px,var(--leo-wr) 0 0/300px,var(--foil);padding:14px}
+.cpanel{background:#0D0D0C;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,64px);padding:clamp(22px,3vw,40px)}
+.cpanel .hd{margin:10px 0 12px}
+.cpanel p.lead{color:#CFCFC6;max-width:46ch}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}
+.about{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--mute)}
+.about b{color:#fff;font-weight:700}
+.dl{border-top:4px solid var(--y)}
+.dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.dl dt{font:700 12px/1.6 var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.dl dd{font-size:15.5px;line-height:1.45}
+.dl a{text-decoration:none;border-bottom:2px solid var(--y)}
+.dl a:hover{color:var(--y)}
+
+/* ---------- footer ---------- */
+.foot{background:#000;border-top:1px solid var(--line);padding:22px 0 24px}
+.foot-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
+.foot img{width:120px;height:auto}
+.foot .ley{font-size:16px}
+.foot small{display:block;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.foot small a{color:#fff}
+.foot .meta{text-align:right}
+
+/* ---------- drawers ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:70;background:var(--board);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .34s var(--ease);display:flex;flex-direction:column;visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;height:56px;border-bottom:1px solid var(--line);flex:none}
+.dr-head h2{font:800 15px var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.xbtn{width:44px;height:44px;display:grid;place-items:center;font:900 24px/1 var(--bf);color:#fff}
+.xbtn:hover{color:var(--y)}
+/* product detail */
+#detail{width:min(1040px,100%)}
+.det{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px;padding:16px 20px 18px}
+.det-l{display:flex;flex-direction:column;gap:12px;min-width:0}
+.det-r{display:flex;flex-direction:column;gap:11px;min-width:0}
+.det .pname{font-size:38px}
+.den{font:700 13.5px/1.3 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.det .buy{border-top:0;padding-top:0;margin-top:0}
+.blk{border-top:1px solid var(--line);padding-top:9px}
+.blk h3{font:800 12px/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--y);margin-bottom:5px}
+.blk p{font-size:13.5px;line-height:1.45;color:#D4D4CB}
+.blk p+p{margin-top:4px}
+.blk .warnline{color:#fff;font-weight:700}
+.gmp{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
+.gmp i{flex:none;width:44px;height:44px;border:2px solid #fff;display:grid;place-items:center;font:900 13px/1 var(--bf);color:#fff;transform:rotate(-8deg);font-style:normal}
+/* nutrition label card (B look) */
+.nl{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 0 0 2px var(--y);padding:12px 14px 10px}
+.nl h3{font:900 25px/.95 var(--bf);text-transform:uppercase;letter-spacing:.01em;border-bottom:8px solid var(--ink);padding-bottom:6px}
+.nl .pr{display:flex;justify-content:space-between;font:700 14px/1.3 var(--body);padding:5px 0 4px;border-bottom:1px solid var(--ink)}
+.nl .pr:nth-of-type(2){border-bottom:4px solid var(--ink)}
+.nl table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.2}
+.nl th{font:800 11px var(--bf);letter-spacing:.12em;text-transform:uppercase;text-align:right;padding:5px 0 4px;border-bottom:2px solid var(--ink)}
+.nl th:first-child{text-align:left}
+.nl td{padding:3.5px 0;border-bottom:1px solid #C9C9C2;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nl td:first-child{text-align:left;white-space:normal;padding-right:8px;font-weight:600}
+.nl tr.sep td{border-top:3px solid var(--ink)}
+.nl .nf{font-size:11.5px;color:#55554F;margin-top:6px}
+.det-tub{display:none}
+/* cart */
+#cart{width:min(440px,100%)}
+.c-body{flex:1;min-height:0;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.prog{background:#000;border:1px solid var(--line);padding:10px 12px}
+.prog p{font:800 15px/1.2 var(--bf);letter-spacing:.06em;text-transform:uppercase}
+.prog p.free{color:var(--y)}
+.bar{height:10px;background:#22221F;margin-top:8px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--y);transition:width .4s var(--ease)}
+.bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#000}
+.lines{display:flex;flex-direction:column}
+.cl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cl .mt{width:44px;height:60px}
+.cl .mt svg{width:100%;height:100%}
+.cl .pname{font-size:22px}
+.cl .ps{display:block;font:700 12px/1.1 var(--bf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.cl .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cl .lp{font:900 20px/1 var(--bf);font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;border:2px solid var(--y)}
+.qty button{width:32px;height:30px;display:grid;place-items:center;font:900 19px/1 var(--bf);color:var(--y)}
+.qty button:hover{background:var(--y);color:var(--ink)}
+.qty output{min-width:28px;text-align:center;font:900 18px/1 var(--bf)}
+.rm{font:700 11.5px var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-decoration:underline}
+.rm:hover{color:#fff}
+.empty{padding:22px 0;text-align:left;color:#CFCFC6}
+.empty b{display:block;font:900 22px/1.1 var(--bf);text-transform:uppercase;color:#fff;margin-bottom:6px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:5px 0;font:700 15px/1.3 var(--bf);letter-spacing:.06em;text-transform:uppercase;color:#D8D8CF}
+.sum dd{text-align:right;font-variant-numeric:tabular-nums}
+.sum .tot{font-size:22px;color:#fff;font-weight:900;padding-top:6px;border-top:2px solid #fff}
+.c-foot{flex:none;padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.c-foot .btn{width:calc(100% - 14px);margin-left:7px}
+.c-foot .btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.seller{font-size:11.5px;line-height:1.45;color:var(--mute)}
+.seller a{color:#fff}
+/* phone sticky bar */
+.mbar{display:none}
+.live{position:fixed;left:-9999px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1359px){ .sb-body{grid-template-columns:minmax(0,1fr) 250px} .grid{grid-template-columns:190px repeat(9,minmax(0,1fr))} .rh .pname{font-size:21px} }
+@media (max-width:1179px){
+  .sb{display:none} .mb{display:block}
+  .tab-head{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prep-grid{grid-template-columns:1fr}
+  .det{grid-template-columns:1fr}
+  .det-l{order:2} .det-r{order:1}
+  .nav{gap:18px}
+}
+@media (max-width:900px){
+  .nav a{font-size:14px;letter-spacing:.08em}
+  .shop-head{grid-template-columns:1fr}
+  .ship{min-width:0}
+  .cpanel{grid-template-columns:1fr}
+  .foot-in{grid-template-columns:1fr}
+  .foot .meta{text-align:left}
+}
+@media (max-width:760px){
+  :root{--hh:100px}
+  body{padding-bottom:72px}
+  .top-in{height:54px;gap:12px}
+  .top-logo img{width:118px}
+  .nav{position:absolute;left:0;right:0;top:54px;height:46px;margin:0;padding:0 var(--gut);gap:20px;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(10,10,9,.98);border-top:1px solid var(--line)}
+  .nav::-webkit-scrollbar{display:none}
+  .top{height:101px}
+  .cartbtn{margin-left:auto;height:40px}
+  .nav{gap:16px}
+  .nav a{font-size:13.5px;letter-spacing:.07em}
+  .nl-long{display:none} .nl-short{display:inline}
+  .shop-head{gap:10px;margin-bottom:12px}
+  .shop-head .eyebrow{display:none}
+  .shop-head .hd{margin-top:0}
+  .ship{padding:7px 10px}
+  .ship-slots i{width:26px;height:30px}
+  .ship-msg{display:none}
+  .fact{min-height:0}
+  .tile{gap:8px}
+  .cartbtn .lbl{display:none}
+  .shop{padding-top:16px}
+  .hd{font-size:29px}
+  .ship{grid-template-columns:1fr auto}
+  .ship-k{font-size:22px}
+  .tiles{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:calc(-1 * var(--gut));padding:0 var(--gut) 4px;scroll-padding:0 var(--gut);scrollbar-width:none}
+  .tiles::-webkit-scrollbar{display:none}
+  .tile{scroll-snap-align:start}
+  .frame-in{height:168px}
+  .dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+  .dots button{width:28px;height:28px;display:grid;place-items:center}
+  .dots button::before{content:"";width:9px;height:9px;background:#444;transition:background-color .2s,width .2s}
+  .dots button[aria-current="true"]::before{background:var(--y);width:20px}
+  .tab{padding:32px 0 34px}
+  .prep{padding:32px 0 34px}
+  .pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pick .ind2{display:none}
+  .pk[aria-checked="true"]{background:#2A2A26;box-shadow:inset 0 -4px 0 var(--y)}
+  .steps{grid-template-columns:1fr;gap:6px}
+  .step{min-height:0;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto;padding:10px 12px;column-gap:12px;align-items:center}
+  .step .ill{grid-column:1;grid-row:1 / span 2;width:56px;height:64px;justify-self:start}
+  .step .n{grid-column:2}
+  .step .big{grid-column:2;font-size:34px;margin-top:2px;display:flex;align-items:baseline;gap:8px}
+  .step .big small{font-size:18px}
+  .step p{grid-column:1 / -1;margin-top:6px;font-size:14px}
+  .step.has-go p{padding-right:0}
+  .timer{position:static;grid-column:1 / -1;margin-top:8px}
+  .notes{grid-template-columns:1fr}
+  .contact{padding:28px 0 30px}
+  .cframe{padding:9px}
+  .dl div{grid-template-columns:96px minmax(0,1fr);gap:10px}
+  .det .pname{font-size:32px}
+  .det-tub{display:block;width:120px;height:150px;float:right}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;align-items:center;gap:12px;padding:10px var(--gut);background:#000;border-top:2px solid var(--y);min-height:64px}
+  .mbar .mb-txt{flex:1;min-width:0}
+  .mbar .mb-txt b{display:block;font:900 18px/1.1 var(--bf);text-transform:uppercase;letter-spacing:.04em}
+  .mbar .mb-txt span{display:block;font:700 12.5px/1.2 var(--bf);letter-spacing:.06em;text-transform:uppercase;color:var(--y);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar .btn{min-height:44px;padding:.5rem 1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  :root{animation:none}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#tienda">Saltar a la tienda</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="top-logo" href="#tienda" data-jump aria-label="Perfect Genlabs, ir a la tienda"><img src="../assets/logo.png" alt="Perfect Genlabs" width="153" height="42"></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#tienda" data-jump>Tienda</a>
+      <a href="#tablero" data-jump>Tablero</a>
+      <a href="#preparar" data-jump><span class="nl-long">Cómo prepararlo</span><span class="nl-short">Preparar</span></a>
+      <a href="#preguntas" data-jump>Preguntas</a>
+      <a href="#contacto" data-jump>Contacto</a>
+    </nav>
+    <button class="cartbtn" id="cartBtn" aria-haspopup="dialog" aria-controls="cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 4h2.6l2.2 11h10.6L21 7H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
+      <span class="lbl">Carrito</span><span class="ct" data-count>0</span>
+      <span class="sr">productos en el carrito</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- 1 · TIENDA -->
+  <section class="shop" id="tienda" aria-labelledby="h-tienda">
+    <div class="wrap">
+      <div class="shop-head">
+        <div>
+          <p class="eyebrow">Suplementos alimenticios en polvo · Hecho en México</p>
+          <h1 class="hd" id="h-tienda">Cuatro botes. <em>Todo a la vista.</em></h1>
+        </div>
+        <div class="ship" aria-live="polite">
+          <span class="ship-k">Envío gratis</span>
+          <span class="ship-slots" aria-hidden="true"><i></i><i></i></span>
+          <span class="ship-t">al comprar 2 productos</span>
+          <span class="ship-msg" data-ship-msg>Con 1 producto, el envío cuesta $150 MXN.</span>
+        </div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="dots" id="dots" aria-label="Productos"></div>
+    </div>
+  </section>
+
+  <!-- 2 · TABLERO -->
+  <section class="tab" id="tablero" aria-labelledby="h-tab">
+    <div class="wrap">
+      <div class="tab-head">
+        <div>
+          <p class="eyebrow">Tablero · datos de la etiqueta</p>
+          <h2 class="hd" id="h-tab">Tres fórmulas. Cuatro botes. <em>Nueve datos.</em></h2>
+        </div>
+        <p>Lo que dice cada etiqueta, en una sola tabla. Pasa el cursor o usa las flechas: el panel explica qué significa cada dato y cómo aparece impreso en el bote.</p>
+      </div>
+
+      <div class="sb">
+        <div class="sb-bar"><span><span class="dot" aria-hidden="true"></span>4 productos × 9 datos</span><span>Fila: <b data-ro-row>Creatina</b> · Columna: <b data-ro-colname>Porción</b></span></div>
+        <div class="sb-body">
+          <div class="grid" id="grid" role="grid" aria-label="Tablero de datos de etiqueta: productos por fila, datos por columna" aria-describedby="ro"></div>
+          <aside class="ro" id="ro" aria-live="polite"></aside>
+        </div>
+      </div>
+
+      <div class="mb" id="mb">
+        <div class="chips" id="chips" role="tablist" aria-label="Elige un dato"><span class="ind" aria-hidden="true"></span></div>
+        <div class="mb-def" id="mbDef"></div>
+        <div class="mb-rows" id="mbRows" role="tabpanel" aria-live="polite"></div>
+        <div class="mb-nav"><button id="mbPrev" aria-label="Dato anterior">←</button><span id="mbPos">1 / 9</span><button id="mbNext" aria-label="Dato siguiente">→</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · CÓMO PREPARARLO + PREGUNTAS -->
+  <section class="paper prep" id="preparar" aria-labelledby="h-prep">
+    <div class="wrap prep-grid">
+      <div>
+        <p class="eyebrow">Cómo prepararlo</p>
+        <h2 class="hd" id="h-prep">Un scoop, agua fría, 30 segundos.</h2>
+        <div class="pick" id="pick" role="radiogroup" aria-label="Elige el producto"><span class="ind2" aria-hidden="true"></span></div>
+        <ol class="steps" id="steps"></ol>
+        <div class="notes" id="notes"></div>
+        <p class="modo" id="modo"></p>
+      </div>
+      <div class="faq" id="preguntas">
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2>Antes de pedir</h2>
+        <details open><summary>¿Tienen sabor?</summary><p>Creatina y Colágeno sin sabor no tienen sabor, así que puedes mezclarlos con tu bebida habitual. Electrolitos es sabor Citrus Punch y Colágeno Berry es sabor Berry.</p></details>
+        <details><summary>¿Qué endulzantes usan?</summary><p>Electrolitos: sucralosa (210 mg/100 g) y stevia (80 mg/100 g). Colágeno Berry: stevia y sucralosa (180 mg/100 g cada una). Creatina y Colágeno sin sabor no llevan endulzantes.</p></details>
+        <details><summary>¿Contienen alérgenos?</summary><p>Los dos Colágenos llevan lecitina de soya. Los cuatro se elaboran en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo. Si eres susceptible a alguno de los ingredientes, evita su consumo.</p></details>
+        <details><summary>¿Por qué el bote no se ve lleno?</summary><p>Se vende por peso, no por volumen. El contenido neto (por ejemplo, 300 g) es el peso del polvo; con el movimiento del envío el polvo se asienta.</p></details>
+        <details><summary>¿Cómo funcionan envíos y pagos?</summary><p>Armas tu carrito y lo envías por WhatsApp; ahí confirmamos forma de pago y entrega. Envío gratis al comprar 2 productos. Con 1 producto el envío cuesta $150 MXN (tarifa por confirmar).</p></details>
+        <details><summary>¿Por qué no dicen para qué sirve cada uno?</summary><p>Porque son suplementos alimenticios: complementan tu alimentación. Aquí describimos lo que trae cada bote, cómo se prepara y cómo se guarda, tal como viene en la etiqueta.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · CONTACTO -->
+  <section class="contact" id="contacto" aria-labelledby="h-contacto">
+    <div class="wrap">
+      <div class="cframe">
+        <div class="cpanel">
+          <div>
+            <p class="eyebrow">Contacto</p>
+            <h2 class="hd" id="h-contacto">¿Dudas antes <em>de pedir?</em></h2>
+            <p class="lead">Escríbenos o llámanos: te contestamos sobre precios, envíos, ingredientes y lo que dice cada etiqueta.</p>
+            <div class="cta-row">
+              <a class="btn" href="https://api.whatsapp.com/send?phone=5218180124362&amp;text=Hola%2C%20tengo%20una%20pregunta%20sobre%20sus%20productos." target="_blank" rel="noopener"><span>Escribir por WhatsApp</span></a>
+              <a class="btn btn--o" href="tel:+528180124362"><span>Llamar 81-8012-4362</span></a>
+            </div>
+            <p class="about"><b>Perfect Genlabs</b> · Marca mexicana de suplementos alimenticios · San Pedro Garza García, N. L. Fundada por [Nombre], Lic. en Nutrición ([Institución]), Céd. Prof. [número].</p>
+          </div>
+          <dl class="dl">
+            <div><dt>Ventas</dt><dd>Gral. Porfirio Díaz 1000, Local 3, Zona Los Callejones, San Pedro Garza García, N. L., 66230</dd></div>
+            <div><dt>Teléfono</dt><dd><a href="tel:+528180124362">81-8012-4362</a></dd></div>
+            <div><dt>WhatsApp</dt><dd><a href="https://api.whatsapp.com/send?phone=5218180124362" target="_blank" rel="noopener">81-8012-4362</a></dd></div>
+            <div><dt>Correo</dt><dd><a href="mailto:ventas@perfectgenlabs.com.mx">ventas@perfectgenlabs.com.mx</a></dd></div>
+            <div><dt>Redes</dt><dd><a href="https://www.facebook.com/PerfectGenlabs" target="_blank" rel="noopener">Facebook /PerfectGenlabs</a></dd></div>
+            <div><dt>Privacidad</dt><dd><a href="https://perfectgenlabs.com.mx/aviso-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="../assets/logo.png" alt="Perfect Genlabs" width="153" height="42">
+    <div>
+      <p class="ley">Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.</p>
+      <small style="margin-top:6px">Aliméntate sanamente y haz ejercicio. · Fabricado en instalación con certificación GMP · Hecho en México · Permiso de publicidad COFEPRIS No. [en trámite]</small>
+    </div>
+    <div class="meta">
+      <small>© 2026 Perfect Genlabs de México S.A. de C.V.</small>
+      <small>Precios en MXN con IVA incluido · <a href="https://perfectgenlabs.com.mx/aviso-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></small>
+    </div>
+  </div>
+</footer>
+
+<!-- phone sticky cart bar -->
+<div class="mbar" id="mbar">
+  <div class="mb-txt"><b data-mbar-t>Carrito vacío</b><span data-ship-msg>Envío gratis al comprar 2 productos.</span></div>
+  <button class="btn" data-open-cart><span>Ver carrito</span></button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- product detail drawer -->
+<div class="drawer" id="detail" role="dialog" aria-modal="true" aria-labelledby="det-title">
+  <div class="dr-head"><h2 id="det-title">Etiqueta completa</h2><button class="xbtn" data-close aria-label="Cerrar etiqueta">×</button></div>
+  <div class="det" id="det"></div>
+</div>
+
+<!-- cart drawer -->
+<div class="drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+  <div class="dr-head"><h2 id="cart-title">Tu carrito</h2><button class="xbtn" data-close aria-label="Cerrar carrito">×</button></div>
+  <div class="c-body">
+    <div class="prog"><p data-ship-msg>Envío gratis al comprar 2 productos.</p><div class="bar" aria-hidden="true"><i id="bar"></i></div></div>
+    <div class="lines" id="lines"></div>
+    <dl class="sum" id="sum"></dl>
+  </div>
+  <div class="c-foot">
+    <p class="ley">Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.</p>
+    <a class="btn" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true"><span>Finalizar pedido por WhatsApp</span></a>
+    <p class="seller">Vende: Perfect Genlabs de México S.A. de C.V. · Gral. Porfirio Díaz 1000, Local 3, Zona Los Callejones, San Pedro Garza García, N. L., 66230 · Tel. y WhatsApp 81-8012-4362 · ventas@perfectgenlabs.com.mx · <a href="https://perfectgenlabs.com.mx/aviso-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>. Precios con IVA incluido; pago y entrega se confirman por WhatsApp.</p>
+  </div>
+</div>
+
+<div class="live" id="live" aria-live="polite"></div>
+
+<script>
+/* ===================== data: transcribed from the tub labels (../_content/productos-2026.md) ===================== */
+const LEY = 'Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.';
+const PRICE = 1000, SHIP = 150;
+const COL_ROWS = ['Contenido energético','Proteínas','Grasas (lípidos)','Carbohidratos','Sodio','Colágeno hidrolizado','L-Lisina','Vitamina C (ácido ascórbico)','Vitamina E (tocoferol)','Magnesio','Zinc','Manganeso','Vitamina A (retinol)','Biotina','Vitamina D3 (colecalciferol)'];
+const zip = (labels, a, b) => labels.map((l,i)=>[l,a[i],b[i]]);
+const COL_ING = 'Colágeno hidrolizado bovino (tipo 1), L-lisina, ácido ascórbico, citrato de magnesio, acetato de tocoferol, citrato de zinc, gluconato de manganeso, acetato de retinol, biotina, colecalciferol';
+
+const P = [
+  { id:'creatina', name:'Creatina', full:'Creatina sin sabor', flavor:'Sin sabor', red:false,
+    fact:'5 g de creatina monohidratada (micronizada) por porción. Un solo ingrediente.',
+    den:'Suplemento alimenticio en polvo a base de creatina', net:'300 g (0.66 lb)', netG:300, por:5, n:60, kcal:'20', ml:236, oz:'8 oz',
+    sweet:null, sodio:null, first:'Creatina monohidratada', one:true,
+    prep:'Mezcla un scoop (5 g) en 236 ml (8 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:'Consúmelo de una a dos veces por día.', note:'Se disuelve fácil y no tiene sabor, así que puedes mezclarla con tu bebida habitual.',
+    nt:{rows:[['Contenido energético','83.68 kJ / 20.00 kcal','1673.60 kJ / 400.00 kcal'],['Proteínas','5.00 g','100.00 g'],['Grasas (lípidos)','0.00 g','0.00 g'],['Carbohidratos','0.00 g','0.00 g'],['Sodio','0.00 mg','0.00 mg'],['Creatina monohidratada (micronizada)','5.00 g','100 g']], sep:5},
+    ing:'Creatina monohidratada (micronizada).',
+    figs:[['5g','Creatina','monohidratada']], base:'creatina', tub:{H:214,lid:44,fs:47} },
+  { id:'electrolitos', name:'Electrolitos', full:'Electrolitos Citrus Punch', flavor:'Citrus Punch', red:true,
+    fact:'Por porción: 1060 mg de mezcla de electrolitos (sodio, potasio y magnesio) y 500 mg de taurina.',
+    den:'Suplemento alimenticio en polvo a base de electrolitos', net:'400 g (0.88 lb)', netG:400, por:8, n:50, kcal:'12.4', ml:296, oz:'10 oz',
+    sweet:'Sucralosa y stevia', sodio:'800 mg', first:'Cloruro de sodio', one:false,
+    prep:'Mezcla un scoop (8 g) en 296 ml (10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:'Consúmelo de una a dos veces por día.', note:'Sabor Citrus Punch, endulzado con sucralosa y stevia. 12.4 kcal por porción.',
+    warn:'Contiene sodio. Si llevas una dieta baja en sodio, consulta a un profesional de la salud antes de consumirlo.',
+    nt:{rows:[['Contenido energético','51.88 kJ / 12.40 kcal','648.52 kJ / 155.00 kcal'],['Proteínas','0.00 g','0.00 g'],['Grasas (lípidos)','0.00 g','0.00 g'],['Carbohidratos','3.10 g','38.75 g'],['Sodio','800 mg','—'],['Taurina','500 mg','—'],['Potasio (cloruro de potasio)','200 mg','—'],['Magnesio (citrato de magnesio)','60 mg','—']], sep:4,
+      foot:'—: sodio, taurina, potasio y magnesio se muestran solo por porción.'},
+    ing:'Cloruro de sodio, taurina, citrato de magnesio, cloruro de potasio, maltodextrina, saborizante natural y saborizante artificial, ácido cítrico, ácido málico, dióxido de silicio, sucralosa 210 mg/100 g y stevia 80 mg/100 g.',
+    figs:[['1060mg','Mezcla de','electrolitos'],['500mg','Taurina','']], base:'electrolitos', tub:{H:254,lid:48,fs:33.5} },
+  { id:'colageno', name:'Colágeno', full:'Colágeno sin sabor', flavor:'Sin sabor', red:false,
+    fact:'Por porción: 5 g de colágeno hidrolizado, 300 mg de vitamina C y 300 µg de biotina.',
+    den:'Suplemento alimenticio en polvo a base de colágeno hidrolizado', net:'201 g (0.44 lb)', netG:201, por:6.7, n:30, kcal:'18', ml:236, oz:'8–10 oz',
+    sweet:null, sodio:null, first:'Colágeno hidrolizado bovino (tipo 1)', one:false,
+    prep:'Mezcla un scoop (6.7 g) en 236 ml (8–10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:null, note:'No tiene sabor, así que puedes mezclarlo con tu bebida habitual. Lleva lecitina de soya.',
+    nt:{rows:zip(COL_ROWS,
+      ['75.31 kJ / 18.00 kcal','4.50 g','0.00 g','0.00 g','0.00 mg','5 g','1 g','300 mg','50 mg','15 mg','15 mg','2 mg','1 000 µg','300 µg','10 µg'],
+      ['1124.41 kJ / 268.74 kcal','67.19 g','0.00 g','0.00 g','0.00 mg','77.4 g','14.9 g','4.5 g','746.5 mg','224 mg','224 mg','29.9 mg','14.9 mg','4.5 mg','149.3 µg']), sep:5},
+    ing:COL_ING + ' y lecitina de soya.',
+    figs:[['5g','Colágeno','hidrolizado'],['300mg','Vitamina C',''],['300µg','Biotina','']], base:'colágeno hidrolizado', tub:{H:184,lid:42,fs:40} },
+  { id:'colageno-berry', name:'Colágeno', full:'Colágeno sabor Berry', flavor:'Sabor Berry', red:true,
+    fact:'Por porción: 5 g de colágeno hidrolizado, 300 mg de vitamina C y 300 µg de biotina.',
+    den:'Suplemento alimenticio en polvo a base de colágeno hidrolizado', net:'300 g (0.66 lb)', netG:300, por:10, n:30, kcal:'22.8', ml:236, oz:'8–10 oz',
+    sweet:'Stevia y sucralosa', sodio:'10.55 mg', first:'Colágeno hidrolizado bovino (tipo 1)', one:false,
+    prep:'Mezcla un scoop (10 g) en 236 ml (8–10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
+    freq:null, note:'Sabor Berry, endulzado con stevia y sucralosa. Lleva lecitina de soya y colorantes (rojo 6, rojo 5 y amarillo 5).',
+    nt:{rows:zip(COL_ROWS,
+      ['95.40 kJ / 22.80 kcal','4.50 g','0.00 g','1.20 g','10.55 mg','5 g','1 g','300 mg','50 mg','15 mg','15 mg','2 mg','1 000 µg','300 µg','10 µg'],
+      ['953.95 kJ / 228.00 kcal','45.00 g','0.00 g','12.00 g','105.50 mg','50 g','10 g','3 g','500 mg','150 mg','150 mg','20 mg','10 mg','3 mg','100 µg']), sep:5},
+    ing:COL_ING + ', saborizante natural y saborizante artificial, maltodextrina, ácido cítrico, ácido málico, goma xantana, lecitina de soya, dióxido de silicio, stevia 180 mg/100 g, sucralosa 180 mg/100 g y colorante (rojo 6, rojo 5 y amarillo 5).',
+    figs:[['5g','Colágeno','hidrolizado'],['300mg','Vitamina C',''],['300µg','Biotina','']], base:'colágeno hidrolizado', tub:{H:192,lid:42,fs:40} }
+];
+const PREC = ['No se deje al alcance de los niños. Si es susceptible a alguno de los ingredientes evite su consumo.',
+  'Manténgase en un lugar fresco y seco. Este producto se vende por peso no por volumen.',
+  'Elaborado en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo.'];
+
+/* the nine label facts (columns of the board) — description only */
+const fmt = n => String(n);
+const C = [
+  { h:'Porción', s:'g por scoop', def:'Lo que mide un scoop. La tabla nutrimental declara todos sus valores por porción y por 100 g.',
+    get:p=>({v:fmt(p.por), u:'g', src:`Porción ${p.por} g`}) },
+  { h:'Porciones', s:'por envase', def:'Cuántos scoops trae el bote: contenido neto entre porción.',
+    get:p=>({v:p.n, u:'porciones', src:`${p.n} porciones por envase`}) },
+  { h:'Contenido neto', s:'peso del polvo', def:'El peso del polvo, sin contar el bote. Se vende por peso, no por volumen.',
+    get:p=>({v:p.netG, u:'g', src:`Cont. net ${p.net}`}) },
+  { h:'kcal', s:'por porción', def:'Contenido energético de una porción, tal como aparece en la tabla nutrimental (también en kJ).',
+    get:p=>({v:p.kcal, u:'kcal', src:`Contenido energético: ${p.nt.rows[0][1]} por porción`}) },
+  { h:'Se mezcla en', s:'agua fría', def:'Mililitros de agua fría o de la bebida de tu preferencia para un scoop, según el modo de empleo.',
+    get:p=>({v:p.ml, u:'ml · '+p.oz, src:p.prep}) },
+  { h:'Sabor', s:'en la etiqueta', def:'El sabor impreso al frente del bote.',
+    get:p=>({t:p.flavor.replace('Sabor ',''), src:`Al frente: ${p.flavor.toUpperCase()}`}) },
+  { h:'Endulzantes', s:'edulcorantes', def:'Edulcorantes que aparecen en la lista de ingredientes, con su cantidad por 100 g.',
+    get:p=>p.sweet ? ({t:p.sweet, src:(p.ing.match(/(sucralosa|stevia)[^,]*(,| y) ?(stevia|sucralosa)[^,.]*/i)||[''])[0]}) : ({t:'Ninguno', dim:true, src:'La lista de ingredientes no incluye edulcorantes.'}) },
+  { h:'Contiene sodio', s:'por porción', def:'Si la tabla nutrimental declara sodio y cuánto trae una porción.',
+    get:p=>p.sodio ? ({lit:true, yes:'Sí', d:p.sodio, src:`Sodio: ${p.sodio} por porción`+(p.warn?'. '+p.warn:'')}) : ({t:'No', u:'0 mg', src:'Sodio: 0.00 mg por porción'}) },
+  { h:'Un solo ingrediente', s:'en la lista', def:'Los ingredientes se enlistan en orden descendente: el primero es el que va en mayor cantidad.',
+    get:p=>p.one ? ({lit:true, yes:'Sí', d:'Solo creatina', src:'Ingredientes: '+p.ing}) : ({t:'No', u:'1º: '+p.first.replace(/ \(.*\)/,'').toLowerCase(), src:'Primer ingrediente de la lista: '+p.first}) }
+];
+
+/* Tina letter accents (BRIEF-R6 §2): Electrolitos red-edged T's, Colágeno sin sabor solid-yellow Á/G/O, Berry and Creatina plain */
+const ACC = { electrolitos:{cls:'za-t', idx:[4,9]}, colageno:{cls:'za-y', idx:[3,4,7]} };
+const mu = s => String(s).replace(/µ/g,'<span class="mu">µ</span>');
+const money = n => '$' + n.toLocaleString('es-MX');
+function zname(i, extra=''){
+  const a = ACC[P[i].id], s = P[i].name.toUpperCase();
+  if(!a) return `<span class="z pname ${extra}">${s}</span>`;
+  return `<span class="z z-let pname ${extra}">${[...s].map((ch,k)=>a.idx.includes(k) ? `<span class="${a.cls}">${ch}</span>` : ch).join('')}</span>`;
+}
+const zflv = i => `<span class="z flv ${P[i].red?'zr':''}">${P[i].flavor.toUpperCase()}</span>`;
+const subline = i => `${P[i].flavor} · ${P[i].netG} g`;
+
+/* ===================== drawn tub (one reusable component, from round 2 E; shared scale) ===================== */
+let UID = 0;
+function rng(seed){ let s = seed*9301+49297; return ()=>((s = (s*9301+49297)%233280)/233280); }
+function tub(p, mini){
+  const d = P[p], t = d.tub, u = 't'+(UID++), r = rng(p+3);
+  const bottom = 330, top = bottom - t.H, lidTop = top - t.lid;
+  const lt = top + 10, lb = bottom - 12, Lh = lb - lt, fs = t.fs;
+  const slabH = 36 + 1.48*fs, need = 30 + slabH + 22 + 15, extra = Math.max(0, Lh - need);
+  const rowY = lt + 4 + extra*.12, sTop = rowY + 28 + extra*.38, sBot = sTop + slabH;
+  const nameY = sTop + 5 + 1.0*fs, figY = nameY + .47*fs + 12, labY = figY + 8;
+  const jag = (y0, y1) => { const pts=[]; for(let i=0;i<=12;i++){ pts.push(`${(22+i*196/12).toFixed(1)},${(y0 + (r()-.5)*6).toFixed(1)}`); } for(let i=12;i>=0;i--){ pts.push(`${(22+i*196/12).toFixed(1)},${(y1 + (r()-.5)*6).toFixed(1)}`); } return pts.join(' '); };
+  const a = ACC[d.id], S = d.name.toUpperCase();
+  const spans = !a ? S : [...S].map((ch,i)=> a.idx.includes(i)
+     ? (a.cls==='za-t' ? `<tspan fill="#fff" stroke="#D8263A" stroke-width="${(fs*.045).toFixed(2)}">${ch}</tspan>` : `<tspan fill="#FCEF00">${ch}</tspan>`)
+     : `<tspan>${ch}</tspan>`).join('');
+  const zf = `font-family="PGL Tina, Kanit, sans-serif" style="font-kerning:normal;letter-spacing:0${a?';font-feature-settings:\'liga\' 0,\'rlig\' 0':''}"`;
+  const sf = 'font-family="Sofia Sans, sans-serif" font-weight="800"';
+  const bf = 'font-family="Big Shoulders Display, Arial Narrow, sans-serif" font-weight="800"';
+  let figs = '', small = '';
+  if(!mini){
+    const xs = d.figs.length===1 ? [40] : d.figs.length===2 ? [32,92] : [30,70,110];
+    figs = d.figs.map((f,i)=>`<text x="${xs[i]}" y="${figY.toFixed(1)}" ${sf} font-size="12" fill="#fff">${f[0].replace(/(mg|g|µg)$/,'<tspan font-size="7.5">$1</tspan>')}</text>
+      <text x="${xs[i]}" y="${labY.toFixed(1)}" ${bf} font-size="6" letter-spacing=".2" fill="#FCEF00">${f[1].toUpperCase()}</text>${f[2]?`<text x="${xs[i]}" y="${(labY+6).toFixed(1)}" ${bf} font-size="6" letter-spacing=".2" fill="#FCEF00">${f[2].toUpperCase()}</text>`:''}`).join('')
+      + `<text x="211" y="${(figY+2).toFixed(1)}" text-anchor="end" ${bf} font-size="10" letter-spacing=".3" fill="${d.red?'#D8263A':'#fff'}">${d.flavor.toUpperCase()}</text>`;
+    const sy = sBot + 13 + extra*.5;
+    const band = `${22},${(sy-8).toFixed(1)} ${[...Array(13)].map((_,i)=>`${(22+i*196/12).toFixed(1)},${(sy-8+(r()-.5)*5).toFixed(1)}`).join(' ')} 218,${lb} 22,${lb}`;
+    small = `<polygon points="${band}" fill="#111"/><polygon points="172,${(rowY-1).toFixed(1)} 216,${(rowY+1).toFixed(1)} 214,${(rowY+29).toFixed(1)} 175,${(rowY+27).toFixed(1)}" fill="#111"/>
+      <g transform="translate(30 ${(rowY+2).toFixed(1)})"><polygon points="4,0 70,0 66,21 0,21" fill="#111"/><image href="../assets/logo.png" x="6" y="2.5" width="58" height="16"/></g>
+      <text x="211" y="${(rowY+17).toFixed(1)}" text-anchor="end" font-family="Kanit, sans-serif" font-style="italic" font-weight="900" font-size="19" fill="#fff" stroke="#111" stroke-width="3.4" paint-order="stroke">${d.n}</text>
+      <text x="211" y="${(rowY+24).toFixed(1)}" text-anchor="end" ${sf} font-size="5.4" fill="#fff" stroke="#111" stroke-width="1.6" paint-order="stroke">PORCIONES</text>
+      <g ${sf} font-size="7.2" fill="#fff" stroke="#111" stroke-width="2.2" paint-order="stroke" text-anchor="middle">
+        <text x="120" y="${sy.toFixed(1)}">SUPLEMENTO ALIMENTICIO EN POLVO</text>
+        <text x="120" y="${(sy+9).toFixed(1)}">A BASE DE ${d.base.toUpperCase()}</text>
+        <text x="120" y="${(lb-4).toFixed(1)}" font-size="6.4">CONT. NET ${d.net}</text></g>`;
+  }
+  return `<svg viewBox="0 20 240 320" ${mini?'aria-hidden="true" focusable="false"':`role="img" aria-label="Ilustración del bote de ${d.full}: ${d.net}, ${d.n} porciones"`}>
+  <defs>
+    <pattern id="${u}p" patternUnits="userSpaceOnUse" width="120" height="120" x="${p*37}" y="${p*23}"><rect width="120" height="120" fill="#FCEF00"/><image href="../assets/new-branding/leopard-tile.svg" width="120" height="120"/></pattern>
+    <linearGradient id="${u}c" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".15" stop-color="#000" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".08"/><stop offset=".82" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="332" rx="108" ry="6" fill="#000" opacity=".16"/>
+  <rect x="22" y="${lidTop}" width="196" height="${t.lid}" fill="#161616"/>
+  <g stroke="#232323" stroke-width="2">${Array.from({length:31},(_,i)=>`<line x1="${26+i*6.2}" y1="${lidTop+3}" x2="${26+i*6.2}" y2="${top-6}"/>`).join('')}</g>
+  <rect x="22" y="${lidTop}" width="196" height="2.5" fill="#2E2E2E"/>
+  <rect x="24" y="${top-4}" width="192" height="4" fill="#050505"/>
+  <rect x="20" y="${top}" width="200" height="${t.H}" fill="#121212"/>
+  <rect x="20" y="${lt}" width="200" height="${Lh}" fill="url(#${u}p)"/>
+  <polygon points="${jag(sTop, sBot)}" fill="#111"/>
+  <text x="120" y="${nameY.toFixed(1)}" text-anchor="middle" ${zf} font-size="${fs}" fill="#111" stroke="#111" stroke-width="${(fs*.15).toFixed(2)}" stroke-linejoin="round">${S}</text>
+  <text x="120" y="${nameY.toFixed(1)}" text-anchor="middle" ${zf} font-size="${fs}" fill="#fff"${a?' data-kern':''}>${spans}</text>
+  ${figs}${small}
+  <rect x="20" y="${lidTop}" width="200" height="${bottom-lidTop}" fill="url(#${u}c)"/>
+</svg>`;
+}
+/* SVG breaks kerning at each tspan; pin accented letters to the unbroken outline layer under them */
+function kernTubs(root=document){
+  root.querySelectorAll('text[data-kern]').forEach(t=>{
+    const ref = t.previousElementSibling;
+    let n = 0; try { n = ref.getComputedTextLength() ? ref.getNumberOfChars() : 0; } catch(e){}
+    if(!n || n!==t.children.length) return;
+    t.setAttribute('text-anchor','start');
+    [...t.children].forEach((ts,i)=>ts.setAttribute('x', ref.getStartPositionOfChar(i).x.toFixed(2)));
+  });
+}
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===================== 1 · tienda tiles ===================== */
+const tilesEl = $('#tiles');
+tilesEl.innerHTML = P.map((p,i)=>`
+  <article class="tile" style="--i:${i}" aria-labelledby="tn${i}">
+    <button class="frame" data-detail="${i}" aria-label="Ver etiqueta completa de ${p.full}">
+      <span class="frame-in">${tub(i,false)}</span><span class="peek">Ver etiqueta</span>
+    </button>
+    <div class="slab"><h3 id="tn${i}" style="margin:0;font:inherit">${zname(i)}<span class="sr"> ${p.flavor}</span></h3>${zflv(i)}</div>
+    <p class="spec"><b>${p.n} porciones</b> · ${p.net} · porción ${p.por} g</p>
+    <p class="fact">${mu(p.fact)}</p>
+    <div class="buy">
+      <p class="price"><b>${money(PRICE)}</b><span>MXN · IVA incluido</span></p>
+      <button class="btn add" data-add="${i}"><span class="lbl-add">Agregar al carrito</span><span class="lbl-ok">Agregado ✓</span></button>
+    </div>
+    <p class="ley">${LEY}</p>
+  </article>`).join('');
+if(!RM) $$('.tile').forEach(t=>t.classList.add('in'));
+
+/* phone carousel dots */
+const dots = $('#dots');
+dots.innerHTML = P.map((p,i)=>`<button aria-label="${p.full}" data-dot="${i}"${i?'':' aria-current="true"'}></button>`).join('');
+dots.addEventListener('click', e=>{ const b = e.target.closest('[data-dot]'); if(!b) return; const t = tilesEl.children[+b.dataset.dot]; tilesEl.scrollTo({left:t.offsetLeft - tilesEl.offsetLeft - parseFloat(getComputedStyle(tilesEl).paddingLeft), behavior:RM?'auto':'smooth'}); });
+tilesEl.addEventListener('scroll', ()=>{ const w = tilesEl.children[0].getBoundingClientRect().width + 12; const k = Math.round(tilesEl.scrollLeft / w); $$('[data-dot]').forEach((d,i)=>d.toggleAttribute('aria-current', i===k)); }, {passive:true});
+
+/* ===================== 2 · tablero ===================== */
+const grid = $('#grid'), ro = $('#ro');
+let cur = {r:0, c:0}, pin = {r:0, c:0};
+function cellHTML(p, c, r){
+  const x = C[c].get(P[r]);
+  if(x.lit) return `<span class="yes"><b>${x.yes}</b><i>${x.d}</i></span>`;
+  if(x.t) return `<span class="t${x.dim?' dim':''}">${x.t}</span>${x.u?`<span class="u">${mu(x.u)}</span>`:''}`;
+  return `<span class="v">${x.v}</span><span class="u">${x.u}</span>`;
+}
+grid.innerHTML =
+  `<div role="row"><div class="corner" role="columnheader"><span>Dato →</span><span>Producto ↓</span></div>${C.map((c,ci)=>`<button class="ch" role="columnheader" data-c="${ci}" tabindex="-1">${c.h}<small>${c.s}</small></button>`).join('')}</div>` +
+  P.map((p,r)=>`<div role="row"><button class="rh" role="rowheader" data-r="${r}" tabindex="-1" aria-label="${p.full}: ver etiqueta completa"><span class="mt">${tub(r,true)}</span><span>${zname(r)}<span class="ps">${subline(r)}</span></span></button>${
+    C.map((c,ci)=>{ const x = c.get(p); return `<div class="cell${x.lit?' lit':''}" role="gridcell" tabindex="${r===0&&ci===0?0:-1}" data-r="${r}" data-c="${ci}" style="--bx:${-ci*41}px;--by:${-r*37}px" aria-label="${p.full}, ${c.h}: ${(x.lit?x.yes+' '+x.d:(x.t||x.v+' '+x.u)).replace(/"/g,'')}">${cellHTML(p,ci,r)}</div>`; }).join('')}</div>`).join('');
+
+const cells = $$('.cell', grid), chs = $$('.ch', grid), rhs = $$('.rh', grid);
+const cellAt = (r,c) => cells[r*C.length + c];
+function cross(r, c){
+  cells.forEach(el=>{ const er=+el.dataset.r, ec=+el.dataset.c; el.classList.toggle('x', er===r || ec===c); el.classList.toggle('hot', er===r && ec===c); });
+  chs.forEach((el,i)=>el.classList.toggle('x', i===c));
+  rhs.forEach((el,i)=>el.classList.toggle('x', i===r));
+  readout(r, c);
+}
+function readout(r, c){
+  const p = P[r], col = C[c], x = col.get(p);
+  const val = x.lit ? `${x.yes}<small>${x.d}</small>` : x.t ? `${x.t}${x.u?`<small>${mu(x.u)}</small>`:''}` : `${x.v}<small>${x.u}</small>`;
+  ro.innerHTML = `<div class="ro-tag"><span>Lectura</span><span>${r+1}·${c+1}</span></div>
+    <div><p class="ro-col">${col.h}</p><p class="ro-def">${col.def}</p></div>
+    <div class="ro-card">${zname(r)}<p class="ro-val">${val}</p><p class="ro-src"><b>En la etiqueta</b>${mu(x.src)}</p></div>
+    <ul class="ro-all" aria-label="${col.h} en los cuatro productos">${P.map((q,k)=>{ const y = col.get(q); return `<li class="${k===r?'on':''}"><span>${q.full}</span><b>${y.lit?y.yes+' · '+y.d:y.t?y.t:y.v+' '+y.u.split(' · ')[0]}</b></li>`; }).join('')}</ul>
+    <div class="ro-foot"><button class="lnk" data-detail="${r}">Ver etiqueta completa →</button>
+    <p class="hint"><kbd>Flechas</kbd> para moverte · <kbd>Enter</kbd> abre la etiqueta</p></div>`;
+  $('[data-ro-row]').textContent = p.full; $('[data-ro-colname]').textContent = col.h;
+}
+function focusCell(r, c){
+  r = Math.max(0, Math.min(P.length-1, r)); c = Math.max(0, Math.min(C.length-1, c));
+  cells.forEach(el=>el.tabIndex = -1);
+  const el = cellAt(r,c); el.tabIndex = 0; el.focus({preventScroll:true});
+  cur = {r,c}; pin = {r,c}; markSel(); cross(r,c);
+}
+function markSel(){ cells.forEach(el=>el.classList.toggle('sel', +el.dataset.r===pin.r && +el.dataset.c===pin.c)); }
+grid.addEventListener('mouseover', e=>{ const el = e.target.closest('.cell'); if(el) cross(+el.dataset.r, +el.dataset.c); const h = e.target.closest('.ch'); if(h) cross(pin.r, +h.dataset.c); const rh = e.target.closest('.rh'); if(rh) cross(+rh.dataset.r, pin.c); });
+grid.addEventListener('mouseleave', ()=>cross(pin.r, pin.c));
+grid.addEventListener('click', e=>{
+  const el = e.target.closest('.cell'); if(el){ focusCell(+el.dataset.r, +el.dataset.c); return; }
+  const h = e.target.closest('.ch'); if(h){ focusCell(pin.r, +h.dataset.c); return; }
+  const rh = e.target.closest('.rh'); if(rh){ openDetail(+rh.dataset.r, rh); }
+});
+grid.addEventListener('focusin', e=>{ const el = e.target.closest('.cell'); if(el && (+el.dataset.r!==cur.r || +el.dataset.c!==cur.c)) focusCell(+el.dataset.r, +el.dataset.c); });
+grid.addEventListener('keydown', e=>{
+  const el = e.target.closest('.cell'); if(!el) return;
+  const r = +el.dataset.r, c = +el.dataset.c;
+  const k = e.key, mv = {ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0]}[k];
+  if(mv){ e.preventDefault(); e.stopPropagation(); focusCell(r+mv[0], c+mv[1]); }
+  else if(k==='Home'){ e.preventDefault(); e.stopPropagation(); focusCell(e.ctrlKey?0:r, 0); }
+  else if(k==='End'){ e.preventDefault(); e.stopPropagation(); focusCell(e.ctrlKey?P.length-1:r, C.length-1); }
+  else if(k==='Enter' || k===' '){ e.preventDefault(); e.stopPropagation(); openDetail(r, el); }
+});
+markSel(); cross(0,0);
+
+/* phone / tablet pattern: one fact at a time, four products */
+const chips = $('#chips'), ind = $('.ind', chips);
+let mi = 0;
+chips.insertAdjacentHTML('beforeend', C.map((c,i)=>`<button class="chip" role="tab" id="chip${i}" aria-selected="${i===0}" aria-controls="mbRows" tabindex="${i?-1:0}" data-ci="${i}">${c.h}</button>`).join(''));
+function mbRender(i, anim){
+  mi = (i + C.length) % C.length;
+  const col = C[mi];
+  $$('.chip', chips).forEach((b,k)=>{ b.setAttribute('aria-selected', k===mi); b.tabIndex = k===mi?0:-1; });
+  const b = $('#chip'+mi);
+  ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`;
+  chips.scrollTo({left: b.offsetLeft - 40, behavior: RM?'auto':'smooth'});
+  $('#mbDef').innerHTML = `<b>${col.h}</b><p>${col.def}</p>`;
+  $('#mbRows').setAttribute('aria-labelledby', 'chip'+mi);
+  $('#mbRows').innerHTML = P.map((p,r)=>{ const x = col.get(p);
+    const v = x.lit ? `<span><span class="v">${x.yes}</span><span class="u">${x.d}</span></span>` : x.t ? `<span class="t${x.dim?' dim':''}">${x.t}</span>${x.u?`<span class="u">${mu(x.u)}</span>`:''}` : `<span class="v">${x.v}</span><span class="u">${x.u}</span>`;
+    return `<button class="mrow${x.lit?' lit':''}${anim?' anim':''}" data-detail="${r}" aria-label="${p.full}, ${col.h}: ${(x.lit?x.yes+' '+x.d:(x.t||x.v+' '+x.u))}. Ver etiqueta completa"><span class="mt">${tub(r,true)}</span><span>${zname(r)}<span class="ps">${subline(r)}</span></span><span class="mv">${v}</span></button>`; }).join('');
+  $('#mbPos').textContent = `${mi+1} / ${C.length}`;
+}
+chips.addEventListener('click', e=>{ const b = e.target.closest('.chip'); if(b) mbRender(+b.dataset.ci, true); });
+chips.addEventListener('keydown', e=>{ const d = {ArrowRight:1, ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); e.stopPropagation(); mbRender(mi+d, true); $('#chip'+mi).focus(); });
+$('#mbPrev').onclick = ()=>mbRender(mi-1, true);
+$('#mbNext').onclick = ()=>mbRender(mi+1, true);
+(()=>{ let x0 = null; const el = $('#mbRows');
+  el.addEventListener('touchstart', e=>{ x0 = e.touches[0].clientX; }, {passive:true});
+  el.addEventListener('touchend', e=>{ if(x0===null) return; const dx = e.changedTouches[0].clientX - x0; if(Math.abs(dx) > 50) mbRender(mi + (dx<0?1:-1), true); x0 = null; });
+})();
+mbRender(0, false);
+
+/* ===================== 3 · cómo prepararlo ===================== */
+const pick = $('#pick'), ind2 = $('.ind2', pick);
+let pi = 0, tmr = null;
+pick.insertAdjacentHTML('beforeend', P.map((p,i)=>`<button class="pk" role="radio" aria-checked="${i===0}" tabindex="${i?-1:0}" data-pi="${i}">${zname(i)}<small>${p.flavor}</small></button>`).join(''));
+function scoopSVG(g){ const h = 8 + g*2.6; return `<svg viewBox="0 0 84 96" aria-hidden="true"><path d="M14 58 Q42 ${58 - h} 70 58 Z" fill="#F1F0EA"/><path d="M10 58h64v6a24 24 0 0 1-24 24h-16a24 24 0 0 1-24-24z" fill="#FCEF00"/><rect x="72" y="60" width="12" height="7" fill="#FCEF00"/></svg>`; }
+function glassSVG(ml){ const lvl = 82 - (ml/300)*66; return `<svg viewBox="0 0 84 96" aria-hidden="true"><path d="M16 10h52l-6 78H22z" fill="none" stroke="#fff" stroke-width="3"/><path d="M${16 + (lvl-10)/78*6} ${lvl}H${68 - (lvl-10)/78*6}L62 88H22z" fill="#FCEF00" opacity=".9"/>${[236,296].map(m=>{const y = 82-(m/300)*66; return `<line x1="70" x2="78" y1="${y}" y2="${y}" stroke="${m===ml?'#FCEF00':'#666'}" stroke-width="2"/>`;}).join('')}</svg>`; }
+function ringSVG(){ return `<svg viewBox="0 0 84 96" aria-hidden="true"><circle cx="42" cy="48" r="32" fill="none" stroke="#333" stroke-width="8"/><circle id="ring" cx="42" cy="48" r="32" fill="none" stroke="#FCEF00" stroke-width="8" stroke-dasharray="201.06" stroke-dashoffset="0" transform="rotate(-90 42 48)"/><text id="ringT" x="42" y="56" text-anchor="middle" font-family="Big Shoulders Display, sans-serif" font-weight="900" font-size="24" fill="#fff">30</text></svg>`; }
+function prepRender(i, anim){
+  pi = i; const p = P[i];
+  $$('.pk', pick).forEach((b,k)=>{ b.setAttribute('aria-checked', k===i); b.tabIndex = k===i?0:-1; });
+  const b = $$('.pk', pick)[i]; ind2.style.width = b.offsetWidth + 'px'; ind2.style.transform = `translateX(${b.offsetLeft - 4}px)`;
+  stopTimer();
+  $('#steps').innerHTML = `
+    <li class="step${anim?' swap':''}"><span class="n">Paso <b>1</b> · mide</span><span class="big">${p.por}<small>g</small></span><span class="ill">${scoopSVG(p.por)}</span><p><b>Un scoop</b> de ${p.full}: ${p.por} g de polvo.</p></li>
+    <li class="step${anim?' swap':''}"><span class="n">Paso <b>2</b> · agrega</span><span class="big">${p.ml}<small>ml</small></span><span class="ill">${glassSVG(p.ml)}</span><p><b>${p.ml} ml (${p.oz})</b> de agua fría o la bebida de tu preferencia.</p></li>
+    <li class="step has-go${anim?' swap':''}"><span class="n">Paso <b>3</b> · agita</span><span class="big">30<small>s</small></span><span class="ill">${ringSVG()}</span><p><b>Agita 30 segundos</b> con el shaker bien cerrado.</p><span class="timer"><button class="go" id="go">Contar 30 s</button></span></li>`;
+  $('#notes').innerHTML = `
+    <div class="note${p.warn?' warn':''}"><b>${p.warn?'Contiene sodio':'Ten en cuenta'}</b>${p.warn || p.note}</div>
+    <div class="note"><b>Guárdalo</b>Manténgase en un lugar fresco y seco, con la tapa bien cerrada. No se deje al alcance de los niños.</div>`;
+  $('#modo').innerHTML = `<b>Modo de empleo (${p.full}):</b> ${p.prep}${p.freq?' '+p.freq:''}${p.warn?' '+p.note:''}`;
+  $('#go').onclick = toggleTimer;
+}
+function stopTimer(){ if(tmr){ clearInterval(tmr); tmr = null; } }
+function toggleTimer(){
+  const btn = $('#go'), ring = $('#ring'), txt = $('#ringT');
+  if(tmr){ stopTimer(); btn.textContent = 'Contar 30 s'; ring.style.transition='none'; ring.style.strokeDashoffset = 0; txt.textContent = '30'; return; }
+  let s = 30; const t0 = Date.now(); btn.textContent = 'Detener';
+  ring.style.transition = RM ? 'none' : 'stroke-dashoffset 1s linear';
+  tmr = setInterval(()=>{ s = Math.max(0, 30 - Math.floor((Date.now()-t0)/1000)); txt.textContent = s; ring.style.strokeDashoffset = (201.06 * (30-s)/30).toFixed(2);
+    if(s===0){ stopTimer(); btn.textContent = 'Listo · otra vez'; } }, 250);
+}
+pick.addEventListener('click', e=>{ const b = e.target.closest('.pk'); if(b) prepRender(+b.dataset.pi, true); });
+pick.addEventListener('keydown', e=>{ const d = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key]; if(!d) return; e.preventDefault(); e.stopPropagation(); const n = (pi + d + P.length) % P.length; prepRender(n, true); $$('.pk', pick)[n].focus(); });
+prepRender(0, false);
+
+/* FAQ: one open at a time */
+$$('.faq details').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) $$('.faq details').forEach(o=>{ if(o!==d) o.open = false; }); }));
+
+/* ===================== drawers ===================== */
+const scrim = $('#scrim');
+let openEl = null, lastFocus = null;
+function openDrawer(el, from){
+  if(openEl && openEl!==el) closeDrawer(true);
+  lastFocus = from || document.activeElement; openEl = el;
+  el.classList.add('on'); scrim.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  setTimeout(()=>{ const f = $('[data-close]', el); f && f.focus(); }, 30);
+}
+function closeDrawer(silent){
+  if(!openEl) return;
+  openEl.classList.remove('on'); openEl = null;
+  if(!silent){ scrim.classList.remove('on'); document.documentElement.style.overflow = ''; lastFocus && lastFocus.focus && lastFocus.focus({preventScroll:true}); }
+}
+scrim.addEventListener('click', ()=>closeDrawer());
+$$('[data-close]').forEach(b=>b.addEventListener('click', ()=>closeDrawer()));
+document.addEventListener('keydown', e=>{
+  if(!openEl) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeDrawer(); return; }
+  if(e.key==='Tab'){ const f = $$('a[href],button:not([disabled]),[tabindex="0"]', openEl).filter(x=>x.offsetParent!==null && x.getAttribute('aria-disabled')!=='true');
+    if(!f.length) return; const a = f[0], z = f[f.length-1];
+    if(e.shiftKey && document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement===z){ e.preventDefault(); a.focus(); } }
+});
+
+/* product detail (full label) */
+function openDetail(i, from){
+  const p = P[i];
+  $('#det-title').textContent = 'Etiqueta completa · ' + p.full;
+  $('#det').innerHTML = `
+    <div class="det-l">
+      <div class="nl" role="region" aria-label="Información nutrimental de ${p.full}">
+        <h3>Información nutrimental</h3>
+        <p class="pr"><span>Tamaño de la porción</span><span>${p.por} g (1 scoop)</span></p>
+        <p class="pr"><span>Porciones por envase</span><span>${p.n}</span></p>
+        <table><thead><tr><th scope="col">&nbsp;</th><th scope="col">Por porción</th><th scope="col">Por 100 g</th></tr></thead>
+        <tbody>${p.nt.rows.map((r,k)=>`<tr${k===p.nt.sep?' class="sep"':''}><td>${r[0]}</td><td>${mu(r[1])}</td><td>${mu(r[2])}</td></tr>`).join('')}</tbody></table>
+        ${p.nt.foot?`<p class="nf">${p.nt.foot}</p>`:''}
+      </div>
+      <p class="gmp"><i>GMP</i>Fabricado en instalación con certificación GMP · Hecho en México para Perfect Genlabs de México S.A. de C.V.</p>
+    </div>
+    <div class="det-r">
+      <div><span class="det-tub">${tub(i,false)}</span>${zname(i)} ${zflv(i)}<p class="den">${p.den} · ${p.net} · ${p.n} porciones</p></div>
+      <div class="buy">
+        <p class="price"><b>${money(PRICE)}</b><span>MXN · IVA incluido · envío gratis al comprar 2</span></p>
+        <button class="btn add" data-add="${i}"><span class="lbl-add">Agregar al carrito</span><span class="lbl-ok">Agregado ✓</span></button>
+      </div>
+      <p class="ley">${LEY}</p>
+      <div class="blk"><h3>Modo de empleo</h3><p>${p.prep}${p.freq?' '+p.freq:''}</p></div>
+      <div class="blk"><h3>Ingredientes</h3><p>${p.ing}</p></div>
+      <div class="blk"><h3>Precauciones</h3>${p.warn?`<p class="warnline">${p.warn}</p>`:''}${PREC.map(t=>`<p>${t}</p>`).join('')}</div>
+    </div>`;
+  kernTubs($('#det'));
+  syncAddButtons();
+  openDrawer($('#detail'), from);
+}
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-detail]'); if(b && !b.closest('.grid')) openDetail(+b.dataset.detail, b); });
+
+/* ===================== cart (in memory only) ===================== */
+const cart = new Map();
+const qtyTotal = () => [...cart.values()].reduce((a,b)=>a+b, 0);
+function shipMsg(n){ return n>=2 ? '¡Tu envío es gratis!' : n===1 ? 'Te falta 1 producto para el envío gratis.' : 'Envío gratis al comprar 2 productos.'; }
+function addItem(i, btn){
+  cart.set(i, (cart.get(i)||0) + 1); renderCart();
+  const cb = $('#cartBtn'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
+  $('#live').textContent = `${P[i].full} agregado al carrito. ${shipMsg(qtyTotal())}`;
+  if(btn){ btn.classList.add('ok'); setTimeout(()=>btn.classList.remove('ok'), 1400); }
+}
+function setQty(i, q){ if(q<=0) cart.delete(i); else cart.set(i, q); renderCart(); }
+function syncAddButtons(){}
+function renderCart(){
+  const n = qtyTotal(), sub = n*PRICE, ship = n===0 ? 0 : n>=2 ? 0 : SHIP, tot = sub + ship;
+  $$('[data-count]').forEach(e=>e.textContent = n);
+  $$('[data-ship-msg]').forEach(e=>{ e.textContent = n===0 && e.closest('.ship') ? 'Con 1 producto, el envío cuesta $150 MXN.' : shipMsg(n); e.classList.toggle('free', n>=2); });
+  $$('.ship-slots i').forEach((s,k)=>s.classList.toggle('on', k < n));
+  $('#bar').style.width = Math.min(100, n*50) + '%';
+  $('[data-mbar-t]').textContent = n ? `${n} ${n===1?'producto':'productos'} · ${money(tot)}` : 'Carrito vacío';
+  const lines = $('#lines');
+  lines.innerHTML = n ? [...cart.entries()].map(([i,q])=>`
+    <div class="cl"><span class="mt">${tub(i,true)}</span>
+      <div>${zname(i)}<span class="ps">${subline(i)} · ${money(PRICE)} c/u</span><button class="rm" data-rm="${i}">Quitar</button></div>
+      <div class="rt"><span class="lp">${money(q*PRICE)}</span><span class="qty"><button data-q="${i}" data-d="-1" aria-label="Quitar uno de ${P[i].full}">−</button><output aria-label="Cantidad de ${P[i].full}">${q}</output><button data-q="${i}" data-d="1" aria-label="Agregar uno de ${P[i].full}">+</button></span></div>
+    </div>`).join('')
+    : `<div class="empty"><b>Tu carrito está vacío</b>Agrega un producto desde la tienda. Con 2 productos, el envío es gratis.<br><br><button class="lnk" data-jump-close="#tienda">Ir a la tienda →</button></div>`;
+  $('#sum').innerHTML = n ? `<dt>Subtotal</dt><dd>${money(sub)}</dd><dt>Envío</dt><dd>${ship ? money(ship) : 'Gratis'}</dd><dt class="tot">Total</dt><dd class="tot">${money(tot)} MXN</dd><dt style="grid-column:1/-1;font-size:12px;color:var(--mute);font-weight:700">IVA incluido</dt>` : '';
+  const wa = $('#wa');
+  if(n){
+    const txt = ['Hola, quiero hacer este pedido:', ...[...cart.entries()].map(([i,q])=>`- ${q} × ${P[i].full} (${money(q*PRICE)})`),
+      `Subtotal: ${money(sub)}`, `Envío: ${ship ? money(ship) : 'gratis'}`, `Total: ${money(tot)} MXN (IVA incluido)`].join('\n');
+    wa.href = 'https://api.whatsapp.com/send?phone=5218180124362&text=' + encodeURIComponent(txt); wa.removeAttribute('aria-disabled');
+  } else { wa.href = '#'; wa.setAttribute('aria-disabled','true'); }
+}
+document.addEventListener('click', e=>{
+  const a = e.target.closest('[data-add]'); if(a){ addItem(+a.dataset.add, a); return; }
+  const q = e.target.closest('[data-q]'); if(q){ const i = +q.dataset.q; setQty(i, (cart.get(i)||0) + +q.dataset.d); return; }
+  const r = e.target.closest('[data-rm]'); if(r){ setQty(+r.dataset.rm, 0); return; }
+  if(e.target.closest('[data-open-cart]') || e.target.closest('#cartBtn')){ openDrawer($('#cart'), e.target.closest('button')); return; }
+  const j = e.target.closest('[data-jump-close]'); if(j){ closeDrawer(); jump(j.dataset.jumpClose); }
+});
+renderCart();
+
+/* ===================== sticky nav: jump from anywhere, header-aware ===================== */
+const top_ = $('#top');
+function hh(){ return top_.getBoundingClientRect().height; }
+function setHH(){ document.documentElement.style.setProperty('--hh', Math.round(hh()) + 'px'); }
+new ResizeObserver(setHH).observe(top_); setHH();
+function jump(sel){
+  const el = $(sel); if(!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - hh() + 1;
+  window.scrollTo({top: Math.max(0, y), behavior: RM ? 'auto' : 'smooth'});
+  if(sel !== '#tienda') el.setAttribute('tabindex','-1');
+  setTimeout(()=>el.focus({preventScroll:true}), RM ? 0 : 450);
+}
+$$('[data-jump]').forEach(a=>a.addEventListener('click', e=>{ e.preventDefault(); jump(a.getAttribute('href')); }));
+const navLinks = $$('.nav a');
+const targets = navLinks.map(a=>$(a.getAttribute('href')));
+function spy(){
+  const line = hh() + 40; let k = 0;
+  targets.forEach((t,i)=>{ if(t.getBoundingClientRect().top <= line) k = i; });
+  if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) k = targets.length - 1;
+  navLinks.forEach((a,i)=>a.setAttribute('aria-current', i===k ? 'true' : 'false'));
+}
+addEventListener('scroll', spy, {passive:true}); spy();
+
+/* re-measure sliding indicators and tub kerning after fonts load / resize */
+function remeasure(){ mbRender(mi, false); const b = $$('.pk', pick)[pi]; ind2.style.width = b.offsetWidth + 'px'; ind2.style.transform = `translateX(${b.offsetLeft - 4}px)`; kernTubs(); }
+document.fonts && document.fonts.ready.then(remeasure);
+let rz; addEventListener('resize', ()=>{ clearTimeout(rz); rz = setTimeout(remeasure, 120); });
+kernTubs();
+</script>
+</body>
+</html>
