@@ -20,7 +20,12 @@ export const Route = createRootRoute({
       { rel: 'stylesheet', href: fonts },
       { rel: 'preload', href: '/fonts/tina.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: appCss },
-      { rel: 'icon', href: '/brand/logo.png', type: 'image/png' },
+      /* the favicon set from perfectgenlabs.com.mx */
+      { rel: 'icon', href: '/favicon/favicon-16x16.png', type: 'image/png', sizes: '16x16' },
+      { rel: 'icon', href: '/favicon/favicon-32x32.png', type: 'image/png', sizes: '32x32' },
+      { rel: 'icon', href: '/favicon/favicon-96x96.png', type: 'image/png', sizes: '96x96' },
+      { rel: 'icon', href: '/favicon/android-icon-192x192.png', type: 'image/png', sizes: '192x192' },
+      { rel: 'apple-touch-icon', href: '/favicon/apple-icon-180x180.png', sizes: '180x180' },
     ],
   }),
   shellComponent: RootDocument,
