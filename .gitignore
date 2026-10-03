@@ -12,6 +12,8 @@ dist-ssr
 .output
 .vinxi
 __unconfig*
+# copy-compliance reports (pnpm check:copy)
+.cumplimiento/
 __pycache__/
 *.pyc
 

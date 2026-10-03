@@ -8,12 +8,32 @@ pnpm install
 pnpm dev         # http://localhost:3000
 pnpm build       # production build → .output/
 pnpm typecheck
+pnpm check:copy  # copy-compliance check of a running server (default http://localhost:3000/)
+```
+
+### Copy compliance (`pnpm check:copy`)
+`scripts/revisar-copy.py` renders a page in headless Chrome (installed Google Chrome; override the path with `CHROME=…`) and
+scans its text, `alt`/`aria-label`/meta description and the strings in its JavaScript (drawers, cart and toast copy) for the
+claims the legal research forbids. It also checks the required items: the leyenda near every price, precautions, IVA, free
+shipping, address, phone (`tel:+528180124362`), WhatsApp number and privacy link. It exits 1 on any error; warnings are
+gray-zone wording to justify. Run it against a dev or preview server:
+
+```bash
+pnpm dev                                   # or: pnpm build && pnpm preview
+pnpm check:copy http://localhost:3000/     # report in .cumplimiento/
 ```
 
 ## Structure
 | Path | What |
 |---|---|
-| `src/routes/` | File-based routes (`__root.tsx` = document shell, `index.tsx` = home) |
+| `src/routes/` | File-based routes (`__root.tsx` = document shell, `index.tsx` = home: loader shuffles the product order) |
+| `src/data/` | Single source of truth: `productos.ts` (label data, images), `negocio.ts` (price, shipping, contact), section copy |
+| `src/sections/` | Homepage sections in page order (Header, Tienda, Tablero, Etiqueta, Ingredientes, Preparar, Preguntas/Contacto, Footer) |
+| `src/drawers/` | Cart and "Ver etiqueta" drawers, toast; `lector/` = the 3D label reader (three.js, loaded on first open) |
+| `src/state/` | Product order, in-memory cart, drawer/toast state |
+| `src/components/` | Shared pieces: product name (PGL Tina), buy button, leyenda, small tub, `ui.module.css` |
+| `public/botes/` | Tub renders: card stills, mini crops, turntable frames, label-reader textures and panels |
+| `scripts/revisar-copy.py` | Copy-compliance checker (`pnpm check:copy`) |
 | `src/styles/tokens.css` | Design tokens: colours, fonts, leopard layers |
 | `src/styles/base.css` | Reset, base typography, the required legal notice (`.leyenda`) |
 | `*.module.css` | Component styles (CSS Modules), next to the component |
