@@ -20,7 +20,8 @@ export const TEL_HREF = 'tel:+528180124362'
 export const WHATSAPP = 'https://wa.me/528180124362'
 export const CORREO = 'ventas@perfectgenlabs.com.mx'
 export const FACEBOOK = { href: 'https://www.facebook.com/PerfectGenlabs', texto: 'Facebook /PerfectGenlabs' }
-export const AVISO_PRIVACIDAD = 'https://perfectgenlabs.com.mx/aviso-privacidad.html'
+/** Hosted in this app (src/routes/aviso-privacidad.tsx); the old site's page tracked visitors without consent. */
+export const AVISO_PRIVACIDAD = '/aviso-privacidad'
 export const PERMISO_COFEPRIS = '[en trámite]'
 
 /** Brand line with the founder placeholder (a fact about the team, never an endorsement). */
