@@ -4,16 +4,22 @@ import { MENSAJE_PREGUNTA, waLink } from '#/data/negocio'
 import { PREGUNTAS, respuestaDe } from '#/data/preguntas'
 import { SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
+import { useMedia } from '#/lib/movimiento'
 import { useOrden } from '#/state/orden'
 import ui from '#/components/ui.module.css'
 import s from './PreguntasMovil.module.css'
 
 const LISTA = PREGUNTAS.filter((q) => q.solo !== 'escritorio')
 
+/** The tablet range of PreguntasMovil.module.css, where every answer shows as a card. */
+const TABLETA = '(min-width: 761px) and (max-width: 1023px)'
+
 /** Preguntas (tablet/phone): question list + answer panel, nothing opens or closes. Tablets show every answer as a card.
-    Each question is a disclosure button for its answer (a tablist can't hold its panels, and these live inside each item). */
+    On phones each question is a disclosure button for its answer (a tablist can't hold its panels, and these live inside
+    each item). On tablets nothing is hidden, so the questions are plain headings. */
 export function PreguntasMovil() {
   const orden = useOrden()
+  const tableta = useMedia(TABLETA)
   const [sel, setSel] = useState(0)
   const botones = useRef<Array<HTMLButtonElement | null>>([])
   const elegir = (k: number, foco = false) => {
@@ -38,19 +44,25 @@ export function PreguntasMovil() {
               const sig = LISTA[(k + 1) % LISTA.length]
               return (
                 <li className={cx(s.item, k === sel && s.on)} key={q.id}>
-                  <button
-                    ref={(el) => {
-                      botones.current[k] = el
-                    }}
-                    type="button"
-                    className={s.q}
-                    id={`q-${q.id}`}
-                    aria-controls={`a-${q.id}`}
-                    aria-expanded={k === sel}
-                    onClick={() => elegir(k)}
-                  >
-                    {q.pregunta}
-                  </button>
+                  {tableta ? (
+                    <h3 className={s.q} id={`q-${q.id}`}>
+                      {q.pregunta}
+                    </h3>
+                  ) : (
+                    <button
+                      ref={(el) => {
+                        botones.current[k] = el
+                      }}
+                      type="button"
+                      className={s.q}
+                      id={`q-${q.id}`}
+                      aria-controls={`a-${q.id}`}
+                      aria-expanded={k === sel}
+                      onClick={() => elegir(k)}
+                    >
+                      {q.pregunta}
+                    </button>
+                  )}
                   <div className={s.a} id={`a-${q.id}`}>
                     <span className={s.qn}>{q.tema}</span>
                     {respuestaDe(q, orden)}

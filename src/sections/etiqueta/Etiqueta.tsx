@@ -29,7 +29,8 @@ function nombreFila(nombre: string) {
   )
 }
 
-/** A label line that explains itself on hover, focus, click, Enter or Space. */
+/** A label line that explains itself on hover, focus, click, Enter or Space. Its accessible name is the line's own text
+    (an aria-label would hide it from screen readers); what it does is the shared description under the label. */
 function Ann({
   id,
   actual,
@@ -50,7 +51,8 @@ function Ann({
       data-tag={term.etiqueta}
       tabIndex={0}
       role="button"
-      aria-label={`Explicar: ${term.etiqueta}`}
+      aria-pressed={actual === id}
+      aria-describedby="lx-ayuda"
       onMouseEnter={() => elegir(id, true)}
       onFocus={() => elegir(id)}
       onClick={() => elegir(id)}
@@ -149,6 +151,9 @@ export function Etiqueta() {
               <span>Caducidad: impresa en el envase</span>
             </Ann>
           </div>
+          <p id="lx-ayuda" className="sr-only">
+            Explica esta línea de la etiqueta
+          </p>
         </div>
         <div className={s.side}>
           <div>

@@ -52,7 +52,10 @@ function sinWebGL() {
   if (menosMovimiento() || new URLSearchParams(location.search).has('nogl')) return true
   try {
     const c = document.createElement('canvas')
-    return !(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = c.getContext('webgl2') ?? c.getContext('webgl')
+    /* only a probe: hand the context back now, browsers cap how many can be alive */
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return !gl
   } catch {
     return true
   }
