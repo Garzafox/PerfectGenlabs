@@ -117,8 +117,8 @@ export function CartDrawer() {
             <p className={s.xsH} id="xs-h">
               {n === 0
                 ? `Elige tus productos · envío gratis al comprar ${ENVIO_GRATIS_DESDE}`
-                : n === ENVIO_GRATIS_DESDE - 1
-                  ? 'Agrega 1 más y tu envío es gratis'
+                : n < ENVIO_GRATIS_DESDE
+                  ? `Agrega ${ENVIO_GRATIS_DESDE - n} más y tu envío es gratis`
                   : 'Agrega otro producto'}
             </p>
             <ul aria-labelledby="xs-h">

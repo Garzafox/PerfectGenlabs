@@ -13,29 +13,33 @@
   border: 2px solid #333;
   --snap: cubic-bezier(0.3, 1.35, 0.5, 1);
 }
-/* sized and placed from the selected index (no measuring): one row of four, or 2 × 2 on phones */
+/* sized and placed from the selected index (no measuring): one row of four, or 2 × 2 on phones.
+   A hollow leopard ring drawn above the options, so the grid lines between them can't cut through it */
 .ind {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   top: -2px;
   left: 0;
   width: 25%;
   height: calc(100% + 4px);
+  padding: 5px;
+  pointer-events: none;
   transform: translateX(calc(var(--c4) * 100%));
   background:
     var(--leo-spots) 0 0 / 320px,
     var(--leo-wrap) 0 0 / 320px,
     var(--foil);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
   transition:
     transform 460ms var(--snap),
     width 460ms var(--snap),
     height 460ms var(--snap);
-}
-.ind::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  background: var(--ink);
 }
 .opt {
   position: relative;

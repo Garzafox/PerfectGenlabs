@@ -37,7 +37,7 @@ export const Route = createFileRoute('/')({
       {
         name: 'description',
         content:
-          'Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry: suplementos alimenticios en polvo hechos en México. Precio total con IVA en cada producto. Envío gratis al comprar 2 productos.',
+          'Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry: suplementos alimenticios en polvo hechos en México. Precio total con IVA en cada producto. Envío gratis al comprar 3 productos.',
       },
     ],
   }),

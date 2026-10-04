@@ -3,7 +3,7 @@ import { cx } from '#/lib/cx'
 import { useCarrito } from '#/state/carrito'
 import s from './EnvioBlock.module.css'
 
-/** "Envío gratis al comprar 2 productos": two slots fill with leopard as the cart fills. */
+/** "Envío gratis al comprar N productos": one slot per product fills with leopard as the cart fills. */
 export function EnvioBlock() {
   const { n } = useCarrito()
   return (
