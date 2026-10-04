@@ -44,6 +44,13 @@
   letter-spacing: 0.02em;
   color: var(--y);
 }
+.aviso h3 {
+  margin: 24px 0 8px;
+  font: 800 17px/1.2 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--w);
+}
 .aviso p + p,
 .aviso p + ul,
 .aviso p + ol,

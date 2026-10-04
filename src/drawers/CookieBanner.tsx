@@ -1,27 +1,77 @@
+import { useState } from 'react'
 import { AVISO_PRIVACIDAD } from '#/data/negocio'
-import { elegirCookies, useBannerCookies } from '#/lib/analytics'
+import type { Consentimiento } from '#/lib/analytics'
+import { cookiesElegidas, elegirCookies, useBannerCookies } from '#/lib/analytics'
 import s from './CookieBanner.module.css'
 
-/** Analytics consent. Not modal: the page stays usable, and nothing is tracked with cookies until "Aceptar". */
+const TODO: Consentimiento = { medicion: true, publicidad: true }
+const NADA: Consentimiento = { medicion: false, publicidad: false }
+
+const OPCIONES: Array<{ clave: keyof Consentimiento; titulo: string; texto: string }> = [
+  { clave: 'medicion', titulo: 'Medición', texto: 'Google Analytics: cuántas personas visitan el sitio y qué secciones consultan.' },
+  {
+    clave: 'publicidad',
+    titulo: 'Publicidad',
+    texto: 'Google Ads: saber si nuestros anuncios traen pedidos y mostrarte anuncios de Perfect Genlabs en Google.',
+  },
+]
+
+/** Cookie consent, per purpose. Not modal: the page stays usable, and nothing is stored in cookies until accepted.
+    A first visit sees the short version (Rechazar / Aceptar, or "elegir cuáles"); the footer link opens the checkboxes. */
 export function CookieBanner() {
-  if (!useBannerCookies()) return null
+  const estado = useBannerCookies()
+  if (estado === 'oculto') return null
+  return <Banner reabierto={estado === 'reabierto'} />
+}
+
+/* Mounted on every opening, so the checkboxes start from the stored choice. */
+function Banner({ reabierto }: { reabierto: boolean }) {
+  const [detalle, setDetalle] = useState(reabierto)
+  const [eleccion, setEleccion] = useState(cookiesElegidas)
+  const aviso = (
+    <a href={AVISO_PRIVACIDAD} target="_blank" rel="noopener">
+      Aviso de privacidad
+    </a>
+  )
   return (
     <section className={s.banner} aria-label="Cookies">
       <p className={s.txt}>
         <b>Cookies</b>
-        Usamos cookies de Google Analytics para saber cuántas personas visitan el sitio y qué secciones consultan. Solo se activan si
-        aceptas. Más detalles en el{' '}
-        <a href={AVISO_PRIVACIDAD} target="_blank" rel="noopener">
-          Aviso de privacidad
-        </a>
-        .
+        {detalle ? (
+          <>Elige qué cookies de Google aceptas; puedes cambiarlo cuando quieras. Más detalles en el {aviso}.</>
+        ) : (
+          <>
+            Usamos cookies de Google para medir las visitas al sitio y nuestros anuncios. Solo se activan si aceptas. Puedes{' '}
+            <button type="button" className={s.enlace} onClick={() => setDetalle(true)}>
+              elegir cuáles
+            </button>
+            . Más detalles en el {aviso}.
+          </>
+        )}
       </p>
+      {detalle && (
+        <div className={s.opciones}>
+          {OPCIONES.map((o) => (
+            <label key={o.clave} className={s.opcion}>
+              <input
+                type="checkbox"
+                checked={eleccion[o.clave]}
+                onChange={(e) => setEleccion({ ...eleccion, [o.clave]: e.target.checked })}
+              />
+              <span>
+                <b>{o.titulo}</b>
+                {o.texto}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
       <div className={s.btns}>
-        <button type="button" className={s.no} onClick={() => elegirCookies('no')}>
+        <button type="button" className={s.no} onClick={() => elegirCookies(NADA)}>
           Rechazar
         </button>
-        <button type="button" className={s.si} onClick={() => elegirCookies('si')}>
-          Aceptar
+        <button type="button" className={s.si} onClick={() => elegirCookies(detalle ? eleccion : TODO)}>
+          {detalle ? 'Guardar' : 'Aceptar'}
         </button>
       </div>
     </section>
