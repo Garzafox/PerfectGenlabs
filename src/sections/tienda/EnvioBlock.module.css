@@ -36,8 +36,8 @@
 }
 .slots i.on {
   background:
-    var(--leo-spots) 0 0 / 80px,
-    var(--leo-wrap) 0 0 / 80px,
+    url('/brand/leopard-spots.svg') 0 0 / 80px,
+    url('/brand/leopard-wrap.svg') 0 0 / 80px,
     var(--foil);
 }
 .msg {

@@ -216,8 +216,8 @@
 }
 .cell.lit {
   background:
-    var(--leo-spots) var(--bx, 0) var(--by, 0) / 170px,
-    var(--leo-wrap) var(--bx, 0) var(--by, 0) / 170px,
+    url('/brand/leopard-spots.svg') var(--bx, 0) var(--by, 0) / 170px,
+    url('/brand/leopard-wrap.svg') var(--bx, 0) var(--by, 0) / 170px,
     var(--foil);
 }
 .yes {

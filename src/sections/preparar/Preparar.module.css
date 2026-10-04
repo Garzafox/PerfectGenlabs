@@ -27,8 +27,8 @@
   pointer-events: none;
   transform: translateX(calc(var(--c4) * 100%));
   background:
-    var(--leo-spots) 0 0 / 320px,
-    var(--leo-wrap) 0 0 / 320px,
+    url('/brand/leopard-spots.svg') 0 0 / 320px,
+    url('/brand/leopard-wrap.svg') 0 0 / 320px,
     var(--foil);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
