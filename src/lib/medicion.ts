@@ -40,8 +40,12 @@ export function alCambiarCarrito(id: ProductoId, delta: number) {
 /** The cart drawer opened. */
 export const alVerCarrito = (p: Pedido) => evento('view_cart', paramsGa(p))
 
-/** A product's label drawer opened. */
-export const alVerProducto = (id: ProductoId) => evento('view_item', paramsGa(pedido(una(id, 1))))
+/** Where a product was seen: its page loaded, or its label drawer (the 3D reader) opened, on any page. */
+export type OrigenVista = 'pagina' | 'etiqueta'
+
+/** A product seen, with `origen` saying how. A visitor who opens a product's page and then its label sends two, so
+    "items viewed" counts both; filter on `origen` (a GA4 custom dimension) to count either one, say how many open the label. */
+export const alVerProducto = (id: ProductoId, origen: OrigenVista) => evento('view_item', { ...paramsGa(pedido(una(id, 1))), origen })
 
 /** The WhatsApp order button. */
 export const alPedir = (p: Pedido) => evento('begin_checkout', paramsGa(p))

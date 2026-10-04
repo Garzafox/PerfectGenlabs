@@ -27,7 +27,7 @@ export function LabelDrawer() {
   useEffect(() => {
     if (!abierto) return
     det.current?.scrollTo(0, 0)
-    if (detalle) alVerProducto(detalle)
+    if (detalle) alVerProducto(detalle, 'etiqueta')
   }, [abierto, detalle])
 
   return (
