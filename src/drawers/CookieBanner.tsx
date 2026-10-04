@@ -41,7 +41,8 @@ function Banner({ reabierto }: { reabierto: boolean }) {
           <>Elige qué cookies de Google aceptas; puedes cambiarlo cuando quieras. Más detalles en el {aviso}.</>
         ) : (
           <>
-            Usamos cookies de Google para medir las visitas al sitio y nuestros anuncios. Solo se activan si aceptas. Puedes{' '}
+            Usamos cookies de Google para medir las visitas al sitio y nuestros anuncios. No guardamos ninguna hasta que aceptes;
+            mientras tanto, solo enviamos avisos de visita sin cookies ni identificadores. Puedes{' '}
             <button type="button" className={s.enlace} onClick={() => setDetalle(true)}>
               elegir cuáles
             </button>
