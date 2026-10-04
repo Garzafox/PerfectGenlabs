@@ -2,9 +2,10 @@
    announcement and the cart-count "pop". Also the one place that adds to the cart (agregar), so every add button behaves alike. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { mensajeEnvio, productos } from '#/data/negocio'
+import { mensajeEnvio, PRECIO, productos } from '#/data/negocio'
 import type { ProductoId } from '#/data/productos'
 import { PRODUCTO } from '#/data/productos'
+import { evento, itemGa } from '#/lib/analytics'
 import { useCarrito } from './carrito'
 
 export type Cajon = 'carrito' | 'etiqueta'
@@ -71,9 +72,20 @@ export function UiProvider({ children }: { children: ReactNode }) {
     },
     [ocultarAviso],
   )
-  const abrirCarrito = useCallback((desde?: HTMLElement | null) => abrir('carrito', desde), [abrir])
+  const lineasRef = useRef(carrito.lineas)
+  lineasRef.current = carrito.lineas
+  const abrirCarrito = useCallback(
+    (desde?: HTMLElement | null) => {
+      const lineas = lineasRef.current
+      const value = lineas.reduce((a, l) => a + l.cantidad * PRECIO, 0)
+      evento('view_cart', { currency: 'MXN', value, items: lineas.map((l) => itemGa(l.id, l.cantidad)) })
+      abrir('carrito', desde)
+    },
+    [abrir],
+  )
   const abrirEtiqueta = useCallback(
     (id: ProductoId, desde?: HTMLElement | null) => {
+      evento('view_item', { currency: 'MXN', value: PRECIO, items: [itemGa(id, 1)] })
       setDetalle(id)
       abrir('etiqueta', desde)
     },

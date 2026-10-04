@@ -6,6 +6,7 @@ import { Scrim } from '#/drawers/Drawer'
 import { LabelDrawer } from '#/drawers/LabelDrawer'
 import { Toast } from '#/drawers/Toast'
 import { PRODUCTO } from '#/data/productos'
+import { useEventosContacto } from '#/lib/analytics'
 import { ordenProductos, validarBusqueda } from '#/lib/orden'
 import { SECCION } from '#/lib/secciones'
 import { Etiqueta } from '#/sections/etiqueta/Etiqueta'
@@ -46,6 +47,7 @@ export const Route = createFileRoute('/')({
 function Inicio() {
   const { orden } = Route.useLoaderData()
   const productos = useMemo(() => orden.map((id) => PRODUCTO[id]), [orden])
+  useEventosContacto()
   return (
     <OrdenProvider value={productos}>
       <CarritoProvider>

@@ -2,7 +2,10 @@
    Staging and production run the same image, so the gate is the hostname at runtime: only the production domains load the
    tag, and staging/localhost visits never reach the reports. Until the visitor accepts, analytics_storage stays denied: GA
    sets no cookies and only sends cookieless pings. The choice is kept in localStorage and the banner reads it client-side. */
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { PRECIO } from '#/data/negocio'
+import type { ProductoId } from '#/data/productos'
+import { PRODUCTO } from '#/data/productos'
 
 export const GA_ID = 'G-EZWT7H1DXN'
 
@@ -110,4 +113,47 @@ export function useBannerCookies() {
     visible,
     () => false,
   )
+}
+
+/* Events. GA4's recommended ecommerce names, so its ecommerce reports fill in. No-ops off production (no gtag). */
+
+/** One cart line as a GA4 item. */
+export const itemGa = (id: ProductoId, cantidad: number) => ({
+  item_id: id,
+  item_name: PRODUCTO[id].completo,
+  price: PRECIO,
+  quantity: cantidad,
+})
+
+/** add_to_cart, remove_from_cart, view_item, view_cart, begin_checkout, contact … */
+export function evento(nombre: string, params: Record<string, unknown> = {}) {
+  window.gtag?.('event', nombre, params)
+}
+
+/** Event for a cart change of `delta` units of one product (positive adds, negative removes). */
+export function eventoCarrito(id: ProductoId, delta: number) {
+  if (!delta) return
+  const n = Math.abs(delta)
+  evento(delta > 0 ? 'add_to_cart' : 'remove_from_cart', { currency: 'MXN', value: n * PRECIO, items: [itemGa(id, n)] })
+}
+
+const METODO: Array<[test: (href: string) => boolean, metodo: string]> = [
+  [(h) => h.startsWith('tel:'), 'telefono'],
+  [(h) => h.startsWith('mailto:'), 'correo'],
+  [(h) => h.includes('wa.me/'), 'whatsapp'],
+]
+
+/** `contact` for every phone, email and WhatsApp link on the page, wherever it is. The order button (`data-pedido`) is begin_checkout instead. */
+export function useEventosContacto() {
+  useEffect(() => {
+    const clic = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href]')
+      if (!a || a.hasAttribute('data-pedido')) return
+      const href = a.getAttribute('href') ?? ''
+      const m = METODO.find(([t]) => t(href))
+      if (m) evento('contact', { method: m[1] })
+    }
+    document.addEventListener('click', clic, true)
+    return () => document.removeEventListener('click', clic, true)
+  }, [])
 }
