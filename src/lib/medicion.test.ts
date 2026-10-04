@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PRECIO } from '#/data/negocio'
 import { pedido } from '#/data/pedido'
-import { alCambiarCarrito, alPedir, datosUmami, paramsGa } from './medicion'
+import { alCambiarCarrito, alPedir, alVerProducto, datosUmami, paramsGa } from './medicion'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -46,6 +46,18 @@ describe('events', () => {
     expect(s.gtag).toHaveBeenCalledWith('event', 'remove_from_cart', expect.objectContaining({ value: 2 * PRECIO }))
     expect(s.clarity).toHaveBeenCalledWith('event', 'remove_from_cart')
     expect(s.umamiCola).toEqual([['remove_from_cart', { value: 2 * PRECIO, productos: 'creatina x2' }]])
+  })
+
+  it('says whether a product was seen on its page or in its label drawer', () => {
+    const s = sinks()
+    alVerProducto('colageno', 'pagina')
+    alVerProducto('colageno', 'etiqueta')
+    expect(s.gtag).toHaveBeenNthCalledWith(1, 'event', 'view_item', expect.objectContaining({ origen: 'pagina', value: PRECIO }))
+    expect(s.gtag).toHaveBeenNthCalledWith(2, 'event', 'view_item', expect.objectContaining({ origen: 'etiqueta' }))
+    expect(s.umamiCola).toEqual([
+      ['view_item', { value: PRECIO, productos: 'colageno x1', origen: 'pagina' }],
+      ['view_item', { value: PRECIO, productos: 'colageno x1', origen: 'etiqueta' }],
+    ])
   })
 
   it('ignores a change of nothing', () => {

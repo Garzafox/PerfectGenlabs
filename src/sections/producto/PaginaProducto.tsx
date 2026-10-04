@@ -28,7 +28,7 @@ const PREGUNTAS_PRODUCTO = PREGUNTAS.filter((q) => ['alergenos', 'lleno', 'envio
 export function PaginaProducto({ id }: { id: ProductoId }) {
   const p = PRODUCTO[id]
   const otros = PRODUCTOS.filter((q) => q.id !== id)
-  useEffect(() => alVerProducto(id), [id])
+  useEffect(() => alVerProducto(id, 'pagina'), [id])
   return (
     <Marco orden={PRODUCTOS}>
       <a className={ui.skip} href="#producto">
