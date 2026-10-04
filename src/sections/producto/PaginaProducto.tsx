@@ -12,7 +12,6 @@ import { altBote, imagenes, PRODUCTO, PRODUCTOS } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { alVerProducto } from '#/lib/medicion'
 import { CabeceraProductos } from '#/sections/Header'
-import { Marco } from '#/sections/Marco'
 import { Anillo, Scoop, Vaso } from '#/sections/preparar/Ilustraciones'
 import { ICONO_ETIQUETA } from '#/sections/tienda/ProductCard'
 import { useCajon } from '#/state/cajon'
@@ -23,13 +22,14 @@ import s from './PaginaProducto.module.css'
 const PREGUNTAS_PRODUCTO = PREGUNTAS.filter((q) => ['alergenos', 'lleno', 'envios', 'para-que'].includes(q.id))
 
 /** A product's page: the tub and how to buy it, its whole label as text, how to prepare it, the questions people ask
-    before ordering, and the other three products. Every fact comes from productos.ts, the same data the label drawer reads. */
+    before ordering, and the other three products. Every fact comes from productos.ts, the same data the label drawer reads.
+    The store's Marco (cart, drawers, footer) comes from the _tienda layout route. */
 export function PaginaProducto({ id }: { id: ProductoId }) {
   const p = PRODUCTO[id]
   const otros = PRODUCTOS.filter((q) => q.id !== id)
   useEffect(() => alVerProducto(id, 'pagina'), [id])
   return (
-    <Marco orden={PRODUCTOS}>
+    <>
       <a className={ui.skip} href="#producto">
         Saltar al producto
       </a>
@@ -99,7 +99,7 @@ export function PaginaProducto({ id }: { id: ProductoId }) {
           </section>
         </div>
       </main>
-    </Marco>
+    </>
   )
 }
 

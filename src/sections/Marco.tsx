@@ -1,6 +1,6 @@
 /* What every store page shares around its own header and <main>: the cart, drawer and add-confirmation state, then the
-   footer, the phone cart bar, both drawers, the toast, the cookie banner and the add announcement. The homepage and the
-   product pages use it, so the cart and its drawer work the same on both. */
+   footer, the phone cart bar, both drawers, the toast, the cookie banner and the add announcement. Mounted once by the
+   _tienda layout route, so it outlives moving between the homepage and the product pages. */
 import type { ReactNode } from 'react'
 import { CartDrawer } from '#/drawers/CartDrawer'
 import { CookieBanner } from '#/drawers/CookieBanner'
