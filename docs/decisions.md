@@ -39,6 +39,8 @@ on the body. See [`mexico-suplementos-publicidad.md`](mexico-suplementos-publici
 - **Colágeno:** never state a daily frequency.
 - **Other legal items** (COFEPRIS permit, GMP certificate, barcode digits, final prices) are documented by the owner.
 - **Compliance checker:** ported from the prototype as `scripts/revisar-copy.py` (`pnpm check:copy <url>`); it must report 0 errors.
+  Its rules live in `src/data/reglas-copy.json`: `pnpm test` runs them over every string in `src/data`, and CI runs the checker
+  on the homepage and every página de producto of a production build.
 
 ## Not chosen
 Round-3 A (Etiqueta) and B (Ingredientes); round 2; bottle variants A, C, D, F and G (G showed that the existing photos can't be used as

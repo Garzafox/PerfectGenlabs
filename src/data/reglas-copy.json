@@ -1,0 +1,146 @@
+{
+  "_": "Copy-compliance rules for suplementos alimenticios, from docs/mexico-suplementos-publicidad.md (LGS, RLGSMP, RCSPS 173-174, LFPC). NOT legal advice. Each `rx` is matched against lower-case text with accents stripped (except errores_sin_normalizar, matched case-insensitively on the text as is). Read by scripts/revisar-copy.py (the rendered pages) and src/data/reglas-copy.test.ts (every string in src/data, in CI). The required elements that depend on business data (phone, free-shipping threshold) are built from src/data/negocio.ts by each reader.",
+  "errores": [
+    {
+      "rx": "\\bfuerza\\b|\\bpotencia\\b|\\brendimiento\\b|\\bmas repeticiones\\b",
+      "por": "fuerza/potencia/rendimiento = modificador del estado físico (RLGSMP 21, 9-IV)"
+    },
+    {
+      "rx": "\\bmasa muscular\\b|\\bmuscul|\\bmusculo|\\bganar (masa|musculo)|\\bvolumen celular",
+      "por": "músculo / masa muscular (RLGSMP 21; RCSPS 174 dato anatómico)"
+    },
+    {
+      "rx": "\\brecupera",
+      "por": "recuperación como efecto (RLGSMP 6-I; RCSPS 173)"
+    },
+    {
+      "rx": "\\bhidratacion\\b|\\bhidrata(r|nte|do|da|ndo)?\\b|\\brehidrat",
+      "por": "hidratación = fenómeno fisiológico (RCSPS 174) — usa 'Electrolitos'"
+    },
+    {
+      "rx": "\\barticulac|\\btendon|\\bligamento|\\bhueso|\\bpiel\\b|\\bcabello|\\bcartilag",
+      "por": "partes del cuerpo / datos anatómicos (RCSPS 174)"
+    },
+    {
+      "rx": "\\btonific|\\bquema|\\bgrasa corporal|\\bperdida de grasa|\\bbajar de peso|\\bperder peso|\\badelgaz|\\bmoldea|\\bfigura\\b|\\bdefinicion muscular|\\bdefin(e|ir) tu",
+      "por": "modificar proporciones del cuerpo (COFEPRIS)"
+    },
+    {
+      "rx": "\\bmetabolism|\\bapetito|\\bansiedad|\\bestres\\b|\\bfatiga|\\bcalambre|\\blesion|\\bresistencia\\b|\\bsistema (nervioso|inmune|inmunologico)",
+      "por": "fenómeno fisiológico / síntoma (RCSPS 174; RLGSMP 22-VII)"
+    },
+    {
+      "rx": "\\benergi(a|zante|zar)\\b|\\bestimula|\\bactiva tu\\b|\\bte activa",
+      "por": "energía / estimulante (RLGSMP 6-I, 21; GRRUPI)"
+    },
+    {
+      "rx": "\\bfortalec|\\bprevien|\\bprevenir|\\bprevencion|\\bpreventiv|\\bcura(r|tivo|tiva)?\\b|\\balivia|\\bregenera|\\brejuvenec|\\bantiedad|\\bterapeut",
+      "por": "preventivo / terapéutico (RLGSMP 22-VII; RCSPS 171, 173)"
+    },
+    {
+      "rx": "\\bdietetic|\\bsustituye (una )?comida|\\bnutricion completa|\\btodo lo que necesitas",
+      "por": "dietético / sustituye comida (RLGSMP 22-II, 27; RCSPS 174)"
+    },
+    {
+      "rx": "clinicamente|\\bgarantiz|\\bmilagro|\\bla mejor\\b|\\bel mejor\\b|#\\s?1\\b|\\bnumero uno\\b|\\bsin efectos secundarios|\\b100 ?% efectiv",
+      "por": "superlativo / no comprobable (RLGSMP 9; LFPC 32)"
+    },
+    {
+      "rx": "\\btransforma tu|\\bantes y despues|\\bresultados (reales|garantizados|visibles)|\\btu mejor version",
+      "por": "transformación / resultados (RLGSMP 9-IV, 22-V)"
+    },
+    {
+      "rx": "\\bavalad|\\brespaldad[oa]s? por|\\brecomendad[oa]s? por (nutriolog|doctor|medic|expert|profesional)|\\baprobado por cofepris",
+      "por": "aval profesional / COFEPRIS (LFPC 32 ¶4; LGS 304)"
+    },
+    {
+      "rx": "precio por whatsapp|\\bpide (tu )?precio",
+      "por": "precio oculto (LFPC 7 Bis): muestra el precio total"
+    }
+  ],
+  "errores_sin_normalizar": [
+    {
+      "rx": "uñas",
+      "por": "partes del cuerpo / datos anatómicos (RCSPS 174): 'uñas'"
+    }
+  ],
+  "avisos": [
+    {
+      "rx": "\\bayud(a|ar|an)\\b",
+      "por": "'ayuda' — palabra a evitar en relación al producto (guía de etiquetado); OK solo como UI ('¿Necesitas ayuda?')"
+    },
+    {
+      "rx": "\\bpre-?entreno|\\bpost-?entreno|\\bpara (tu|el) entreno",
+      "por": "entreno como momento: solo como instrucción de uso, sin efecto"
+    },
+    {
+      "rx": "\\bnutriolog|\\bdoctor(es)?\\b|\\bmedic(o|a|os|as)\\b",
+      "por": "profesionales: solo como dato del equipo con [Nombre] y Céd. Prof. [número], nunca como aval"
+    },
+    {
+      "rx": "\\bdeportista|\\batleta|\\bque entrenan\\b",
+      "por": "público objetivo: aceptable si no se liga a un resultado"
+    },
+    {
+      "rx": "\\bobjetivo",
+      "por": "'objetivo' sugiere metas corporales; navega por producto/ingrediente/uso"
+    },
+    {
+      "rx": "\\bsalud\\b",
+      "por": "'salud' cerca del producto suena a beneficio; OK en 'profesional de la salud'"
+    },
+    {
+      "rx": "una a dos veces|\\b1\\s*[-–a]\\s*2 veces|\\bdos veces",
+      "por": "dosis 1–2×/día: NO para Colágeno (límites diarios, research §7)"
+    },
+    {
+      "rx": "\\bgmp\\b|good manufacturing",
+      "por": "GMP: solo si hay certificado (LGS 306-I)"
+    },
+    {
+      "rx": "\\bpuro\\b|\\bpureza|\\bpremium|\\bnatural\\b|\\bcalidad\\b",
+      "por": "afirmación de calidad/origen: debe ser comprobable (LGS 306-I)"
+    },
+    {
+      "rx": "\\bcafeina",
+      "por": "cafeína: ningún producto actual la contiene"
+    }
+  ],
+  "requeridos": [
+    {
+      "rx": "este producto no es un medicamento",
+      "por": "leyenda 'ESTE PRODUCTO NO ES UN MEDICAMENTO' (LGS 216; COFEPRIS)"
+    },
+    {
+      "rx": "responsabilidad de quien lo recomienda y de quien lo usa",
+      "por": "leyenda de responsabilidad (RCSPS XVII.3.8)"
+    },
+    {
+      "rx": "no se deje al alcance de los ninos",
+      "por": "precaución 'No se deje al alcance de los niños'"
+    },
+    {
+      "rx": "contiene sodio",
+      "por": "precaución de sodio para Electrolitos (RLGSMP 7-III)"
+    },
+    {
+      "rx": "iva incluido",
+      "por": "precio total con IVA (LFPC 7 Bis)"
+    },
+    {
+      "rx": "porfirio diaz",
+      "por": "domicilio físico antes de la compra (LFPC 76 Bis-III)"
+    },
+    {
+      "rx": "aviso de privacidad",
+      "por": "aviso de privacidad"
+    }
+  ],
+  "recomendados": [
+    {
+      "rx": "alimentate sanamente y haz ejercicio",
+      "por": "'Aliméntate sanamente y haz ejercicio' (LGS 307, GRRUPI)"
+    }
+  ],
+  "leyenda": "este producto no es un medicamento"
+}
