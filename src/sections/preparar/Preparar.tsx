@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import { ProductName } from '#/components/ProductName'
 import type { ProductoId } from '#/data/productos'
-import { PRODUCTO } from '#/data/productos'
+import { notaPreparar, PRODUCTO } from '#/data/productos'
 import { SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
 import { menosMovimiento } from '#/lib/movimiento'
@@ -22,6 +22,7 @@ export function Preparar() {
   const [restante, setRestante] = useState(30)
   const botones = useRef<Partial<Record<ProductoId, HTMLButtonElement | null>>>({})
   const p = PRODUCTO[id]
+  const nota = notaPreparar(p)
   const k = orden.findIndex((q) => q.id === id)
 
   const elegir = (nuevo: ProductoId) => {
@@ -145,18 +146,18 @@ export function Preparar() {
           </li>
         </ol>
         <div className={s.notes}>
-          <div className={cx(s.note, p.advertencia && s.warn)}>
-            <b>{p.advertencia ? 'Contiene sodio' : 'Ten en cuenta'}</b>
-            {p.advertencia ?? p.nota}
+          <div className={cx(s.note, nota.aviso && s.warn)}>
+            <b>{nota.titulo}</b>
+            {nota.texto}
           </div>
           <div className={s.note}>
             <b>Guárdalo</b>Manténgase en un lugar fresco y seco, con la tapa bien cerrada. No se deje al alcance de los niños.
           </div>
         </div>
         <p className={s.modo}>
-          <b>Modo de empleo ({p.completo}):</b> {p.preparacion}
-          {p.frecuencia ? ' ' + p.frecuencia : ''}
-          {p.advertencia ? ' ' + p.nota : ''}
+          <b>Modo de empleo ({p.completo}):</b> {p.modoEmpleo}
+          {/* the note the advertencia displaced above */}
+          {nota.aviso ? ' ' + p.nota : ''}
         </p>
       </div>
     </section>

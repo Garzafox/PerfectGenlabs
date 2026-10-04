@@ -75,10 +75,7 @@ export function TextoEtiqueta({ p, titulo: T = 'h3', className }: { p: Producto;
     <>
       <div className={cx(s.blk, className)}>
         <T>Modo de empleo</T>
-        <p>
-          {p.preparacion}
-          {p.frecuencia ? ' ' + p.frecuencia : ''}
-        </p>
+        <p>{p.modoEmpleo}</p>
       </div>
       <div className={cx(s.blk, className)}>
         <T>Ingredientes</T>
@@ -86,7 +83,7 @@ export function TextoEtiqueta({ p, titulo: T = 'h3', className }: { p: Producto;
       </div>
       <div className={cx(s.blk, className)}>
         <T>Precauciones</T>
-        {p.advertencia && <p className={s.warn}>{p.advertencia}</p>}
+        {p.advertencia && <p className={s.warn}>{p.advertencia.texto}</p>}
         {PRECAUCIONES.map((t) => (
           <p key={t}>{t}</p>
         ))}

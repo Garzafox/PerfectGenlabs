@@ -8,7 +8,7 @@ import { CORREO, DOMICILIO, MENSAJE_PREGUNTA, TEL_HREF, TELEFONO, waLink } from 
 import { ENVIO_GRATIS } from '#/data/pedido'
 import { PREGUNTAS, respuestaDe } from '#/data/preguntas'
 import type { Producto, ProductoId } from '#/data/productos'
-import { altBote, imagenes, PRODUCTO, PRODUCTOS } from '#/data/productos'
+import { altBote, imagenes, notaPreparar, PRODUCTO, PRODUCTOS } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { alVerProducto } from '#/lib/medicion'
 import { migasProducto } from '#/lib/sitio'
@@ -156,6 +156,7 @@ function Compra({ p }: { p: Producto }) {
 
 /** The three steps from the label, with the homepage's illustrations. */
 function Preparacion({ p }: { p: Producto }) {
+  const nota = notaPreparar(p)
   return (
     <section className={s.seccion} aria-labelledby="h-preparar">
       <p className={ui.eyebrow}>Cómo prepararlo</p>
@@ -185,14 +186,14 @@ function Preparacion({ p }: { p: Producto }) {
           </p>
         </li>
       </ol>
-      <p className={cx(s.nota, p.advertencia && s.aviso)}>
-        <b>{p.advertencia ? 'Contiene sodio' : 'Ten en cuenta'}</b> {p.advertencia ?? p.nota}
+      <p className={cx(s.nota, nota.aviso && s.aviso)}>
+        <b>{nota.titulo}</b> {nota.texto}
       </p>
     </section>
   )
 }
 
-/** One of the other products: tub, name linking to its page, the shop card's fact, price and buy button, leyenda. */
+/** One of the other products: tub, name linking to its page, the shop card's fact, price and buy button, advertencia and leyenda. */
 function Otro({ p }: { p: Producto }) {
   return (
     <li className={s.otro}>
@@ -209,8 +210,6 @@ function Otro({ p }: { p: Producto }) {
       <p className={s.otroDato}>
         <Mu>{p.dato}</Mu>
       </p>
-      {/* the product's own precaution goes wherever it is sold (Electrolitos: sodium, RLGSMP 7-III) */}
-      {p.advertencia && <p className={s.otroAviso}>{p.advertencia}</p>}
       <BuyRow p={p} />
     </li>
   )

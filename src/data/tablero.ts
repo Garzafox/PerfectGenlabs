@@ -79,7 +79,7 @@ export const DATOS: readonly Dato[] = [
     definicion: 'Si la tabla nutrimental declara sodio y cuánto trae una porción.',
     valor: (p) =>
       p.sodio
-        ? { tipo: 'si', d: p.sodio, fuente: `Sodio: ${p.sodio} por porción${p.advertencia ? '. ' + p.advertencia : ''}` }
+        ? { tipo: 'si', d: p.sodio, fuente: `Sodio: ${p.sodio} por porción${p.advertencia ? '. ' + p.advertencia.texto : ''}` }
         : { tipo: 'txt', t: 'No', u: '0 mg', fuente: `Sodio: ${porPorcion(p, 'Sodio')} por porción` },
   },
 ]

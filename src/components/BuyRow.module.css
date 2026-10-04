@@ -2,12 +2,24 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  /* in the shop's subgrid a row grows to the tallest card's (the one with an advertencia): the others keep theirs on top */
+  align-content: flex-start;
   gap: 10px 14px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
 .cta {
   margin-right: 6px;
+}
+/* its own line under the price and button */
+.aviso {
+  flex-basis: 100%;
+  padding-left: 10px;
+  border-left: 3px solid var(--red);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--w);
 }
 .price {
   display: flex;
