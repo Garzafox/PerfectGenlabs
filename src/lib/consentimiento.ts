@@ -75,8 +75,10 @@ interface Arranque {
   umami: { url: string; id: string } | null
 }
 
-/** The <head> script: Google's snippet with the consent default set before `config`, wrapped in the hostname check. The site
-    is one route, so the default page_view is enough. Embedded by source, like the functions it is passed. */
+/** The <head> script: Google's snippet with the consent default set before `config`, wrapped in the hostname check. Only the
+    first page view is sent from here; moving between the homepage and the product pages inside the app is counted by GA4's
+    enhanced measurement ("page changes based on browser history events", on in the stream's settings), and Clarity and
+    Umami follow history changes on their own. Embedded by source, like the functions it is passed. */
 function arrancar(a: Arranque, leer: typeof leerEleccion, modo: typeof modoGoogle, clarity: typeof cargarClarity) {
   if (!a.produccion.includes(location.hostname)) return
   let v = ''

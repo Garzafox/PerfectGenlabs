@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { BuyRow } from '#/components/BuyRow'
 import { Leyenda } from '#/components/Leyenda'
@@ -18,7 +19,7 @@ export const ICONO_ETIQUETA = (
   </svg>
 )
 
-/** Shop card: the whole card opens the label drawer; the buy button works on its own. */
+/** Shop card: the whole card opens the label drawer; the name links to the product's page and the buy button works on its own. */
 export function ProductCard({ p, k }: { p: Producto; k: number }) {
   const { abrirEtiqueta } = useCajon()
   const card = useRef<HTMLElement>(null)
@@ -61,7 +62,7 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
       style={{ '--i': k } as CSSProperties}
       aria-labelledby={`tn-${p.id}`}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest('button')) return
+        if ((e.target as HTMLElement).closest('a, button')) return
         if (String(window.getSelection() ?? '').length) return // let people select text
         abrirEtiqueta(p.id, ver.current)
       }}
@@ -99,8 +100,10 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
       </div>
       <div className={s.slab}>
         <h2 id={`tn-${p.id}`}>
-          <ProductName p={p} className={s.name} />
-          <span className="sr-only"> {p.sabor}</span>
+          <Link to="/$producto" params={{ producto: p.id }} className={s.enlace}>
+            <ProductName p={p} className={s.name} />
+            <span className="sr-only"> {p.sabor}</span>
+          </Link>
         </h2>
         <ProductFlavor p={p} />
       </div>

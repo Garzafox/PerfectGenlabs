@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { MouseEvent, RefObject } from 'react'
+import { Link } from '@tanstack/react-router'
+import type { ProductoId } from '#/data/productos'
+import { nombreCorto, PRODUCTOS } from '#/data/productos'
 import { NAV, SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
 import { menosMovimiento } from '#/lib/movimiento'
@@ -22,23 +25,11 @@ export function saltarA(id: string) {
 }
 
 export function Header() {
-  const { n } = useCarrito()
-  const { abrirCarrito } = useCajon()
-  const { pop } = useAviso()
   const header = useRef<HTMLElement>(null)
   const nav = useRef<HTMLElement>(null)
   const [activo, setActivo] = useState<string>(SECCION.tienda)
 
-  /* the header is taller on phones (two rows): publish its real height for scroll offsets and section heights */
-  useEffect(() => {
-    const el = header.current
-    if (!el) return
-    const set = () => document.documentElement.style.setProperty('--header-h', Math.round(el.getBoundingClientRect().height) + 'px')
-    const ro = new ResizeObserver(set)
-    ro.observe(el)
-    set()
-    return () => ro.disconnect()
-  }, [])
+  useAltoCabecera(header)
 
   /* scroll-spy: only the links shown at this width count (desktop-only / phone-only sections are hidden) */
   const spy = useCallback(() => {
@@ -109,26 +100,73 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <button
-          type="button"
-          className={s.cart}
-          aria-haspopup="dialog"
-          aria-controls="carrito"
-          data-abre-carrito
-          onClick={(e) => abrirCarrito(e.currentTarget)}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-            <path d="M3 4h2.6l2.2 11h10.6L21 7H7" />
-            <circle cx="9.5" cy="19.5" r="1.5" />
-            <circle cx="17" cy="19.5" r="1.5" />
-          </svg>
-          <span className={s.label}>Carrito</span>
-          <span key={pop} className={cx(s.count, pop > 0 && s.pop)}>
-            {n}
-          </span>
-          <span className="sr-only">productos en el carrito</span>
-        </button>
+        <BotonCarrito />
       </div>
     </header>
+  )
+}
+
+/** The header of a product page: the logo back to the store, the four products (the current one marked) and the cart.
+    It shares the homepage header's look; on phones the products take the second row, like the sections do there. */
+export function CabeceraProductos({ actual }: { actual: ProductoId }) {
+  const header = useRef<HTMLElement>(null)
+  useAltoCabecera(header)
+  return (
+    <header className={s.top} ref={header}>
+      <div className={cx('wrap', s.in)}>
+        <Link className={s.logo} to="/" aria-label="Perfect Genlabs, ir a la tienda">
+          <img src="/brand/logo.png" alt="Perfect Genlabs" width={153} height={42} />
+        </Link>
+        <nav className={cx(s.nav, s.productos)} aria-label="Productos">
+          {PRODUCTOS.map((p) => (
+            <Link key={p.id} to="/$producto" params={{ producto: p.id }} aria-current={p.id === actual ? 'page' : undefined}>
+              {nombreCorto(p)}
+            </Link>
+          ))}
+        </nav>
+        <BotonCarrito />
+      </div>
+    </header>
+  )
+}
+
+/** The header is taller on phones (two rows): publish its real height for scroll offsets and section heights. */
+function useAltoCabecera(header: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = header.current
+    if (!el) return
+    const set = () => document.documentElement.style.setProperty('--header-h', Math.round(el.getBoundingClientRect().height) + 'px')
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    set()
+    return () => ro.disconnect()
+  }, [header])
+}
+
+/** The cart button with its count, which replays a pop on every add. */
+function BotonCarrito() {
+  const { n } = useCarrito()
+  const { abrirCarrito } = useCajon()
+  const { pop } = useAviso()
+  return (
+    <button
+      type="button"
+      className={s.cart}
+      aria-haspopup="dialog"
+      aria-controls="carrito"
+      data-abre-carrito
+      onClick={(e) => abrirCarrito(e.currentTarget)}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+        <path d="M3 4h2.6l2.2 11h10.6L21 7H7" />
+        <circle cx="9.5" cy="19.5" r="1.5" />
+        <circle cx="17" cy="19.5" r="1.5" />
+      </svg>
+      <span className={s.label}>Carrito</span>
+      <span key={pop} className={cx(s.count, pop > 0 && s.pop)}>
+        {n}
+      </span>
+      <span className="sr-only">productos en el carrito</span>
+    </button>
   )
 }

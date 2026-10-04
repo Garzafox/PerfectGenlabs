@@ -1,11 +1,13 @@
+import { Fragment } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Leyenda } from '#/components/Leyenda'
 import { AVISO_PRIVACIDAD, PERMISO_COFEPRIS, RAZON_SOCIAL } from '#/data/negocio'
-import { GMP } from '#/data/productos'
+import { GMP, nombreCorto, PRODUCTOS } from '#/data/productos'
 import { reabrirCookies } from '#/lib/consentimiento'
 import { cx } from '#/lib/cx'
 import s from './Footer.module.css'
 
-/** Compact footer: leyenda, legal line, privacy link. */
+/** Compact footer: leyenda, legal line, the product pages, privacy link. */
 export function Footer() {
   return (
     <footer className={s.foot}>
@@ -20,6 +22,14 @@ export function Footer() {
         <small className={s.meta}>
           © 2026 {RAZON_SOCIAL}
           <br />
+          {PRODUCTOS.map((p) => (
+            <Fragment key={p.id}>
+              <Link to="/$producto" params={{ producto: p.id }}>
+                {nombreCorto(p)}
+              </Link>
+              {' · '}
+            </Fragment>
+          ))}
           Precios en MXN con IVA incluido ·{' '}
           <a href={AVISO_PRIVACIDAD} target="_blank" rel="noopener">
             Aviso de privacidad

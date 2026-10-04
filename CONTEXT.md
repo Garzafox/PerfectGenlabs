@@ -1,6 +1,6 @@
 # Perfect Genlabs storefront
 
-A one-page shop for four powdered *suplementos alimenticios*. The visitor builds a cart and closes the order over WhatsApp.
+A shop for four powdered *suplementos alimenticios*: one homepage with all four, and a page per product. The visitor builds a cart and closes the order over WhatsApp.
 Online payment (Stripe) comes later.
 
 ## Language
@@ -45,6 +45,11 @@ The shipping charge on a pedido: a flat fee below the free-shipping threshold, f
 _Avoid_: shipping cost, delivery fee
 
 ### Page
+
+**Página de producto**:
+A producto's own page at `/<id>` (`/creatina`, `/colageno-berry` …): the tub, price and buy button, the whole etiqueta as
+text, how to prepare it, the common questions and the other three. It is what search engines index for each producto.
+_Avoid_: PDP, detail page
 
 **Cajón**:
 A side drawer over the page; there are two, the carrito and the etiqueta reader. Only one is open at a time.

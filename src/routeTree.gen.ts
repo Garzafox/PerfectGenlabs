@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProductoRouteImport } from './routes/$producto'
 import { Route as AvisoPrivacidadRouteImport } from './routes/aviso-privacidad'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -17,6 +18,11 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductoRoute = ProductoRouteImport.update({
+  id: '/$producto',
+  path: '/$producto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AvisoPrivacidadRoute = AvisoPrivacidadRouteImport.update({
@@ -37,12 +43,14 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$producto': typeof ProductoRoute
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$producto': typeof ProductoRoute
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -50,20 +58,29 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$producto': typeof ProductoRoute
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml'
+  fullPaths:
+    '/' | '/$producto' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml'
-  id: '__root__' | '/' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml'
+  to: '/' | '/$producto' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml'
+  id:
+    | '__root__'
+    | '/'
+    | '/$producto'
+    | '/aviso-privacidad'
+    | '/robots.txt'
+    | '/sitemap.xml'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProductoRoute: typeof ProductoRoute
   AvisoPrivacidadRoute: typeof AvisoPrivacidadRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -76,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$producto': {
+      id: '/$producto'
+      path: '/$producto'
+      fullPath: '/$producto'
+      preLoaderRoute: typeof ProductoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aviso-privacidad': {
@@ -104,6 +128,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProductoRoute: ProductoRoute,
   AvisoPrivacidadRoute: AvisoPrivacidadRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
