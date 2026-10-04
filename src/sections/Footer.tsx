@@ -1,7 +1,7 @@
 import { Leyenda } from '#/components/Leyenda'
 import { AVISO_PRIVACIDAD, PERMISO_COFEPRIS, RAZON_SOCIAL } from '#/data/negocio'
 import { GMP } from '#/data/productos'
-import { reabrirCookies } from '#/lib/analytics'
+import { reabrirCookies } from '#/lib/consentimiento'
 import { cx } from '#/lib/cx'
 import s from './Footer.module.css'
 

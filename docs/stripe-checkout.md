@@ -23,9 +23,9 @@ server function, fulfilled by a webhook server route.**
 - It supports every Mexican method we want: cards, **OXXO**, **meses sin intereses**, and SPEI bank transfers. OXXO's support
   table marks the full page "Recommended" ([OXXO](https://docs.stripe.com/payments/oxxo);
   [MSI](https://docs.stripe.com/payments/mx-installments); [bank transfers](https://docs.stripe.com/payments/bank-transfers)).
-- **Prices stay in the repo.** The server builds `line_items` with `price_data` from `src/data/negocio.ts` and
-  `src/data/productos.ts`. The browser sends only product ids and quantities. The server also picks the shipping option from the
-  same `costoEnvio()` rule.
+- **Prices stay in the repo.** The server builds `line_items` with `price_data` from `pedido()` in `src/data/pedido.ts`, the
+  same function the cart renders from. The browser sends only product ids and quantities. The server also picks the shipping
+  option from the same `pedido()` result.
 - **A webhook is mandatory, not optional.** OXXO and transfers are paid hours or days after checkout. Stripe says webhooks are
   required for delayed-notification methods ([fulfillment](https://docs.stripe.com/checkout/fulfillment?payment-ui=stripe-hosted)).
   Nitro already builds a `node-server` (`.output/nitro.json`), so the site can receive webhooks once it is deployed somewhere
@@ -64,9 +64,10 @@ server function, fulfilled by a webhook server route.**
 
 ## 0. What exists today (from the codebase)
 
-- **Cart:** `src/state/carrito.tsx` is an in-memory `useReducer` holding `{ id: ProductoId, cantidad }[]`. `subtotal = n * PRECIO`
-  and `envio = costoEnvio(n)`, where shipping is free from `ENVIO_GRATIS_DESDE = 3` products and `ENVIO = 500` below that.
-  `src/drawers/CartDrawer.tsx` ends in a `wa.me` link built by `textoPedido()`.
+- **Cart:** `src/state/carrito.tsx` is an in-memory `useReducer` holding `{ id: ProductoId, cantidad }[]`. Its figures come
+  from `pedido(lineas)` in `src/data/pedido.ts` (pure, no React): each line's `precio` and `importe`, `subtotal`, `envio` and
+  `total`, where shipping is free from `ENVIO_GRATIS_DESDE = 3` products and `ENVIO = 500` below that.
+  `src/drawers/CartDrawer.tsx` ends in a `wa.me` link built by `textoPedido()` from the same module.
 - **Prices:** `src/data/negocio.ts` has `PRECIO = 1000` ("Placeholder price per product, MXN, IVA incluido") and the same
   `RAZON_SOCIAL`, `DOMICILIO`, `CORREO`, `AVISO_PRIVACIDAD` that PROFECO requires before a sale (§6.3).
 - **No server code yet:** `src/routes/` has only `__root.tsx` and `index.tsx`. There are no server functions, server routes,
@@ -214,21 +215,20 @@ export const stripe = () => new Stripe(process.env.STRIPE_SECRET_KEY!) // read e
 
 // src/server/checkout.functions.ts
 import { createServerFn } from '@tanstack/react-start'
-import { costoEnvio, ENVIO, PRECIO } from '#/data/negocio'
+import { pedido } from '#/data/pedido'
 import { PRODUCTO } from '#/data/productos'
 import { stripe } from './stripe.server'
 
 export const crearCheckout = createServerFn({ method: 'POST' })
   .validator((d: unknown) => validarLineas(d)) // ids ∈ ProductoId, cantidad entero 1..N
   .handler(async ({ data: lineas }) => {
-    const n = lineas.reduce((a, l) => a + l.cantidad, 0)
-    const envio = costoEnvio(n)
+    const { lineas: conPrecio, envio } = pedido(lineas)
     const sesion = await stripe().checkout.sessions.create({
       mode: 'payment',
       locale: 'es-419',
-      line_items: lineas.map((l) => ({
+      line_items: conPrecio.map((l) => ({
         quantity: l.cantidad,
-        price_data: { currency: 'mxn', unit_amount: PRECIO * 100, product_data: { name: PRODUCTO[l.id].completo } },
+        price_data: { currency: 'mxn', unit_amount: l.precio * 100, product_data: { name: PRODUCTO[l.id].completo } },
       })),
       shipping_address_collection: { allowed_countries: ['MX'] },
       shipping_options: [{ shipping_rate_data: {
@@ -392,8 +392,8 @@ IDs and status. Storing addresses ourselves extends the *aviso de privacidad* an
 - `shipping_address_collection.allowed_countries: ['MX']`. Up to 5 `shipping_options`, created inline with `shipping_rate_data`
   ([create](https://docs.stripe.com/api/checkout/sessions/create); [shipping](https://docs.stripe.com/payments/during-payment/charge-shipping?payment-ui=stripe-hosted)).
 - "Las tarifas de envío solo admiten valores de monto fijo para todo el pedido. No puedes ajustar la tarifa de envío en función
-  de la cantidad de artículos del pedido" (same page). So the **server** picks the rate per session from `costoEnvio(n)`: free
-  for ≥ 2, MXN 150 for 1.
+  de la cantidad de artículos del pedido" (same page). So the **server** picks the rate per session from `pedido(lineas).envio`: free
+  from 3 products, MXN 500 below that (placeholders).
 - **Don't enable `adjustable_quantity`** in Checkout. If the buyer changed quantity there, the shipping rule would go stale.
 - Dynamic shipping updates exist only as a preview (same page).
 - The selected rate and amount come back on `shipping_cost` (same page).
@@ -585,7 +585,7 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
    - *Acceptance:* `stripe listen` events verify, and a tampered body gets 400.
 4. **[M] `crearCheckout` server function.**
    - Validate `[{id, cantidad}]` against `ProductoId`, with a quantity cap.
-   - Build `price_data` line items from `negocio.ts` / `productos.ts`, plus the shipping option from `costoEnvio`.
+   - Build `price_data` line items from `negocio.ts` / `productos.ts`, plus the shipping option, all from `pedido()` in `src/data/pedido.ts`.
    - Use MX shipping address, phone, OXXO expiry, `locale: 'es-419'`, success/cancel URLs.
    - Return `session.url`.
    - Unit-test the line-item builder (price can't be overridden from the client).

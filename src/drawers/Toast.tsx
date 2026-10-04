@@ -1,15 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { productos } from '#/data/negocio'
-import { ENVIO_GRATIS_DESDE } from '#/data/negocio'
+import { fraseEnvio } from '#/data/pedido'
 import { PRODUCTO } from '#/data/productos'
 import { cx } from '#/lib/cx'
-import { useUi } from '#/state/ui'
+import { useAviso } from '#/state/aviso'
+import { useCajon } from '#/state/cajon'
 import s from './Toast.module.css'
 
 /** Add confirmation. Tablet/desktop: bottom-right corner, lifted above the pressed button if they'd overlap. Phone: above the cart bar. */
 export function Toast() {
-  const { aviso, abrirCarrito, pausarAviso } = useUi()
+  const { aviso, pausarAviso } = useAviso()
+  const { abrirCarrito } = useCajon()
   const el = useRef<HTMLDivElement>(null)
   const [bottom, setBottom] = useState<number | null>(null)
   const [ultimo, setUltimo] = useState(aviso)
@@ -43,7 +45,7 @@ export function Toast() {
       <div>
         <b>{a ? `Agregaste ${PRODUCTO[a.id].completo}` : 'Agregado'}</b>
         <span className={s.ts}>
-          {a ? `${productos(a.n)} en tu carrito · ${a.n >= ENVIO_GRATIS_DESDE ? 'envío gratis' : `${ENVIO_GRATIS_DESDE - a.n === 1 ? 'te falta' : 'te faltan'} ${ENVIO_GRATIS_DESDE - a.n} para el envío gratis`}` : ''}
+          {a ? `${productos(a.n)} en tu carrito · ${fraseEnvio(a.n, 'aviso')}` : ''}
         </span>
       </div>
       <button type="button" className={s.go} tabIndex={aviso ? 0 : -1} onClick={() => abrirCarrito(null)}>

@@ -12,6 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "prototype": "python3 -m http.server 4321 --directory prototype",
     "check:copy": "python3 scripts/revisar-copy.py"
   },
@@ -31,7 +32,8 @@
     "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^6.0.1",
     "typescript": "^6.0.2",
-    "vite": "^8.0.0"
+    "vite": "^8.0.0",
+    "vitest": "^5.0.3"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { cx } from '#/lib/cx'
-import type { Cajon } from '#/state/ui'
-import { useUi } from '#/state/ui'
+import type { Cajon } from '#/state/cajon'
+import { useCajon } from '#/state/cajon'
 import s from './Drawer.module.css'
 
 const FOCUSABLE = 'a[href],button:not([disabled]),[tabindex="0"]'
 
-/** Side drawer (modal dialog): slides in from the right, traps Tab, closes on Esc / scrim / ×, and returns focus. */
+/** Side drawer (modal dialog): slides in from the right, traps Tab, closes on Esc / scrim / ×, and returns focus.
+    If the focused control disappears while it is open (the last unit of a line removed, say), focus moves to the first
+    `[data-foco]` control, or the first button, so keyboard users don't fall to <body>. */
 export function Drawer({
   id,
   cajon,
@@ -27,7 +29,7 @@ export function Drawer({
   className?: string
   children: ReactNode
 }) {
-  const { cajon: abiertoAhora, cerrar } = useUi()
+  const { cajon: abiertoAhora, cerrar } = useCajon()
   const abierto = abiertoAhora === cajon
   const el = useRef<HTMLDivElement>(null)
   const cerrarBtn = useRef<HTMLButtonElement>(null)
@@ -63,9 +65,21 @@ export function Drawer({
       }
     }
     document.addEventListener('keydown', onKey)
+    const d = el.current
+    let enfocado: Element | null = null
+    const onFocus = (e: FocusEvent) => (enfocado = e.target as Element)
+    const reparar = new MutationObserver(() => {
+      if (!d || !enfocado || enfocado.isConnected || (document.activeElement && document.activeElement !== document.body)) return
+      enfocado = null
+      ;(d.querySelector<HTMLElement>('[data-foco]') ?? d.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true })
+    })
+    d?.addEventListener('focusin', onFocus)
+    if (d) reparar.observe(d, { childList: true, subtree: true })
     return () => {
       window.clearTimeout(t)
       document.removeEventListener('keydown', onKey)
+      d?.removeEventListener('focusin', onFocus)
+      reparar.disconnect()
     }
   }, [abierto, cerrar])
 
@@ -78,7 +92,6 @@ export function Drawer({
       aria-modal="true"
       aria-labelledby={tituloId}
       aria-hidden={!abierto}
-      data-cajon={cajon}
     >
       <div className={s.head}>
         {antesDelTitulo}
@@ -94,6 +107,6 @@ export function Drawer({
 
 /** The dimmed page behind an open drawer; a click closes it. */
 export function Scrim() {
-  const { cajon, cerrar } = useUi()
+  const { cajon, cerrar } = useCajon()
   return <div className={cx(s.scrim, cajon && s.on)} onClick={cerrar} aria-hidden="true" />
 }

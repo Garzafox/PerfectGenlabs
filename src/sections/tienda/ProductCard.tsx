@@ -7,7 +7,7 @@ import { ProductFlavor, ProductName } from '#/components/ProductName'
 import type { Producto } from '#/data/productos'
 import { altBote, imagenes } from '#/data/productos'
 import { menosMovimiento, punteroFino } from '#/lib/movimiento'
-import { useUi } from '#/state/ui'
+import { useCajon } from '#/state/cajon'
 import { girar, nuevoGiro, regresar, soltar } from './giro'
 import s from './ProductCard.module.css'
 
@@ -20,7 +20,7 @@ export const ICONO_ETIQUETA = (
 
 /** Shop card: the whole card opens the label drawer; the buy button works on its own. */
 export function ProductCard({ p, k }: { p: Producto; k: number }) {
-  const { abrirEtiqueta } = useUi()
+  const { abrirEtiqueta } = useCajon()
   const card = useRef<HTMLElement>(null)
   const caja = useRef<HTMLDivElement>(null)
   const cuadro = useRef<HTMLImageElement>(null)

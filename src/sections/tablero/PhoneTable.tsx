@@ -4,14 +4,14 @@ import { DATOS } from '#/data/tablero'
 import { saborCorto } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { useOrden } from '#/state/orden'
-import { useUi } from '#/state/ui'
+import { useCajon } from '#/state/cajon'
 import { ValorCelda } from './Valor'
 import s from './PhoneTable.module.css'
 
 /** Below 1180 px: the same facts as a real table — products as columns (page order), facts as rows. */
 export function PhoneTable() {
   const orden = useOrden()
-  const { abrirEtiqueta } = useUi()
+  const { abrirEtiqueta } = useCajon()
   const [fila, setFila] = useState(0)
   return (
     <div className={s.ptw}>

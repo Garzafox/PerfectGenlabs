@@ -1,6 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 
-import { gaSnippet } from '#/lib/analytics'
+import { snippetHead } from '#/lib/consentimiento'
 import appCss from '../styles.css?url'
 
 /* Fonts painted in the first viewport on phones: Tina (product names), Kanit italic 800 (the buy button, the LCP element),
@@ -30,7 +30,7 @@ export const Route = createRootRoute({
       { rel: 'icon', href: '/favicon/android-icon-192x192.png', type: 'image/png', sizes: '192x192' },
       { rel: 'apple-touch-icon', href: '/favicon/apple-icon-180x180.png', sizes: '180x180' },
     ],
-    scripts: [{ children: gaSnippet }],
+    scripts: [{ children: snippetHead }],
   }),
   shellComponent: RootDocument,
 })

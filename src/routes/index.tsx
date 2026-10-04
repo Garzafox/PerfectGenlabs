@@ -6,7 +6,7 @@ import { Scrim } from '#/drawers/Drawer'
 import { LabelDrawer } from '#/drawers/LabelDrawer'
 import { Toast } from '#/drawers/Toast'
 import { PRODUCTO } from '#/data/productos'
-import { useEventosContacto } from '#/lib/analytics'
+import { useEventosContacto } from '#/lib/medicion'
 import { ordenProductos, validarBusqueda } from '#/lib/orden'
 import { SECCION } from '#/lib/secciones'
 import { Etiqueta } from '#/sections/etiqueta/Etiqueta'
@@ -21,8 +21,9 @@ import { PreguntasMovil } from '#/sections/preguntas/PreguntasMovil'
 import { Tablero } from '#/sections/tablero/Tablero'
 import { Tienda } from '#/sections/tienda/Tienda'
 import { CarritoProvider } from '#/state/carrito'
+import { AvisoProvider, useAviso } from '#/state/aviso'
+import { CajonProvider } from '#/state/cajon'
 import { OrdenProvider } from '#/state/orden'
-import { UiProvider, useUi } from '#/state/ui'
 import s from './index.module.css'
 
 export const Route = createFileRoute('/')({
@@ -51,30 +52,32 @@ function Inicio() {
   return (
     <OrdenProvider value={productos}>
       <CarritoProvider>
-        <UiProvider>
-          <a className={s.skip} href={`#${SECCION.tienda}`}>
-            Saltar a la tienda
-          </a>
-          <Header />
-          <main>
-            <Tienda />
-            <Tablero />
-            <Etiqueta />
-            <Ingredientes />
-            <Preparar />
-            <PreguntasMovil />
-            <PreguntasContacto />
-            <ContactoMovil />
-          </main>
-          <Footer />
-          <MobileBar />
-          <Scrim />
-          <Toast />
-          <LabelDrawer />
-          <CartDrawer />
-          <CookieBanner />
-          <Anuncio />
-        </UiProvider>
+        <CajonProvider>
+          <AvisoProvider>
+            <a className={s.skip} href={`#${SECCION.tienda}`}>
+              Saltar a la tienda
+            </a>
+            <Header />
+            <main>
+              <Tienda />
+              <Tablero />
+              <Etiqueta />
+              <Ingredientes />
+              <Preparar />
+              <PreguntasMovil />
+              <PreguntasContacto />
+              <ContactoMovil />
+            </main>
+            <Footer />
+            <MobileBar />
+            <Scrim />
+            <Toast />
+            <LabelDrawer />
+            <CartDrawer />
+            <CookieBanner />
+            <Anuncio />
+          </AvisoProvider>
+        </CajonProvider>
       </CarritoProvider>
     </OrdenProvider>
   )
@@ -82,7 +85,7 @@ function Inicio() {
 
 /** Screen-reader announcement after each add. */
 function Anuncio() {
-  const { anuncio } = useUi()
+  const { anuncio } = useAviso()
   return (
     <div className="sr-only" aria-live="polite">
       {anuncio}

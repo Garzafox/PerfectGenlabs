@@ -2,64 +2,36 @@ import { useEffect, useRef, useState } from 'react'
 import { Leyenda } from '#/components/Leyenda'
 import { MiniTub } from '#/components/MiniTub'
 import { ProductName } from '#/components/ProductName'
-import {
-  AVISO_PRIVACIDAD,
-  CORREO,
-  DOMICILIO,
-  dinero,
-  ENVIO_GRATIS_DESDE,
-  mensajeEnvio,
-  PRECIO,
-  RAZON_SOCIAL,
-  TELEFONO,
-  waLink,
-} from '#/data/negocio'
+import { AVISO_PRIVACIDAD, CORREO, DOMICILIO, dinero, PRECIO, RAZON_SOCIAL, TELEFONO, waLink } from '#/data/negocio'
+import { avanceEnvio, faltanEnvio, fraseEnvio, textoPedido } from '#/data/pedido'
 import type { ProductoId } from '#/data/productos'
 import { PRODUCTO, sublinea } from '#/data/productos'
-import { evento, itemGa } from '#/lib/analytics'
+import { alPedir, alVerCarrito } from '#/lib/medicion'
 import { cx } from '#/lib/cx'
-import type { Linea } from '#/state/carrito'
 import { useCarrito } from '#/state/carrito'
 import { useOrden } from '#/state/orden'
-import { useUi } from '#/state/ui'
+import { useAviso } from '#/state/aviso'
+import { useCajon } from '#/state/cajon'
 import ui from '#/components/ui.module.css'
 import { Drawer } from './Drawer'
 import s from './CartDrawer.module.css'
 
-/** The WhatsApp order message: lines, subtotal, shipping, total. */
-export function textoPedido(lineas: readonly Linea[], subtotal: number, envio: number, total: number) {
-  return [
-    'Hola, quiero hacer este pedido:',
-    ...lineas.map((l) => `- ${l.cantidad} × ${PRODUCTO[l.id].completo} (${dinero(l.cantidad * PRECIO)})`),
-    `Subtotal: ${dinero(subtotal)}`,
-    `Envío: ${envio ? dinero(envio) : 'gratis'}`,
-    `Total: ${dinero(total)} MXN (IVA incluido)`,
-  ].join('\n')
-}
-
 /** Cart: progress → lines → "Agrega otro producto" → leyenda; pinned below: totals → WhatsApp button → seller line. */
 export function CartDrawer() {
   const carrito = useCarrito()
-  const { agregar, cajon } = useUi()
+  const { agregar } = useAviso()
+  const abierto = useCajon().cajon === 'carrito'
   const orden = useOrden()
   const { lineas, n, subtotal, envio, total } = carrito
-  const cuerpo = useRef<HTMLDivElement>(null)
-  const [nuevo, setNuevo] = useState<{ id: ProductoId; k: number } | null>(null)
+    const [nuevo, setNuevo] = useState<{ id: ProductoId; k: number } | null>(null)
   const resto = orden.filter((p) => !carrito.cantidadDe(p.id))
 
-  /* lines re-render as the cart changes: if the focused control disappeared (last unit removed, product moved from the
-     cross-sell into the lines), put focus on the next sensible control so keyboard users don't fall to <body> */
-  const prevN = useRef(lineas.length)
+  /* view_cart once per opening, with the cart as it was opened */
+  const carritoRef = useRef(carrito)
+  carritoRef.current = carrito
   useEffect(() => {
-    const cambio = prevN.current !== lineas.length
-    prevN.current = lineas.length
-    if (!cambio || cajon !== 'carrito') return
-    const a = document.activeElement
-    if (a && a !== document.body && cuerpo.current?.contains(a)) return
-    const d = cuerpo.current?.closest('[data-cajon]')
-    const destino = d?.querySelector<HTMLElement>(`.${s.qty} button`) ?? d?.querySelector<HTMLElement>(`.${s.xsAdd}`) ?? d?.querySelector<HTMLElement>('button')
-    destino?.focus({ preventScroll: true })
-  }, [lineas.length, cajon])
+    if (abierto) alVerCarrito(carritoRef.current)
+  }, [abierto])
 
   const desdeCarrito = (id: ProductoId, boton: HTMLElement) => {
     agregar(id, boton)
@@ -68,11 +40,11 @@ export function CartDrawer() {
 
   return (
     <Drawer id="carrito" cajon="carrito" titulo="Tu carrito" tituloId="cart-title" cerrarLabel="Cerrar carrito" className={s.cart}>
-      <div className={s.body} ref={cuerpo}>
+      <div className={s.body}>
         <div className={s.prog}>
-          <p className={cx(n >= ENVIO_GRATIS_DESDE && s.free)}>{mensajeEnvio(n)}</p>
+          <p className={cx(!faltanEnvio(n) && s.free)}>{fraseEnvio(n, 'carrito')}</p>
           <div className={s.bar} aria-hidden="true">
-            <i style={{ width: `${Math.min(100, (n / ENVIO_GRATIS_DESDE) * 100)}%` }} />
+            <i style={{ width: `${avanceEnvio(n) * 100}%` }} />
           </div>
         </div>
         <div className={s.lines}>
@@ -92,13 +64,13 @@ export function CartDrawer() {
                     </button>
                   </div>
                   <div className={s.rt}>
-                    <span className={s.lp}>{dinero(l.cantidad * PRECIO)}</span>
+                    <span className={s.lp}>{dinero(l.importe)}</span>
                     <span className={s.qty}>
-                      <button type="button" aria-label={`Quitar uno de ${p.completo}`} onClick={() => carrito.cambiar(l.id, l.cantidad - 1)}>
+                      <button type="button" aria-label={`Quitar uno de ${p.completo}`} data-foco onClick={() => carrito.sumar(l.id, -1)}>
                         −
                       </button>
                       <output aria-label={`Cantidad de ${p.completo}`}>{l.cantidad}</output>
-                      <button type="button" aria-label={`Agregar uno de ${p.completo}`} onClick={() => carrito.cambiar(l.id, l.cantidad + 1)}>
+                      <button type="button" aria-label={`Agregar uno de ${p.completo}`} onClick={() => carrito.sumar(l.id, 1)}>
                         +
                       </button>
                     </span>
@@ -108,18 +80,15 @@ export function CartDrawer() {
             })
           ) : (
             <div className={s.empty}>
-              <b>Tu carrito está vacío</b>Elige abajo o desde la tienda. Con {ENVIO_GRATIS_DESDE} productos, el envío es gratis.
+              <b>Tu carrito está vacío</b>
+              {fraseEnvio(0, 'vacio')}
             </div>
           )}
         </div>
         {resto.length > 0 && (
           <div className={s.xs}>
             <p className={s.xsH} id="xs-h">
-              {n === 0
-                ? `Elige tus productos · envío gratis al comprar ${ENVIO_GRATIS_DESDE}`
-                : n < ENVIO_GRATIS_DESDE
-                  ? `Agrega ${ENVIO_GRATIS_DESDE - n} más y tu envío es gratis`
-                  : 'Agrega otro producto'}
+              {fraseEnvio(n, 'sugerencia')}
             </p>
             <ul aria-labelledby="xs-h">
               {resto.map((p) => (
@@ -134,6 +103,7 @@ export function CartDrawer() {
                   <button
                     type="button"
                     className={s.xsAdd}
+                    data-foco
                     aria-label={`Agregar ${p.completo} al carrito, ${dinero(PRECIO)}`}
                     onClick={(e) => desdeCarrito(p.id, e.currentTarget)}
                   >
@@ -160,7 +130,7 @@ export function CartDrawer() {
         )}
         <a
           className={cx(ui.btn, s.wa)}
-          href={n ? waLink(textoPedido(lineas, subtotal, envio, total)) : '#'}
+          href={n ? waLink(textoPedido(carrito)) : '#'}
           target="_blank"
           rel="noopener"
           aria-disabled={n ? undefined : 'true'}
@@ -168,7 +138,7 @@ export function CartDrawer() {
           data-pedido
           onClick={(e) => {
             if (!n) return e.preventDefault()
-            evento('begin_checkout', { currency: 'MXN', value: subtotal, items: lineas.map((l) => itemGa(l.id, l.cantidad)) })
+            alPedir(carrito)
           }}
         >
           <span>Finalizar pedido por WhatsApp</span>

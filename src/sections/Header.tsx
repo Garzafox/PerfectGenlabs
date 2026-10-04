@@ -4,7 +4,8 @@ import { NAV, SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
 import { menosMovimiento } from '#/lib/movimiento'
 import { useCarrito } from '#/state/carrito'
-import { useUi } from '#/state/ui'
+import { useAviso } from '#/state/aviso'
+import { useCajon } from '#/state/cajon'
 import ui from '#/components/ui.module.css'
 import s from './Header.module.css'
 
@@ -22,7 +23,8 @@ export function saltarA(id: string) {
 
 export function Header() {
   const { n } = useCarrito()
-  const { abrirCarrito, pop } = useUi()
+  const { abrirCarrito } = useCajon()
+  const { pop } = useAviso()
   const header = useRef<HTMLElement>(null)
   const nav = useRef<HTMLElement>(null)
   const [activo, setActivo] = useState<string>(SECCION.tienda)

@@ -1,5 +1,5 @@
 /* Cómo leer la etiqueta (desktop): generic label literacy, using the Electrolitos label as the example. */
-import { PRODUCTO } from './productos'
+import { kjKcal, PRODUCTO, textoEnergia, textoItem, tramo } from './productos'
 
 export const EJEMPLO = PRODUCTO.electrolitos
 
@@ -17,6 +17,7 @@ export interface Termino {
 }
 
 const p = EJEMPLO
+const [kj, kcal] = kjKcal(p.contenidoEnergetico.porcion)
 export const TERMINOS: readonly Termino[] = [
   {
     id: 'den',
@@ -61,17 +62,15 @@ export const TERMINOS: readonly Termino[] = [
     id: 'kcal',
     titulo: 'Contenido energético',
     etiqueta: 'Contenido energético',
-    dice: `${p.tabla.filas[0][1]} por porción`,
-    explicacion:
-      'Es lo que coloquialmente se llama «calorías». Se declara en dos unidades que expresan lo mismo: kilojoules (kJ) y kilocalorías (kcal). 1 kcal = 4.184 kJ, por eso 12.40 kcal = 51.88 kJ.',
+    dice: `${textoEnergia(p.contenidoEnergetico.porcion)} por porción`,
+    explicacion: `Es lo que coloquialmente se llama «calorías». Se declara en dos unidades que expresan lo mismo: kilojoules (kJ) y kilocalorías (kcal). 1 kcal = 4.184 kJ, por eso ${kcal} = ${kj}.`,
   },
   {
     id: 'ingr',
     titulo: 'Ingredientes',
     etiqueta: 'Ingredientes',
-    dice: 'Cloruro de sodio, taurina, citrato de magnesio…',
-    explicacion:
-      'Se enlistan en orden descendente: del que más hay en la fórmula al que menos. Aquí el primero es cloruro de sodio y los últimos son los endulzantes, sucralosa y stevia, que además declaran su cantidad por cada 100 g.',
+    dice: `${tramo(p, 0, 3)}…`,
+    explicacion: `Se enlistan en orden descendente: del que más hay en la fórmula al que menos. Aquí el primero es ${textoItem(p.lista[0])} y los últimos son los endulzantes, ${p.endulzantes!.toLowerCase()}, que además declaran su cantidad por cada 100 g.`,
   },
   {
     id: 'prec',
