@@ -1,5 +1,8 @@
 /* Google Fonts, self-hosted (latin + latin-ext subsets only): the same families and axes the fonts.googleapis.com link loaded.
-   Served from our own origin so no third-party stylesheet blocks the first render. All families are SIL OFL. */
+   Served from our own origin so no third-party stylesheet blocks the first render. All families are SIL OFL.
+   Two preloaded latin files have their weight axis cut to the weights declared for them below (fontTools instancer), which
+   takes ~23 KB off the first load: Big Shoulders Display 600–900, Sofia Sans 400–800. A weight outside that range needs the
+   file re-downloaded from Google first. */
 /* Archivo · latin-ext */
 @font-face {
   font-family: 'Archivo';

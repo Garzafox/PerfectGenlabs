@@ -1,4 +1,6 @@
-/* leopard spots drifting around a black label slab */
+/* leopard spots drifting around a black label slab. The spots drift on a layer of their own moved by transform, which the
+   compositor animates: animating background-position repainted every button on the main thread each frame (on a phone,
+   about half the main thread on an idle page). */
 .cta {
   position: relative;
   z-index: 2;
@@ -7,20 +9,29 @@
   flex: 1 0 auto;
   min-height: 50px;
   padding: 6px 6px 6px 28px;
-  background:
-    url('/brand/leopard-spots.svg') 0 0 / 130px,
-    url('/brand/leopard-wrap.svg') 0 0 / 130px,
-    var(--foil);
+  overflow: hidden;
+  background: var(--foil);
   transform: skewX(var(--slant));
   transition: transform 0.2s var(--ease);
+}
+/* as much slack as the spots travel (260px across, 130px down), so the layer covers the button over the whole drift */
+.cta::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -130px;
+  left: -260px;
+  right: 0;
+  bottom: 0;
+  background:
+    url('/brand/leopard-spots.svg') 0 0 / 130px,
+    url('/brand/leopard-wrap.svg') 0 0 / 130px;
   animation: drift 24s linear infinite;
+  pointer-events: none;
 }
 @keyframes drift {
   to {
-    background-position:
-      260px 130px,
-      260px 130px,
-      0 0;
+    transform: translate(260px, 130px);
   }
 }
 .inner {
@@ -56,8 +67,8 @@
 .ok .inner {
   color: var(--y);
 }
-.cta:hover,
-.cta:focus-visible {
+.cta:hover::before,
+.cta:focus-visible::before {
   animation-play-state: paused;
 }
 .cta:hover .inner {
