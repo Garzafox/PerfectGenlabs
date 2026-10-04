@@ -18,6 +18,26 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
+def negocio():
+    """Price, shipping and contact constants from src/data/negocio.ts (the source of truth; values are owner placeholders)."""
+    src = open(os.path.join(ROOT, "src", "data", "negocio.ts"), encoding="utf-8").read()
+    out = {}
+    for name in ("PRECIO", "ENVIO_GRATIS_DESDE", "TELEFONO", "TEL_HREF", "WHATSAPP"):
+        m = re.search(rf"^export const {name} = (?:(\d+)|'([^']*)')", src, re.M)
+        if not m:
+            sys.exit(f"✗ no encontré {name} en src/data/negocio.ts")
+        out[name] = int(m.group(1)) if m.group(1) else m.group(2)
+    return out
+
+
+NEGOCIO = negocio()
+PRECIO, GRATIS_DESDE = NEGOCIO["PRECIO"], NEGOCIO["ENVIO_GRATIS_DESDE"]
+TEL_DIGITS = re.sub(r"\D", "", NEGOCIO["TELEFONO"])            # 8180124362
+TEL_HREF = NEGOCIO["TEL_HREF"]                                 # tel:+528180124362
+WA_DIGITS = re.sub(r"\D", "", NEGOCIO["WHATSAPP"])             # 528180124362
+PRECIO_TXT = f"${PRECIO:,}"                                     # $1,000
+
+
 def norm(s):
     s = unicodedata.normalize("NFD", s.lower())
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
@@ -58,13 +78,14 @@ REQUIRED = [
     (r"no se deje al alcance de los ninos", "precaución 'No se deje al alcance de los niños'"),
     (r"contiene sodio", "precaución de sodio para Electrolitos (RLGSMP 7-III)"),
     (r"iva incluido", "precio total con IVA (LFPC 7 Bis)"),
-    (r"envio gratis", "copy de envío gratis al comprar 2"),
+    (rf"envio gratis al comprar {GRATIS_DESDE} productos", f"copy 'Envío gratis al comprar {GRATIS_DESDE} productos'"),
     (r"porfirio diaz", "domicilio físico antes de la compra (LFPC 76 Bis-III)"),
-    (r"81[\s-]?8012[\s-]?4362|8180124362", "teléfono (LFPC 76 Bis-III)"),
+    (r"[\s-]?".join((TEL_DIGITS[:2], TEL_DIGITS[2:6], TEL_DIGITS[6:])), f"teléfono {NEGOCIO['TELEFONO']} (LFPC 76 Bis-III)"),
     (r"aviso de privacidad", "aviso de privacidad"),
 ]
 RECOMMENDED = [(r"alimentate sanamente y haz ejercicio", "'Aliméntate sanamente y haz ejercicio' (LGS 307, GRRUPI)")]
-PRICE = re.compile(r"\$\s?1[,\s]?000(\.00)?")
+# "$1,000", "$ 1000", "$1 000.00": the price with any thousands separator
+PRICE = re.compile(r"\$\s?" + r"[,\s]?".join(re.escape(g) for g in f"{PRECIO:,}".split(",")) + r"(\.00)?\b")
 LEYENDA = "este producto no es un medicamento"
 
 
@@ -199,12 +220,12 @@ def main():
         if not re.search(rx, nv):
             errs.append(f"[falta] {why}")
     hrefs = " ".join(p.hrefs) + " " + scripts
-    if not re.search(r"tel:\+528180124362", hrefs):
-        errs.append("[falta] enlace de teléfono en formato tel:+528180124362 (pedido del dueño)")
+    if TEL_HREF not in hrefs:
+        errs.append(f"[falta] enlace de teléfono en formato {TEL_HREF} (pedido del dueño)")
     if re.search(r"tel:(?=[\s\d(+])(?!\+52)", hrefs):  # a tel: link with a number that isn't +52 (bare "tel:" is library code)
-        errs.append("[teléfono] hay enlaces tel: sin +52 — usa tel:+528180124362")
-    if re.search(r"5218180124362", hrefs):
-        errs.append("[whatsapp] usa el número +52 8180124362 (wa.me/528180124362), no 521…")
+        errs.append(f"[teléfono] hay enlaces tel: sin +52 — usa {TEL_HREF}")
+    if "521" + TEL_DIGITS in hrefs:
+        errs.append(f"[whatsapp] usa el número +52 {TEL_DIGITS} (wa.me/{WA_DIGITS}), no 521…")
     if p.n_details or re.search(r"accordion|acordeon", norm(scripts)):
         warns.append(f"[acordeón] el dueño no quiere acordeones ({p.n_details} <details>): muestra el contenido de otra forma")
     for rx, why in RECOMMENDED:
@@ -214,7 +235,7 @@ def main():
     prices = [m.start() for m in PRICE.finditer(visible)]
     leys = [m.start() for m in re.finditer(LEYENDA, nv)]
     if len(prices) < 4:
-        errs.append(f"[falta] precio MXN $1,000 en los 4 productos (encontrados: {len(prices)})")
+        errs.append(f"[falta] precio MXN {PRECIO_TXT} en los 4 productos (encontrados: {len(prices)})")
     far = [i for i in prices if not any(abs(i - l) <= 700 for l in leys)]
     for i in far:
         errs.append(f"[leyenda lejos] precio sin 'ESTE PRODUCTO NO ES UN MEDICAMENTO' a ≤700 caracteres: {ctx(visible, i, i + 8)}")
