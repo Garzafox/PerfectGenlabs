@@ -1,15 +1,18 @@
-/* Google Analytics 4 (gtag.js) behind a cookie banner, with Google Consent Mode v2.
+/* Google Analytics 4 (gtag.js) and Microsoft Clarity behind a cookie banner, with Google Consent Mode v2.
    Staging and production run the same image, so the gate is the hostname at runtime: only the production domains load the
    tag, and staging/localhost visits never reach the reports. The visitor chooses two purposes separately: medición
    (analytics_storage) and publicidad (ad_storage, ad_user_data, ad_personalization: the property is linked to Google Ads,
    which imports begin_checkout as a conversion and builds remarketing audiences). Each stays denied until accepted: GA sets
-   no cookies and only sends cookieless pings. The choice is kept in localStorage and the banner reads it client-side. */
+   no cookies and only sends cookieless pings. Clarity (heatmaps and session recordings) is part of medición, but unlike GA it
+   is not loaded at all until medición is accepted: its no-consent mode still records whole sessions, which is more than the
+   banner's "avisos de visita". The choice is kept in localStorage and the banner reads it client-side. */
 import { useEffect, useSyncExternalStore } from 'react'
 import { PRECIO } from '#/data/negocio'
 import type { ProductoId } from '#/data/productos'
 import { PRODUCTO } from '#/data/productos'
 
 export const GA_ID = 'G-EZWT7H1DXN'
+export const CLARITY_ID = 'ys7ahjwlkg'
 
 /** Hostnames that count as real traffic. */
 const PRODUCCION = ['perfect-genlabs.com', 'www.perfect-genlabs.com', 'perfectgenlabs.com.mx', 'www.perfectgenlabs.com.mx']
@@ -21,7 +24,8 @@ const CLAVE = 'pgl-cookies'
 export type Consentimiento = { medicion: boolean; publicidad: boolean }
 
 /** Inline <head> script: Google's snippet with the consent default set before `config`, wrapped in the hostname check.
-    The site is one route, so the default page_view is enough. */
+    The site is one route, so the default page_view is enough. It also defines `cargarClarity`, so only production can load
+    Clarity; elegirCookies calls it when medición is accepted later. */
 export const gaSnippet = `
 if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
   let v = '';
@@ -36,11 +40,22 @@ if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
   gtag('js', new Date());
   gtag('config', '${GA_ID}');
   /* gtag.js (~180 KB) waits for the load event so it never competes with the first render; dataLayer queues until then */
+  window.cargarClarity = () => {
+    if (window.clarity) return;
+    window.clarity = function () { (clarity.q = clarity.q || []).push(arguments); };
+    /* we don't use Microsoft Ads, so Clarity never gets ad consent (its MUID cookie) */
+    clarity('consentv2', { analytics_Storage: 'granted', ad_Storage: 'denied' });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.clarity.ms/tag/${CLARITY_ID}';
+    document.head.appendChild(s);
+  };
   const cargar = () => {
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_ID}';
     document.head.appendChild(s);
+    if (m === 'granted') cargarClarity();
   };
   if (document.readyState === 'complete') cargar();
   else addEventListener('load', () => setTimeout(cargar, 0), { once: true });
@@ -50,6 +65,8 @@ if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
+    clarity?: (...args: unknown[]) => void
+    cargarClarity?: () => void
   }
 }
 
@@ -64,7 +81,7 @@ function leer() {
 /** Nothing stored, or a choice made before the advertising option existed. */
 const pendiente = (v: string) => v === '' || v === 'si' || v === 'no'
 
-/** First-party cookies by prefix (_ga* for GA, _gcl* for Ads). They live on the widest domain gtag could set, so try every
+/** First-party cookies by prefix (_ga* for GA, _gcl* for Ads, _cl* for Clarity). They live on the widest domain gtag could set, so try every
     suffix of the hostname. */
 function borrarCookies(prefijo: string) {
   const partes = location.hostname.split('.')
@@ -115,7 +132,14 @@ export function elegirCookies(c: Consentimiento) {
   const m = c.medicion ? 'granted' : 'denied'
   const p = c.publicidad ? 'granted' : 'denied'
   window.gtag?.('consent', 'update', { analytics_storage: m, ad_storage: p, ad_user_data: p, ad_personalization: p })
-  if (!c.medicion) borrarCookies('_ga')
+  if (c.medicion) window.cargarClarity?.()
+  else {
+    /* Clarity deletes its cookies and would go on recording without them until the next page load, so stop it too */
+    window.clarity?.('consent', false)
+    window.clarity?.('stop')
+    borrarCookies('_ga')
+    borrarCookies('_cl')
+  }
   if (!c.publicidad) borrarCookies('_gcl')
   avisar()
 }
@@ -138,7 +162,8 @@ export function useBannerCookies() {
   )
 }
 
-/* Events. GA4's recommended ecommerce names, so its ecommerce reports fill in. No-ops off production (no gtag). */
+/* Events. GA4's recommended ecommerce names, so its ecommerce reports fill in. No-ops off production (no gtag). The same
+   names go to Clarity as custom events, to filter recordings (say, sessions with begin_checkout or remove_from_cart). */
 
 /** One cart line as a GA4 item. */
 export const itemGa = (id: ProductoId, cantidad: number) => ({
@@ -151,6 +176,7 @@ export const itemGa = (id: ProductoId, cantidad: number) => ({
 /** add_to_cart, remove_from_cart, view_item, view_cart, begin_checkout, contact … */
 export function evento(nombre: string, params: Record<string, unknown> = {}) {
   window.gtag?.('event', nombre, params)
+  window.clarity?.('event', nombre)
 }
 
 /** Event for a cart change of `delta` units of one product (positive adds, negative removes). */

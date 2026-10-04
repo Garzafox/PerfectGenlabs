@@ -10,7 +10,7 @@ never in this repo.
 | Google Analytics 4 | [Reports](https://analytics.google.com/analytics/web/#/a120179970p210760912/reports/intelligenthome) | Account `a120179970`, property `p210760912`, web stream "PerfectGenlabs" `G-EZWT7H1DXN` | Traffic and the checkout funnel (production hostnames only, see `src/lib/analytics.ts`) | Chrome via Playwriter |
 | Google Search Console | [Property](https://search.google.com/search-console?resource_id=sc-domain%3Aperfect-genlabs.com) | Domain property `perfect-genlabs.com`, linked to the GA4 stream (GGG-60) | Indexing, search queries, Core Web Vitals | Chrome via Playwriter |
 | Google Ads | [Ads](https://ads.google.com/) | Customer ID: _TODO_. Linked to GA4 (GGG-61) | Imports `begin_checkout` as a conversion, remarketing audiences | Chrome via Playwriter |
-| Microsoft Clarity | [Projects](https://clarity.microsoft.com/projects) | Project ID: _TODO_. **Not installed on the site yet** | Heatmaps, session recordings | Chrome via Playwriter |
+| Microsoft Clarity | [Dashboard](https://clarity.microsoft.com/projects/view/ys7ahjwlkg/dashboard) | Project "PerfectGenlabs" `ys7ahjwlkg`. Loads only after the visitor accepts medición (GGG-62) | Heatmaps, session recordings | Chrome via Playwriter |
 | Lighthouse / PageSpeed | [PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fperfect-genlabs.com%2F) | — | Performance, accessibility, SEO scores | Chrome DevTools or `npx lighthouse` |
 | GitHub | [Garzafox/PerfectGenlabs](https://github.com/Garzafox/PerfectGenlabs) (private) | Workflows `ci.yml`, `promote-staging.yml`, `release.yml` | Code, PRs, CI, releases | `gh` |
 | Dokploy | [Project "Perfect Genlabs"](https://dokploy.gggfox.com/dashboard/project/yXhqGGUS6TXXXinS22i8y) | Apps `web` in `production` and `staging` | Builds the `Dockerfile` and serves both environments (see README → Deploy) | `dokploy-mcp` |
@@ -25,7 +25,8 @@ never in this repo.
 - **Search Console:** Pages → "Why pages aren't indexed", Core Web Vitals, and any manual action or security issue.
 - **Google Ads (while campaigns run):** spend against conversions, and the disapproved ads list. Supplement ads are restricted
   in Mexico, see `docs/mexico-suplementos-publicidad.md`.
-- **Clarity (once installed):** rage clicks and dead clicks on the cart and the "Ver etiqueta" drawer.
+- **Clarity:** rage clicks and dead clicks on the cart and the "Ver etiqueta" drawer. Filter recordings by the custom events
+  `begin_checkout` or `remove_from_cart` (the same names `evento()` sends to GA).
 
 ### On every release
 - **GitHub Actions:** CI is green on `main`, and the **Release staging to production** run summary records the previous commit

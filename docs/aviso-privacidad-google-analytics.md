@@ -51,7 +51,9 @@ recomendamos su uso") described implied consent and contradicted the banner.
   issue asked for "only after the visitor accepts". That holds for cookies, but not for every signal sent to Google, so the
   draft says so explicitly. If you would rather Google receive nothing until "Aceptar", the code has to stop loading gtag.js
   before consent (basic Consent Mode). Then this sentence can go.
-- **Microsoft Clarity.** If it is added later, it needs its own entry here.
+- **Microsoft Clarity.** Added in GGG-62 under the medición purpose, with its own subsection in the notice. Unlike GA it sends
+  nothing before consent: `cargarClarity` only runs once medición is accepted. Clarity always gets `ad_Storage: denied`,
+  because we don't use Microsoft Ads.
 
 ## Sources
 
