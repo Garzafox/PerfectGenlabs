@@ -41,13 +41,13 @@
   background: var(--y);
   transition: width 0.4s var(--ease);
 }
-.bar::after {
-  content: '';
+/* one divider between products, so the bar reads as ENVIO_GRATIS_DESDE slots */
+.bar b {
   position: absolute;
-  left: 50%;
   top: 0;
   bottom: 0;
   width: 3px;
+  margin-left: -1.5px;
   background: #000;
 }
 .lines {
