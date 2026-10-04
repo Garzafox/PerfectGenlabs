@@ -60,6 +60,10 @@
 .corner span:last-child {
   color: #fff;
 }
+/* header cells: the grid item carries the header role, the button inside fills it */
+.hc {
+  display: grid;
+}
 .ch {
   background: #111110;
   display: flex;
