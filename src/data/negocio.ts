@@ -2,7 +2,7 @@
 
 /** Placeholder price per product, MXN, IVA incluido (LFPC 7 Bis: show the total price). */
 export const PRECIO = 1000
-/** Placeholder shipping below ENVIO_GRATIS_DESDE products, MXN; free from there on. */
+/** Placeholder shipping below ENVIO_GRATIS_DESDE products, MXN; free from there on (the rule is in pedido.ts). */
 export const ENVIO = 500
 export const ENVIO_GRATIS_DESDE = 3
 
@@ -43,18 +43,4 @@ export const waLink = (texto: string) => `${WHATSAPP}?text=${encodeURIComponent(
 /** "$1,000": formatted by hand so server and browser always agree (no Intl/ICU differences during hydration). */
 export const dinero = (n: number) => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
-/** Shipping cost for a number of products in the cart. */
-export const costoEnvio = (n: number) => (n === 0 || n >= ENVIO_GRATIS_DESDE ? 0 : ENVIO)
-
-export const ENVIO_GRATIS = `Envío gratis al comprar ${ENVIO_GRATIS_DESDE} productos.`
-export const ENVIO_UNO = `Con menos de ${ENVIO_GRATIS_DESDE} productos, el envío cuesta ${dinero(ENVIO)} MXN.`
-/** Products still missing for free shipping (0 once it's free). */
-export const faltanEnvio = (n: number) => Math.max(0, ENVIO_GRATIS_DESDE - n)
-/** Free-shipping progress copy for the cart, the phone bar and the shop's envío block. */
-export const mensajeEnvio = (n: number) => {
-  const f = faltanEnvio(n)
-  if (f === 0) return '¡Tu envío es gratis!'
-  if (n === 0) return ENVIO_GRATIS
-  return `Te ${f === 1 ? 'falta' : 'faltan'} ${productos(f)} para el envío gratis.`
-}
 export const productos = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`

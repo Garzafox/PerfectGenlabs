@@ -1,8 +1,9 @@
 /* Hover quarter-turn for the shop cards: scrubs the tub's turntable (frames 0–90°) with a critically damped spring (ω = 3)
    and back. Only with a fine pointer and motion allowed. Frames are fetched after the first hover on that card,
    coarse-to-fine so the turn works from the start, three requests at a time, one retry. */
-import type { Formato, ProductoId } from '#/data/productos'
+import type { ProductoId } from '#/data/productos'
 import { imagenes } from '#/data/productos'
+import { formatoBote } from '#/lib/formato'
 
 interface Cuadro {
   ok: boolean
@@ -10,12 +11,6 @@ interface Cuadro {
 }
 const cuadros = new Map<ProductoId, Cuadro[]>()
 const ORDEN_CARGA = [0, 9, 5, 2, 7, 4, 1, 8, 3, 6]
-
-/** The format the browser picked for the card stills (AVIF where it decodes it), reused for frames and the drawer's still. */
-export function formatoBote(): Formato {
-  const img = document.querySelector<HTMLImageElement>('[data-bote] img')
-  return /\.avif(\?|$)/.test(img?.currentSrc ?? '') ? 'avif' : 'webp'
-}
 
 function cargar(id: ProductoId) {
   if (cuadros.has(id)) return

@@ -44,9 +44,8 @@ recomendamos su uso") described implied consent and contradicted the banner.
 
 ## Notes for the maintainer
 
-- **Claims are checked against the code.** Consent default, cookie deletion on reject and the event list come from
-  `src/lib/analytics.ts`, `src/state/ui.tsx`, `src/state/carrito.tsx` and `src/drawers/CartDrawer.tsx`. If an event is
-  added, update the list above.
+- **Claims are checked against the code.** Consent default and cookie deletion on reject come from
+  `src/lib/consentimiento.ts`, and the event list from `src/lib/medicion.ts`. If an event is added, update the list above.
 - **Cookieless pings.** The site uses Consent Mode v2: before acceptance, Google still receives pings without cookies. The
   issue asked for "only after the visitor accepts". That holds for cookies, but not for every signal sent to Google, so the
   draft says so explicitly. If you would rather Google receive nothing until "Aceptar", the code has to stop loading gtag.js

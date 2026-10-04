@@ -1,10 +1,27 @@
 /* The four products, transcribed from the tub labels (docs/productos.md). Single source of truth for every section.
-   Copy rules (docs/mexico-suplementos-publicidad.md): describe composition, preparation and storage only — never effects. */
+   Copy rules (docs/mexico-suplementos-publicidad.md): describe composition, preparation and storage only — never effects.
+   Each label fact is written once below; the printed strings (table cells, ingredient line, sweeteners, kcal, sodium,
+   preparation) are derived from it by `producto()`, and the glossary, Tablero, FAQ and label guide read the same facts. */
 
 export type ProductoId = 'creatina' | 'electrolitos' | 'colageno' | 'colageno-berry'
 
 /** One row of the nutrition table: name, per serving, per 100 g ('—' = declared per serving only). */
 export type FilaNutrimental = readonly [nombre: string, porPorcion: string, por100g: string]
+
+/** Energy as printed on the label (always with two decimals): 51.88 kJ / 12.40 kcal. */
+export interface KjKcal {
+  kj: number
+  kcal: number
+}
+
+/** A sweetener in the ingredient list, which declares its amount per 100 g. */
+export interface Endulzante {
+  endulzante: string
+  mgPor100g: number
+}
+
+/** One item of the ingredient list, in label order, lower-case (the label capitalises only the first). */
+export type ItemLista = string | Endulzante
 
 export interface Producto {
   id: ProductoId
@@ -24,10 +41,15 @@ export interface Producto {
   contenidoNetoG: number
   porcionG: number
   porciones: number
+  /** Contenido energético per serving and per 100 g. */
+  contenidoEnergetico: { porcion: KjKcal; cien: KjKcal }
+  /** "12.4": kcal per serving, without trailing zeros (derived from `contenidoEnergetico`). */
   kcal: string
   aguaMl: number
   aguaOz: string
+  /** "Sucralosa y stevia", in list order (derived from `lista`). */
   endulzantes: string | null
+  /** Sodium per serving when the table declares any (derived from the table). */
   sodio: string | null
   /** Preparation, as on the label. */
   preparacion: string
@@ -38,16 +60,65 @@ export interface Producto {
   /** Product-specific precaution (Electrolitos: sodium). */
   advertencia?: string
   tabla: {
+    /** Starts with the energy row. */
     filas: readonly FilaNutrimental[]
     /** Index of the first row after the thick separator. */
     separador: number
     pie?: string
   }
+  /** The ingredient list, item by item. */
+  lista: readonly ItemLista[]
+  /** The ingredient list as printed (derived from `lista`). */
   ingredientes: string
 }
 
+/* ---------- label text helpers ---------- */
+const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+/** "a, b y c" */
+export const unirY = (xs: readonly string[]) => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`)
+export const esEndulzante = (x: ItemLista): x is Endulzante => typeof x !== 'string'
+/** "sucralosa 210 mg/100 g" */
+export const textoItem = (x: ItemLista) => (esEndulzante(x) ? `${x.endulzante} ${x.mgPor100g} mg/100 g` : x)
+/** Items [desde, hasta) of the ingredient list as the label prints them: "Cloruro de sodio, taurina, … y stevia 80 mg/100 g". */
+export const tramo = ({ lista }: Pick<Producto, 'lista'>, desde = 0, hasta = lista.length) =>
+  lista
+    .slice(desde, hasta)
+    .map((x, i) => {
+      const k = desde + i
+      const t = k === 0 ? capital(textoItem(x)) : textoItem(x)
+      return i === 0 ? t : (k === lista.length - 1 ? ' y ' : ', ') + t
+    })
+    .join('')
+export const endulzantesDe = (p: Pick<Producto, 'lista'>) => p.lista.filter(esEndulzante)
+/** ["51.88 kJ", "12.40 kcal"] */
+export const kjKcal = (e: KjKcal) => [`${e.kj.toFixed(2)} kJ`, `${e.kcal.toFixed(2)} kcal`] as const
+/** "51.88 kJ / 12.40 kcal", the table cell. */
+export const textoEnergia = (e: KjKcal) => kjKcal(e).join(' / ')
+/** The table's per-serving value for a row ("Magnesio" also finds "Magnesio (citrato de magnesio)"). */
+export const porPorcion = (p: Pick<Producto, 'tabla'>, fila: string) =>
+  p.tabla.filas.find(([n]) => n === fila || n.startsWith(`${fila} (`))?.[1]
+
+const PREPARA = (g: number, ml: number, oz: string) =>
+  `Mezcla un scoop (${g} g) en ${ml} ml (${oz}) de agua fría o la bebida de tu preferencia y agita 30 segundos.`
+
+type Derivado = 'kcal' | 'endulzantes' | 'sodio' | 'preparacion' | 'ingredientes'
+/** Fills in the printed strings that restate other label facts. */
+function producto(d: Omit<Producto, Derivado>): Producto {
+  const sodio = porPorcion(d, 'Sodio')
+  const endulzantes = endulzantesDe(d).map((e) => e.endulzante)
+  const { porcion, cien } = d.contenidoEnergetico
+  return {
+    ...d,
+    kcal: String(porcion.kcal),
+    endulzantes: endulzantes.length ? capital(unirY(endulzantes)) : null,
+    sodio: sodio && parseFloat(sodio) ? sodio : null,
+    preparacion: PREPARA(d.porcionG, d.aguaMl, d.aguaOz),
+    tabla: { ...d.tabla, filas: [['Contenido energético', textoEnergia(porcion), textoEnergia(cien)], ...d.tabla.filas] },
+    ingredientes: `${tramo(d)}.`,
+  }
+}
+
 const COLAGENO_FILAS = [
-  'Contenido energético',
   'Proteínas',
   'Grasas (lípidos)',
   'Carbohidratos',
@@ -65,14 +136,23 @@ const COLAGENO_FILAS = [
 ] as const
 const zip = (porPorcion: readonly string[], por100g: readonly string[]): FilaNutrimental[] =>
   COLAGENO_FILAS.map((nombre, i) => [nombre, porPorcion[i], por100g[i]] as const)
-const COLAGENO_INGREDIENTES =
-  'Colágeno hidrolizado bovino (tipo 1), L-lisina, ácido ascórbico, citrato de magnesio, acetato de tocoferol, citrato de zinc, gluconato de manganeso, acetato de retinol, biotina, colecalciferol'
-const PREPARA = (g: number, ml: number, oz: string) =>
-  `Mezcla un scoop (${g} g) en ${ml} ml (${oz}) de agua fría o la bebida de tu preferencia y agita 30 segundos.`
+const COLAGENO_LISTA = [
+  'colágeno hidrolizado bovino (tipo 1)',
+  'L-lisina',
+  'ácido ascórbico',
+  'citrato de magnesio',
+  'acetato de tocoferol',
+  'citrato de zinc',
+  'gluconato de manganeso',
+  'acetato de retinol',
+  'biotina',
+  'colecalciferol',
+]
+const SABORIZANTES = 'saborizante natural y saborizante artificial'
 
 /** Catalogue order. The page shows them shuffled (see src/lib/orden.ts). */
 export const PRODUCTOS: readonly Producto[] = [
-  {
+  producto({
     id: 'creatina',
     nombre: 'Creatina',
     completo: 'Creatina sin sabor',
@@ -84,17 +164,13 @@ export const PRODUCTOS: readonly Producto[] = [
     contenidoNetoG: 300,
     porcionG: 5,
     porciones: 60,
-    kcal: '20',
+    contenidoEnergetico: { porcion: { kj: 83.68, kcal: 20 }, cien: { kj: 1673.6, kcal: 400 } },
     aguaMl: 236,
     aguaOz: '8 oz',
-    endulzantes: null,
-    sodio: null,
-    preparacion: PREPARA(5, 236, '8 oz'),
     frecuencia: 'Consúmelo de una a dos veces por día.',
     nota: 'Se disuelve fácil y no tiene sabor, así que puedes mezclarla con tu bebida habitual.',
     tabla: {
       filas: [
-        ['Contenido energético', '83.68 kJ / 20.00 kcal', '1673.60 kJ / 400.00 kcal'],
         ['Proteínas', '5.00 g', '100.00 g'],
         ['Grasas (lípidos)', '0.00 g', '0.00 g'],
         ['Carbohidratos', '0.00 g', '0.00 g'],
@@ -103,9 +179,9 @@ export const PRODUCTOS: readonly Producto[] = [
       ],
       separador: 5,
     },
-    ingredientes: 'Creatina monohidratada (micronizada).',
-  },
-  {
+    lista: ['creatina monohidratada (micronizada)'],
+  }),
+  producto({
     id: 'electrolitos',
     nombre: 'Electrolitos',
     completo: 'Electrolitos Citrus Punch',
@@ -117,19 +193,15 @@ export const PRODUCTOS: readonly Producto[] = [
     contenidoNetoG: 400,
     porcionG: 8,
     porciones: 50,
-    kcal: '12.4',
+    contenidoEnergetico: { porcion: { kj: 51.88, kcal: 12.4 }, cien: { kj: 648.52, kcal: 155 } },
     aguaMl: 296,
     aguaOz: '10 oz',
-    endulzantes: 'Sucralosa y stevia',
-    sodio: '800 mg',
-    preparacion: PREPARA(8, 296, '10 oz'),
     frecuencia: 'Consúmelo de una a dos veces por día.',
     nota: 'Sabor Citrus Punch, endulzado con sucralosa y stevia. 12.4 kcal por porción.',
     advertencia:
       'Contiene sodio. Si llevas una dieta baja en sodio, consulta a un profesional de la salud antes de consumirlo.',
     tabla: {
       filas: [
-        ['Contenido energético', '51.88 kJ / 12.40 kcal', '648.52 kJ / 155.00 kcal'],
         ['Proteínas', '0.00 g', '0.00 g'],
         ['Grasas (lípidos)', '0.00 g', '0.00 g'],
         ['Carbohidratos', '3.10 g', '38.75 g'],
@@ -141,10 +213,21 @@ export const PRODUCTOS: readonly Producto[] = [
       separador: 4,
       pie: '—: sodio, taurina, potasio y magnesio se muestran solo por porción.',
     },
-    ingredientes:
-      'Cloruro de sodio, taurina, citrato de magnesio, cloruro de potasio, maltodextrina, saborizante natural y saborizante artificial, ácido cítrico, ácido málico, dióxido de silicio, sucralosa 210 mg/100 g y stevia 80 mg/100 g.',
-  },
-  {
+    lista: [
+      'cloruro de sodio',
+      'taurina',
+      'citrato de magnesio',
+      'cloruro de potasio',
+      'maltodextrina',
+      SABORIZANTES,
+      'ácido cítrico',
+      'ácido málico',
+      'dióxido de silicio',
+      { endulzante: 'sucralosa', mgPor100g: 210 },
+      { endulzante: 'stevia', mgPor100g: 80 },
+    ],
+  }),
+  producto({
     id: 'colageno',
     nombre: 'Colágeno',
     completo: 'Colágeno sin sabor',
@@ -156,24 +239,21 @@ export const PRODUCTOS: readonly Producto[] = [
     contenidoNetoG: 201,
     porcionG: 6.7,
     porciones: 30,
-    kcal: '18',
+    contenidoEnergetico: { porcion: { kj: 75.31, kcal: 18 }, cien: { kj: 1124.41, kcal: 268.74 } },
     aguaMl: 236,
     aguaOz: '8–10 oz',
-    endulzantes: null,
-    sodio: null,
-    preparacion: PREPARA(6.7, 236, '8–10 oz'),
     frecuencia: null,
     nota: 'No tiene sabor, así que puedes mezclarlo con tu bebida habitual. Lleva lecitina de soya.',
     tabla: {
       filas: zip(
-        ['75.31 kJ / 18.00 kcal', '4.50 g', '0.00 g', '0.00 g', '0.00 mg', '5 g', '1 g', '300 mg', '50 mg', '15 mg', '15 mg', '2 mg', '1 000 µg', '300 µg', '10 µg'],
-        ['1124.41 kJ / 268.74 kcal', '67.19 g', '0.00 g', '0.00 g', '0.00 mg', '77.4 g', '14.9 g', '4.5 g', '746.5 mg', '224 mg', '224 mg', '29.9 mg', '14.9 mg', '4.5 mg', '149.3 µg'],
+        ['4.50 g', '0.00 g', '0.00 g', '0.00 mg', '5 g', '1 g', '300 mg', '50 mg', '15 mg', '15 mg', '2 mg', '1 000 µg', '300 µg', '10 µg'],
+        ['67.19 g', '0.00 g', '0.00 g', '0.00 mg', '77.4 g', '14.9 g', '4.5 g', '746.5 mg', '224 mg', '224 mg', '29.9 mg', '14.9 mg', '4.5 mg', '149.3 µg'],
       ),
       separador: 5,
     },
-    ingredientes: `${COLAGENO_INGREDIENTES} y lecitina de soya.`,
-  },
-  {
+    lista: [...COLAGENO_LISTA, 'lecitina de soya'],
+  }),
+  producto({
     id: 'colageno-berry',
     nombre: 'Colágeno',
     completo: 'Colágeno sabor Berry',
@@ -185,35 +265,54 @@ export const PRODUCTOS: readonly Producto[] = [
     contenidoNetoG: 300,
     porcionG: 10,
     porciones: 30,
-    kcal: '22.8',
+    contenidoEnergetico: { porcion: { kj: 95.4, kcal: 22.8 }, cien: { kj: 953.95, kcal: 228 } },
     aguaMl: 236,
     aguaOz: '8–10 oz',
-    endulzantes: 'Stevia y sucralosa',
-    sodio: '10.55 mg',
-    preparacion: PREPARA(10, 236, '8–10 oz'),
     frecuencia: null,
     nota: 'Sabor Berry, endulzado con stevia y sucralosa. Lleva lecitina de soya y colorantes (rojo 6, rojo 5 y amarillo 5).',
     tabla: {
       filas: zip(
-        ['95.40 kJ / 22.80 kcal', '4.50 g', '0.00 g', '1.20 g', '10.55 mg', '5 g', '1 g', '300 mg', '50 mg', '15 mg', '15 mg', '2 mg', '1 000 µg', '300 µg', '10 µg'],
-        ['953.95 kJ / 228.00 kcal', '45.00 g', '0.00 g', '12.00 g', '105.50 mg', '50 g', '10 g', '3 g', '500 mg', '150 mg', '150 mg', '20 mg', '10 mg', '3 mg', '100 µg'],
+        ['4.50 g', '0.00 g', '1.20 g', '10.55 mg', '5 g', '1 g', '300 mg', '50 mg', '15 mg', '15 mg', '2 mg', '1 000 µg', '300 µg', '10 µg'],
+        ['45.00 g', '0.00 g', '12.00 g', '105.50 mg', '50 g', '10 g', '3 g', '500 mg', '150 mg', '150 mg', '20 mg', '10 mg', '3 mg', '100 µg'],
       ),
       separador: 5,
     },
-    ingredientes: `${COLAGENO_INGREDIENTES}, saborizante natural y saborizante artificial, maltodextrina, ácido cítrico, ácido málico, goma xantana, lecitina de soya, dióxido de silicio, stevia 180 mg/100 g, sucralosa 180 mg/100 g y colorante (rojo 6, rojo 5 y amarillo 5).`,
-  },
+    lista: [
+      ...COLAGENO_LISTA,
+      SABORIZANTES,
+      'maltodextrina',
+      'ácido cítrico',
+      'ácido málico',
+      'goma xantana',
+      'lecitina de soya',
+      'dióxido de silicio',
+      { endulzante: 'stevia', mgPor100g: 180 },
+      { endulzante: 'sucralosa', mgPor100g: 180 },
+      'colorante (rojo 6, rojo 5 y amarillo 5)',
+    ],
+  }),
 ]
 
 export const PRODUCTO: Readonly<Record<ProductoId, Producto>> = Object.fromEntries(
   PRODUCTOS.map((p) => [p.id, p]),
 ) as Record<ProductoId, Producto>
 
-export const POR_PESO = 'Este producto se vende por peso no por volumen.'
-/** Precautions printed on every label. */
+/** What else the facility processes (allergen statement). */
+const PROCESA = 'ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo'
+/** Precautions printed on every label, sentence by sentence so other copy can quote them; PRECAUCIONES is the printed text. */
+export const PRECAUCION = {
+  ninos: 'No se deje al alcance de los niños.',
+  susceptible: 'Si es susceptible a alguno de los ingredientes evite su consumo.',
+  guardar: 'Manténgase en un lugar fresco y seco.',
+  porPeso: 'Este producto se vende por peso no por volumen.',
+  procesa: PROCESA,
+  alergenos: `Elaborado en una instalación que también procesa ${PROCESA}.`,
+} as const
+export const POR_PESO = PRECAUCION.porPeso
 export const PRECAUCIONES = [
-  'No se deje al alcance de los niños. Si es susceptible a alguno de los ingredientes evite su consumo.',
-  `Manténgase en un lugar fresco y seco. ${POR_PESO}`,
-  'Elaborado en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo.',
+  `${PRECAUCION.ninos} ${PRECAUCION.susceptible}`,
+  `${PRECAUCION.guardar} ${PRECAUCION.porPeso}`,
+  PRECAUCION.alergenos,
 ] as const
 
 export const GMP = 'Fabricado en instalación con certificación GMP'
@@ -241,6 +340,6 @@ export const imagenes = {
   fija: (id: ProductoId, vista: 'tabla' | 'instr', f: Formato) => `${BOTES}/lector/fijas/${id}-${vista}.${f}`,
   /** Label reader: flat 3× reading panel. */
   zoom: (id: ProductoId, vista: 'tabla' | 'instr') => `${BOTES}/lector/zoom/${id}-${vista}.webp`,
-  /** Base folder of the reader's label textures and zoom panels. */
-  lector: `${BOTES}/lector/`,
+  /** Label reader: the 3D tub's label texture, or its foil mask ('-rim'). */
+  etiqueta: (id: ProductoId, rim: '' | '-rim' = '') => `${BOTES}/lector/etiquetas/${id}${rim}.webp`,
 } as const

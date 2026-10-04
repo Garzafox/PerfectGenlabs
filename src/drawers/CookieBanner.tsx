@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AVISO_PRIVACIDAD } from '#/data/negocio'
-import type { Consentimiento } from '#/lib/analytics'
-import { cookiesElegidas, elegirCookies, useBannerCookies } from '#/lib/analytics'
+import type { Consentimiento } from '#/lib/consentimiento'
+import { cookiesElegidas, elegirCookies, useBannerCookies } from '#/lib/consentimiento'
 import s from './CookieBanner.module.css'
 
 const TODO: Consentimiento = { medicion: true, publicidad: true }

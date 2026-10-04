@@ -1,0 +1,161 @@
+/* What the label reader shows, whichever way it is drawn: the live 3D tub (./lector, fetched with import() on the first
+   open) or, with no WebGL, reduced motion, ?nogl or a load failure, the stills + flat 3× panels. LabelReader renders
+   `leer()` and forwards clicks; this module owns the mode, the view state of both ways and the 3D controller's life. */
+import type { ProductoId } from '#/data/productos'
+import { menosMovimiento } from '#/lib/movimiento'
+import { cajaPoster } from './encuadre'
+import type { EstadoLector, Lector, Vista } from './lector'
+
+export type Modo = 'idle' | 'loading' | 'live' | 'nogl'
+
+export interface EstadoVisor {
+  modo: Modo
+  /** Panel facing the viewer; null while the tub sits between two. */
+  vista: Vista | null
+  zoomed: boolean
+  /** The 3× reading panels are on the 3D tub. */
+  hires: boolean
+  zoom: number
+  /** The live tub is on screen (the still fades out). */
+  vivo: boolean
+}
+
+export interface ElementosVisor {
+  /** Takes the pointer; the 3D tub fills it. */
+  stage: HTMLElement
+  /** Where the canvas goes. */
+  host: HTMLElement
+  /** Scroller of the flat 3× panel. */
+  flat: HTMLElement
+  /** E's still, placed where the 3D camera puts the tub. */
+  poster: HTMLElement
+}
+
+export interface Visor {
+  /** Current state; a new object on every change (useSyncExternalStore). */
+  leer(): EstadoVisor
+  suscribir(fn: () => void): () => void
+  /** Pick the mode and, with WebGL, fetch and mount the 3D tub. Returns the teardown. */
+  conectar(el: ElementosVisor): () => void
+  /** Every open and every product change: front view, no zoom. */
+  abrir(id: ProductoId): void
+  /** Drawer closed: the render loop pauses. */
+  cerrar(): void
+  snap(v: Vista): void
+  zoom(k: 'in' | 'out' | 'toggle'): void
+}
+
+const INICIAL: EstadoVisor = { modo: 'idle', vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false }
+const NUEVA_VISTA = { vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false } satisfies Partial<EstadoVisor>
+
+function sinWebGL() {
+  if (menosMovimiento() || new URLSearchParams(location.search).has('nogl')) return true
+  try {
+    const c = document.createElement('canvas')
+    return !(c.getContext('webgl2') || c.getContext('webgl'))
+  } catch {
+    return true
+  }
+}
+
+/** Keeps the still where the camera puts the tub at zoom 1, so the cross-fade to the live tub barely moves. */
+function colocarPoster(stage: HTMLElement, poster: HTMLElement) {
+  const colocar = () => {
+    const W = stage.clientWidth
+    const H = stage.clientHeight
+    if (!W || !H) return
+    const c = cajaPoster(W, H)
+    poster.style.height = c.height.toFixed(1) + 'px'
+    poster.style.left = c.left.toFixed(1) + 'px'
+    poster.style.top = c.top.toFixed(1) + 'px'
+  }
+  const ro = new ResizeObserver(colocar)
+  ro.observe(stage)
+  colocar()
+  return () => ro.disconnect()
+}
+
+export function crearVisor(id0: ProductoId): Visor {
+  let e = INICIAL
+  let id = id0
+  let abierto = false
+  let ctl: Lector | null = null
+  let flat: HTMLElement | null = null
+  const fns = new Set<() => void>()
+
+  const poner = (p: Partial<EstadoVisor>) => {
+    if ((Object.keys(p) as Array<keyof EstadoVisor>).every((k) => e[k] === p[k])) return
+    e = { ...e, ...p }
+    fns.forEach((fn) => fn())
+  }
+  const fallar = (err: unknown) => {
+    if (e.modo === 'nogl') return
+    console.warn('Lector 3D no disponible; se usan imágenes fijas.', err)
+    ctl?.pause()
+    poner({ modo: 'nogl', vivo: false, zoomed: false })
+  }
+
+  return {
+    leer: () => e,
+    suscribir(fn) {
+      fns.add(fn)
+      return () => fns.delete(fn)
+    },
+    conectar(el) {
+      flat = el.flat
+      const quitarPoster = colocarPoster(el.stage, el.poster)
+      let vigente = true
+      let guard = 0
+      if (sinWebGL()) poner({ modo: 'nogl' })
+      else {
+        poner({ modo: 'loading' })
+        guard = window.setTimeout(() => !ctl && fallar(new Error('el módulo 3D no respondió')), 15000)
+        import('./lector')
+          .then((m) => {
+            if (!vigente || e.modo !== 'loading') return
+            const c = m.mount(el.stage, el.host, {
+              rm: menosMovimiento(),
+              onError: (err) => vigente && fallar(err),
+              onState: (st: EstadoLector) =>
+                st.id === id && poner({ vista: st.view, zoomed: st.zoomed, hires: st.hires, zoom: st.zoom }),
+              onLive: (lid) => lid === id && e.modo === 'live' && poner({ vivo: true }),
+            })
+            window.clearTimeout(guard)
+            ctl = c
+            poner({ modo: 'live' })
+            if (c.show(id)) poner({ vivo: true })
+            if (!abierto) c.pause()
+          })
+          .catch((err) => vigente && fallar(err))
+      }
+      return () => {
+        vigente = false
+        window.clearTimeout(guard)
+        quitarPoster()
+        ctl?.dispose()
+        ctl = null
+        flat = null
+        poner({ modo: 'idle', vivo: false })
+      }
+    },
+    abrir(nid) {
+      id = nid
+      abierto = true
+      poner(NUEVA_VISTA)
+      if (ctl && e.modo === 'live' && ctl.show(nid)) poner({ vivo: true })
+    },
+    cerrar() {
+      abierto = false
+      ctl?.pause()
+    },
+    snap(v) {
+      if (e.modo === 'live' && ctl) return ctl.snap(v)
+      poner({ vista: v })
+      if (e.modo === 'nogl' && e.zoomed) flat?.scrollTo(0, 0)
+    },
+    zoom(k) {
+      if (e.modo === 'live' && ctl) return ctl.zoom(k)
+      if (e.modo === 'nogl' && k === 'toggle') poner({ zoomed: !e.zoomed })
+    },
+  }
+}

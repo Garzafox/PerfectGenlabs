@@ -1,4 +1,5 @@
-import { ENVIO_GRATIS_DESDE, ENVIO_UNO, mensajeEnvio } from '#/data/negocio'
+import { ENVIO_GRATIS_DESDE } from '#/data/negocio'
+import { fraseEnvio } from '#/data/pedido'
 import { cx } from '#/lib/cx'
 import { useCarrito } from '#/state/carrito'
 import s from './EnvioBlock.module.css'
@@ -15,7 +16,7 @@ export function EnvioBlock() {
         ))}
       </span>
       <span className={s.t}>al comprar {ENVIO_GRATIS_DESDE} productos</span>
-      <span className={s.msg}>{n === 0 ? ENVIO_UNO : mensajeEnvio(n)}</span>
+      <span className={s.msg}>{fraseEnvio(n, 'tienda')}</span>
     </div>
   )
 }

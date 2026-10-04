@@ -3,12 +3,12 @@ import type { CSSProperties, KeyboardEvent } from 'react'
 import { MiniTub } from '#/components/MiniTub'
 import { Mu } from '#/components/Mu'
 import { ProductName } from '#/components/ProductName'
-import { DATOS, valorCorto } from '#/data/tablero'
+import { DATOS, unidad, valorCorto } from '#/data/tablero'
 import type { Valor } from '#/data/tablero'
 import { sublinea } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { useOrden } from '#/state/orden'
-import { useUi } from '#/state/ui'
+import { useCajon } from '#/state/cajon'
 import ui from '#/components/ui.module.css'
 import { ValorCelda } from './Valor'
 import s from './Board.module.css'
@@ -39,7 +39,7 @@ function Lectura({ x }: { x: Valor }) {
   return (
     <>
       {x.v}
-      <small>{x.u}</small>
+      <small>{unidad(x)}</small>
     </>
   )
 }
@@ -47,7 +47,7 @@ function Lectura({ x }: { x: Valor }) {
 /** Desktop board (≥ 1180 px): products as rows (page order), facts as columns; hover or arrow keys drive the read-out panel. */
 export function Board() {
   const orden = useOrden()
-  const { abrirEtiqueta } = useUi()
+  const { abrirEtiqueta } = useCajon()
   const [vista, setVista] = useState<Pos>({ r: 0, c: 0 })
   const [pin, setPin] = useState<Pos>({ r: 0, c: 0 })
   const celdas = useRef<Array<HTMLDivElement | null>>([])

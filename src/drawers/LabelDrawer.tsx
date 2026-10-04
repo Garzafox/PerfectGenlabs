@@ -4,9 +4,11 @@ import { Leyenda } from '#/components/Leyenda'
 import { MiniTub } from '#/components/MiniTub'
 import { Mu } from '#/components/Mu'
 import { ProductFlavor, ProductName } from '#/components/ProductName'
-import { ENVIO_GRATIS_DESDE, RAZON_SOCIAL } from '#/data/negocio'
+import { RAZON_SOCIAL } from '#/data/negocio'
+import { fraseEnvio } from '#/data/pedido'
 import { GMP, PRECAUCIONES, PRODUCTO } from '#/data/productos'
-import { useUi } from '#/state/ui'
+import { alVerProducto } from '#/lib/medicion'
+import { useCajon } from '#/state/cajon'
 import { Drawer } from './Drawer'
 import { LabelReader } from './lector/LabelReader'
 import s from './LabelDrawer.module.css'
@@ -29,13 +31,15 @@ function Valor({ v }: { v: string }) {
 /** "Ver etiqueta": the 3D label reader, the nutrition table as HTML, price + buy button, leyenda, preparation,
     ingredients and precautions. One column below 1180 px. */
 export function LabelDrawer() {
-  const { cajon, detalle } = useUi()
+  const { cajon, detalle } = useCajon()
   const abierto = cajon === 'etiqueta'
   const det = useRef<HTMLDivElement>(null)
   const p = detalle ? PRODUCTO[detalle] : null
 
   useEffect(() => {
-    if (abierto) det.current?.scrollTo(0, 0)
+    if (!abierto) return
+    det.current?.scrollTo(0, 0)
+    if (detalle) alVerProducto(detalle)
   }, [abierto, detalle])
 
   return (
@@ -106,7 +110,7 @@ export function LabelDrawer() {
                   {p.denominacion} · {p.contenidoNeto} · {p.porciones} porciones
                 </p>
               </div>
-              <BuyRow p={p} nota={`MXN · IVA incluido · envío gratis al comprar ${ENVIO_GRATIS_DESDE}`} className={s.buy} />
+              <BuyRow p={p} nota={`MXN · IVA incluido · ${fraseEnvio(0, 'etiqueta')}`} className={s.buy} />
               <Leyenda className={s.ley} />
               <div className={s.blk}>
                 <h3>Modo de empleo</h3>

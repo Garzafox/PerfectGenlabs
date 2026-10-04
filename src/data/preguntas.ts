@@ -1,6 +1,7 @@
 /* Preguntas frecuentes. One list for both layouts: the desktop card grid and the tablet/phone question list. */
 import { dinero, ENVIO, ENVIO_GRATIS_DESDE } from './negocio'
 import type { Producto } from './productos'
+import { endulzantesDe, PRECAUCION, PRODUCTO, unirY } from './productos'
 
 export interface Pregunta {
   id: string
@@ -11,6 +12,14 @@ export interface Pregunta {
   respuesta: string | ((orden: readonly Producto[]) => string)
   /** Where it is shown; omitted = both layouts. */
   solo?: 'escritorio' | 'movil'
+}
+
+/** "sucralosa (210 mg/100 g) y stevia (80 mg/100 g)", or "stevia y sucralosa (180 mg/100 g cada una)" when the amounts match. */
+const endulzantesCon = (p: Producto) => {
+  const e = endulzantesDe(p)
+  return e.every((x) => x.mgPor100g === e[0].mgPor100g)
+    ? `${unirY(e.map((x) => x.endulzante))} (${e[0].mgPor100g} mg/100 g cada una)`
+    : unirY(e.map((x) => `${x.endulzante} (${x.mgPor100g} mg/100 g)`))
 }
 
 export const PREGUNTAS: readonly Pregunta[] = [
@@ -25,15 +34,13 @@ export const PREGUNTAS: readonly Pregunta[] = [
     id: 'endulzantes',
     pregunta: '¿Qué endulzantes usan?',
     tema: 'Endulzantes',
-    respuesta:
-      'Electrolitos: sucralosa (210 mg/100 g) y stevia (80 mg/100 g). Colágeno Berry: stevia y sucralosa (180 mg/100 g cada una). Creatina y Colágeno sin sabor no llevan endulzantes.',
+    respuesta: `Electrolitos: ${endulzantesCon(PRODUCTO.electrolitos)}. Colágeno Berry: ${endulzantesCon(PRODUCTO['colageno-berry'])}. Creatina y Colágeno sin sabor no llevan endulzantes.`,
   },
   {
     id: 'alergenos',
     pregunta: '¿Contienen alérgenos?',
     tema: 'Alérgenos',
-    respuesta:
-      'Los dos Colágenos llevan lecitina de soya. Los cuatro se elaboran en una instalación que también procesa ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo. Si es susceptible a alguno de los ingredientes evite su consumo.',
+    respuesta: `Los dos Colágenos llevan lecitina de soya. Los cuatro se elaboran en una instalación que también procesa ${PRECAUCION.procesa}. ${PRECAUCION.susceptible}`,
   },
   {
     id: 'porciones',

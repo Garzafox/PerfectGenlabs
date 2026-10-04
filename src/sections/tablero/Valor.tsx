@@ -1,4 +1,5 @@
 import { Mu } from '#/components/Mu'
+import { unidad } from '#/data/tablero'
 import type { Valor } from '#/data/tablero'
 
 /** A label fact as shown in a board cell or a phone-table cell (class names come from the caller's module). */
@@ -24,7 +25,7 @@ export function ValorCelda({ x, s, corto = false }: { x: Valor; s: Record<string
   return (
     <>
       <span className={s.v}>{x.v}</span>
-      <span className={s.u}>{corto ? x.u.split(' · ')[0] : x.u}</span>
+      <span className={s.u}>{unidad(x, corto)}</span>
     </>
   )
 }

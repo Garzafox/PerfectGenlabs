@@ -7,11 +7,11 @@ never in this repo.
 ## Index
 | Tool | Open | Ours | Used for | Agent access |
 |---|---|---|---|---|
-| Google Analytics 4 | [Reports](https://analytics.google.com/analytics/web/#/a120179970p210760912/reports/intelligenthome) | Account `a120179970`, property `p210760912`, web stream "PerfectGenlabs" `G-EZWT7H1DXN` | Traffic and the checkout funnel (production hostnames only, see `src/lib/analytics.ts`). Key events: `begin_checkout` and `contact`, counted once per session | Chrome via Playwriter |
+| Google Analytics 4 | [Reports](https://analytics.google.com/analytics/web/#/a120179970p210760912/reports/intelligenthome) | Account `a120179970`, property `p210760912`, web stream "PerfectGenlabs" `G-EZWT7H1DXN` | Traffic and the checkout funnel (production hostnames only, see `src/lib/consentimiento.ts`). Key events: `begin_checkout` and `contact`, counted once per session | Chrome via Playwriter |
 | Google Search Console | [Property](https://search.google.com/search-console?resource_id=sc-domain%3Aperfect-genlabs.com) | Domain property `perfect-genlabs.com`, linked to the GA4 stream (GGG-60) | Indexing, search queries, Core Web Vitals | Chrome via Playwriter |
 | Google Ads | [Ads](https://ads.google.com/) | Account "PerfectGenlabsMX", customer ID `288-917-4268`. Linked to GA4 (GGG-61) and Clarity | Imports `begin_checkout` as a conversion, remarketing audiences | Chrome via Playwriter |
 | Microsoft Clarity | [Dashboard](https://clarity.microsoft.com/projects/view/ys7ahjwlkg/dashboard) | Project "PerfectGenlabs" `ys7ahjwlkg`. Loads only after the visitor accepts medición (GGG-62). Linked to GA4 and Google Ads; the "Cookies" setting is off, so it sets none without consent | Heatmaps, session recordings | Chrome via Playwriter |
-| Umami (self-hosted) | [Dashboard](https://datos.perfect-genlabs.com) | Compose `umami` in Dokploy project "Perfect Genlabs" (production). Website ID in `UMAMI_ID`, `src/lib/analytics.ts` | Cookieless visit counts and the same events as GA, for every visitor, including those who reject cookies | Chrome via Playwriter |
+| Umami (self-hosted) | [Dashboard](https://datos.perfect-genlabs.com) | Compose `umami` in Dokploy project "Perfect Genlabs" (production). Website ID in `UMAMI_ID`, `src/lib/consentimiento.ts` | Cookieless visit counts and the same events as GA, for every visitor, including those who reject cookies | Chrome via Playwriter |
 | Lighthouse / PageSpeed | [PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fperfect-genlabs.com%2F) | — | Performance, accessibility, SEO scores | Chrome DevTools or `npx lighthouse` |
 | GitHub | [Garzafox/PerfectGenlabs](https://github.com/Garzafox/PerfectGenlabs) (private) | Workflows `ci.yml`, `promote-staging.yml`, `release.yml` | Code, PRs, CI, releases | `gh` |
 | Dokploy | [Project "Perfect Genlabs"](https://dokploy.gggfox.com/dashboard/project/yXhqGGUS6TXXXinS22i8y) | Apps `web` in `production` and `staging` | Builds the `Dockerfile` and serves both environments (see README → Deploy) | `dokploy-mcp` |
@@ -22,7 +22,7 @@ never in this repo.
 
 ### Weekly
 - **GA4:** visits, and the funnel from `add_to_cart` to `begin_checkout`. A sudden drop to zero usually means the tag stopped
-  loading. Check the production hostname list in `src/lib/analytics.ts`.
+  loading. Check the production hostname list in `src/lib/consentimiento.ts`.
 - **Umami:** visits, referrers and the same funnel, for **all** visitors. Compare its visit count with GA's. The gap is
   the share of visitors who don't accept medición.
 - **Search Console:** Pages → "Why pages aren't indexed", Core Web Vitals, and any manual action or security issue.

@@ -3,18 +3,18 @@ import type { ReactNode } from 'react'
 import { EJEMPLO, TERMINOS } from '#/data/etiqueta'
 import type { TerminoId } from '#/data/etiqueta'
 import { LEYENDA } from '#/data/negocio'
-import { POR_PESO, PRECAUCIONES } from '#/data/productos'
+import { kjKcal, PRECAUCION } from '#/data/productos'
 import { SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
 import ui from '#/components/ui.module.css'
 import s from './Etiqueta.module.css'
 
 const p = EJEMPLO
-const [kj, kcal] = p.tabla.filas[0][1].split(' / ')
-const [kj100, kcal100] = p.tabla.filas[0][2].split(' / ')
+const [kj, kcal] = kjKcal(p.contenidoEnergetico.porcion)
+const [kj100, kcal100] = kjKcal(p.contenidoEnergetico.cien)
 /* The guide's sample label keeps the prototype's compact block: the weight note is covered by "Contenido neto",
    and the carbohydrate row carries the label's full wording. */
-const PRECAUCIONES_GUIA = PRECAUCIONES.join(' ').replace(` ${POR_PESO}`, '')
+const PRECAUCIONES_GUIA = [PRECAUCION.ninos, PRECAUCION.susceptible, PRECAUCION.guardar, PRECAUCION.alergenos].join(' ')
 const NOMBRE_EN_ETIQUETA: Record<string, string> = { Carbohidratos: 'Carbohidratos (hidratos de carbono)' }
 
 /** "Potasio (cloruro de potasio)" → name + the source compound in italics */

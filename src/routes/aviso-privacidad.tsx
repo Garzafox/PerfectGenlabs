@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { CookieBanner } from '#/drawers/CookieBanner'
 import { CORREO, DOMICILIO, RAZON_SOCIAL, TEL_HREF, TELEFONO } from '#/data/negocio'
-import { reabrirCookies } from '#/lib/analytics'
+import { reabrirCookies } from '#/lib/consentimiento'
 import { cabeza } from '#/lib/seo'
 import { CabeceraSimple } from '#/sections/CabeceraSimple'
 import { Footer } from '#/sections/Footer'
