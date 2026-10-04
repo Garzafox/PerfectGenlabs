@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ENVIO, ENVIO_GRATIS_DESDE, PRECIO } from './negocio'
-import { avanceEnvio, fraseEnvio, pedido, sumarLinea, textoPedido } from './pedido'
+import { ENVIO, ENVIO_GRATIS_DESDE, MAXIMO_POR_PRODUCTO, PRECIO } from './negocio'
+import { avanceEnvio, cabeOtro, fraseEnvio, lineasValidas, pedido, sumarLinea, textoPedido } from './pedido'
 import type { Linea } from './pedido'
 
 const lineas = (...l: Array<[Linea['id'], number]>): Linea[] => l.map(([id, cantidad]) => ({ id, cantidad }))
@@ -13,6 +13,34 @@ describe('sumarLinea', () => {
     expect(l).toEqual(lineas(['creatina', 2], ['electrolitos', 1]))
     expect(sumarLinea(l, 'creatina', -2)).toEqual(lineas(['electrolitos', 1]))
     expect(sumarLinea(l, 'creatina', -5)).toEqual(lineas(['electrolitos', 1]))
+  })
+
+  it('stops at MAXIMO_POR_PRODUCTO', () => {
+    const l = sumarLinea([], 'creatina', MAXIMO_POR_PRODUCTO + 3)
+    expect(l).toEqual(lineas(['creatina', MAXIMO_POR_PRODUCTO]))
+    expect(sumarLinea(l, 'creatina', 1)).toEqual(l)
+    expect(cabeOtro(l, 'creatina')).toBe(false)
+    expect(cabeOtro(l, 'colageno')).toBe(true)
+  })
+})
+
+describe('lineasValidas', () => {
+  const ids = ['creatina', 'electrolitos', 'colageno', 'colageno-berry'] as const
+
+  it('keeps valid lines in order', () => {
+    expect(lineasValidas(lineas(['colageno', 2], ['creatina', 1]), ids)).toEqual(lineas(['colageno', 2], ['creatina', 1]))
+  })
+
+  it('drops unknown products, bad quantities and anything that is not a list', () => {
+    expect(lineasValidas('basura', ids)).toEqual([])
+    expect(lineasValidas(null, ids)).toEqual([])
+    const datos = [{ id: 'proteina', cantidad: 1 }, { id: 'creatina', cantidad: 0 }, { id: 'creatina', cantidad: 1.5 }, null, { id: 'colageno', cantidad: '2' }]
+    expect(lineasValidas(datos, ids)).toEqual([])
+  })
+
+  it('merges repeats and caps quantities', () => {
+    const datos = [{ id: 'creatina', cantidad: 2 }, { id: 'creatina', cantidad: 99 }]
+    expect(lineasValidas(datos, ids)).toEqual(lineas(['creatina', MAXIMO_POR_PRODUCTO]))
   })
 })
 

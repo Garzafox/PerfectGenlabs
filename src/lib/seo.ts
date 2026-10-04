@@ -1,7 +1,7 @@
 /* Head tags for search engines and link previews: the canonical URL, Open Graph (WhatsApp, Facebook, X) and the schema.org
    structured data. Every URL points at the production origin, whichever host served the page, so staging previews and
    tracking parameters (?gclid, ?utm_…, ?orden=fijo) all fold into the one production URL. */
-import { CORREO, DIRECCION, FACEBOOK, MARCA, PRECIO, RAZON_SOCIAL, TEL_HREF } from '#/data/negocio'
+import { CORREO, DIRECCION, ENVIO, FACEBOOK, MARCA, PRECIO, RAZON_SOCIAL, TEL_HREF } from '#/data/negocio'
 import { PRODUCTOS, imagenes } from '#/data/productos'
 import type { FileRoutesByFullPath } from '#/routeTree.gen'
 import { ORIGEN } from '#/lib/sitio'
@@ -40,6 +40,15 @@ export function cabeza({ ruta, titulo, descripcion }: Pagina) {
 }
 
 const ORGANIZACION = `${ORIGEN}/#organizacion`
+
+/** Shipping for one tub, the quantity an Offer describes: ENVIO anywhere in Mexico (the free shipping from
+    ENVIO_GRATIS_DESDE products is per order, which schema.org can't attach to a single product's offer). No delivery
+    time or return policy until the owner confirms them. */
+const ENVIO_UN_BOTE = {
+  '@type': 'OfferShippingDetails',
+  shippingRate: { '@type': 'MonetaryAmount', value: ENVIO.toFixed(2), currency: 'MXN' },
+  shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'MX' },
+}
 
 /** schema.org graph for the homepage: the seller, the site and one Product per tub. Google requires it to match what the
     page shows, so everything comes from the same data the sections render. */
@@ -91,6 +100,7 @@ const datosEstructurados = {
         availability: 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/NewCondition',
         seller: { '@id': ORGANIZACION },
+        shippingDetails: ENVIO_UN_BOTE,
       },
     })),
   ],

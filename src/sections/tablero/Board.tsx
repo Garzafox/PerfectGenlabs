@@ -50,12 +50,15 @@ export function Board() {
   const { abrirEtiqueta } = useCajon()
   const [vista, setVista] = useState<Pos>({ r: 0, c: 0 })
   const [pin, setPin] = useState<Pos>({ r: 0, c: 0 })
+  /** Moving to another column announces what that fact means; the cell itself is named by its value, product and fact. */
+  const [anuncio, setAnuncio] = useState('')
   const celdas = useRef<Array<HTMLDivElement | null>>([])
   const C = DATOS.length
 
   const enfocar = (r: number, c: number) => {
     r = Math.max(0, Math.min(orden.length - 1, r))
     c = Math.max(0, Math.min(C - 1, c))
+    if (c !== pin.c) setAnuncio(`${DATOS[c].titulo}: ${DATOS[c].definicion}`)
     setPin({ r, c })
     setVista({ r, c })
     celdas.current[r * C + c]?.focus({ preventScroll: true })
@@ -168,7 +171,11 @@ export function Board() {
         <span id="tablero-abre" hidden>
           Abre la etiqueta completa
         </span>
-        <aside className={s.ro} id="tablero-lectura" aria-live="polite">
+        {/* the read-out below follows the mouse too, so it is not a live region */}
+        <p className="sr-only" aria-live="polite">
+          {anuncio}
+        </p>
+        <aside className={s.ro} id="tablero-lectura">
           <div className={s.roTag}>
             <span>Lectura</span>
             <span>

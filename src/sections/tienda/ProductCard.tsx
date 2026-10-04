@@ -81,6 +81,7 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
                 alt={altBote(p)}
                 decoding="async"
                 loading={k > 1 ? 'lazy' : undefined}
+                fetchPriority={k === 0 ? 'high' : undefined}
               />
             </picture>
             <img ref={cuadro} className={s.tt} alt="" aria-hidden="true" decoding="async" />

@@ -39,7 +39,7 @@ function Ann({
 }: {
   id: TerminoId
   actual: TerminoId
-  elegir: (id: TerminoId) => void
+  elegir: (id: TerminoId, conMouse?: boolean) => void
   className: string
   children: ReactNode
 }) {
@@ -51,7 +51,7 @@ function Ann({
       tabIndex={0}
       role="button"
       aria-label={`Explicar: ${term.etiqueta}`}
-      onMouseEnter={() => elegir(id)}
+      onMouseEnter={() => elegir(id, true)}
       onFocus={() => elegir(id)}
       onClick={() => elegir(id)}
       onKeyDown={(e) => {
@@ -67,8 +67,14 @@ function Ann({
 export function Etiqueta() {
   const [actual, setActual] = useState<TerminoId>('porcion')
   const [giro, setGiro] = useState(0)
+  /** What screen readers hear: set by focus, click and keys, never by the mouse passing over a line. */
+  const [anuncio, setAnuncio] = useState('')
   const t = TERMINOS.find((x) => x.id === actual) ?? TERMINOS[0]
-  const elegir = (id: TerminoId) => {
+  const elegir = (id: TerminoId, conMouse = false) => {
+    if (!conMouse) {
+      const x = TERMINOS.find((y) => y.id === id)!
+      setAnuncio(`${x.titulo}. ${x.explicacion}`)
+    }
     if (id === actual) return
     setActual(id)
     setGiro((g) => g + 1)
@@ -160,7 +166,10 @@ export function Etiqueta() {
               </button>
             ))}
           </div>
-          <div className={s.ex} aria-live="polite">
+          <p className="sr-only" aria-live="polite">
+            {anuncio}
+          </p>
+          <div className={s.ex}>
             <p className={s.exK}>En la etiqueta</p>
             {/* keyed so the slide-in replays on every change (not on the first render) */}
             <h3 key={`t${giro}`} className={cx(giro > 0 && s.flip)}>

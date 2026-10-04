@@ -1,7 +1,7 @@
 /* The order a cart adds up to: every figure derived from the lines (importes, subtotal, envío, total), the free-shipping copy
    each surface shows, and the WhatsApp order message. Pure, so the Stripe server function can build the same totals the
    browser shows. The rule's numbers live in negocio.ts. */
-import { dinero, ENVIO, ENVIO_GRATIS_DESDE, PRECIO, productos } from './negocio'
+import { dinero, ENVIO, ENVIO_GRATIS_DESDE, MAXIMO_POR_PRODUCTO, PRECIO, productos } from './negocio'
 import type { ProductoId } from './productos'
 import { PRODUCTO } from './productos'
 
@@ -21,15 +21,31 @@ export interface Pedido {
   total: number
 }
 
-/** The lines after changing one product's quantity by `delta`: dropped at 0, appended when new, otherwise kept in place. */
+/** The lines after changing one product's quantity by `delta`: dropped at 0, appended when new, otherwise kept in place,
+    and never above MAXIMO_POR_PRODUCTO. */
 export function sumarLinea(lineas: readonly Linea[], id: ProductoId, delta: number): readonly Linea[] {
-  const cantidad = cantidadDe(lineas, id) + delta
+  const cantidad = Math.min(MAXIMO_POR_PRODUCTO, cantidadDe(lineas, id) + delta)
   if (cantidad <= 0) return lineas.filter((l) => l.id !== id)
   if (!lineas.some((l) => l.id === id)) return [...lineas, { id, cantidad }]
   return lineas.map((l) => (l.id === id ? { ...l, cantidad } : l))
 }
 
 export const cantidadDe = (lineas: readonly Linea[], id: ProductoId) => lineas.find((l) => l.id === id)?.cantidad ?? 0
+
+/** Whether one more unit of the product still fits in the cart. */
+export const cabeOtro = (lineas: readonly Linea[], id: ProductoId) => cantidadDe(lineas, id) < MAXIMO_POR_PRODUCTO
+
+/** Lines read back from storage: anything that isn't a known product with a whole quantity is dropped, quantities are
+    capped, and a product listed twice is merged. */
+export function lineasValidas(datos: unknown, ids: readonly ProductoId[]): readonly Linea[] {
+  if (!Array.isArray(datos)) return []
+  let lineas: readonly Linea[] = []
+  for (const d of datos) {
+    const { id, cantidad } = (d ?? {}) as Partial<Linea>
+    if (typeof id === 'string' && ids.includes(id) && Number.isInteger(cantidad) && cantidad! > 0) lineas = sumarLinea(lineas, id, cantidad!)
+  }
+  return lineas
+}
 
 export function pedido(lineas: readonly Linea[]): Pedido {
   const conImporte = lineas.map((l) => ({ ...l, precio: PRECIO, importe: l.cantidad * PRECIO }))

@@ -1,15 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ORIGEN, esProduccion } from '#/lib/sitio'
 
-/* A server route rather than public/robots.txt: the answer depends on the host. Production lets everything be crawled;
-   staging (and any other host pointing at this server) shuts crawlers out so it never competes with production. */
+/* A server route rather than public/robots.txt: the answer depends on the host. Production lists the sitemap. Other hosts
+   (staging) are kept out of search by the X-Robots-Tag: noindex header src/server/rastreo.ts adds, and crawlers have to
+   be allowed in to read it: a Disallow here would hide the header, and Google can still index a disallowed URL that is
+   linked from somewhere. */
 const produccion = `User-agent: *
 Allow: /
 
 Sitemap: ${ORIGEN}/sitemap.xml
 `
 const otroHost = `User-agent: *
-Disallow: /
+Allow: /
 `
 
 export const Route = createFileRoute('/robots.txt')({

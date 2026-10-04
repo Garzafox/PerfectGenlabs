@@ -146,7 +146,11 @@ export function Ingredientes() {
             <p className={s.ch}>
               Qué es <small>y cuánto trae</small>
             </p>
-            <article className={cx(s.card, giro > 0 && s.enter)} ref={tarjeta} aria-live="polite" key={`c${giro}`}>
+            {/* the card is keyed to replay its wipe, so the announcement lives outside it */}
+            <p className="sr-only" aria-live="polite">
+              {giro > 0 ? `${it.nombre}. ${it.definicion}` : ''}
+            </p>
+            <article className={cx(s.card, giro > 0 && s.enter)} ref={tarjeta} key={`c${giro}`}>
               <div className={s.cardIn}>
                 <p className={s.k}>{it.clase}</p>
                 <h3 className={s.n}>{it.nombre}</h3>

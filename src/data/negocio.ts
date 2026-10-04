@@ -5,6 +5,8 @@ export const PRECIO = 1000
 /** Placeholder shipping below ENVIO_GRATIS_DESDE products, MXN; free from there on (the rule is in pedido.ts). */
 export const ENVIO = 500
 export const ENVIO_GRATIS_DESDE = 3
+/** Placeholder: most units of one product a cart takes. Larger orders go through WhatsApp directly. */
+export const MAXIMO_POR_PRODUCTO = 10
 
 /** Required legal notice (leyenda): under every price/CTA, in the cart and in the footer. Rendered with `.leyenda`. */
 export const LEYENDA =

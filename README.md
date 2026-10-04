@@ -29,7 +29,7 @@ Each environment's app tracks a branch and redeploys on every push to it:
 
 | Branch | URL | How it moves |
 |---|---|---|
-| `main` | — | PRs merge here; CI (`ci.yml`) typechecks, builds and builds the image |
+| `main` | — | PRs merge here; CI (`ci.yml`) typechecks, runs the tests, builds and builds the image |
 | `staging` | https://staging.perfect-genlabs.com | Fast-forwarded to `main` once CI passes (`promote-staging.yml`) |
 | `production` | https://perfect-genlabs.com | Fast-forwarded to `staging` by hand: Actions → **Release staging to production** (`release.yml`) |
 
@@ -47,7 +47,7 @@ docker build -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs   #
 | `src/data/` | Single source of truth: `productos.ts` (label data, images), `negocio.ts` (price, shipping, contact), section copy |
 | `src/sections/` | Homepage sections in page order (Header, Tienda, Tablero, Etiqueta, Ingredientes, Preparar, Preguntas/Contacto, Footer) |
 | `src/drawers/` | Cart and "Ver etiqueta" drawers, toast; `lector/` = the 3D label reader (three.js, loaded on first open) |
-| `src/state/` | Product order, in-memory cart, drawer/toast state |
+| `src/state/` | Product order, cart (kept in sessionStorage), drawer/toast state |
 | `src/components/` | Shared pieces: product name (PGL Tina), buy button, leyenda, small tub, `ui.module.css` |
 | `public/botes/` | Tub renders: card stills, mini crops, turntable frames, label-reader textures and panels |
 | `scripts/revisar-copy.py` | Copy-compliance checker (`pnpm check:copy`) |
