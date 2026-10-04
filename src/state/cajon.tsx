@@ -1,8 +1,9 @@
 /* Which drawer is open (cart or label) and the page around it: the opener gets focus back on close, and the page behind
-   neither scrolls nor can be reached (inert, so screen-reader swipes and the virtual cursor stay in the drawer). The drawer
-   itself (focus in, trap, Esc, focus repair) is drawers/Drawer.tsx. */
+   neither scrolls nor can be reached (inert, so screen-reader swipes and the virtual cursor stay in the drawer). The page
+   is whatever is rendered inside <TrasCajon>; everything outside it (the drawers, their scrim, the toast, the add
+   announcement) stays live. The drawer itself (focus in, trap, Esc, focus repair) is drawers/Drawer.tsx. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefCallback } from 'react'
 import type { ProductoId } from '#/data/productos'
 
 export type Cajon = 'carrito' | 'etiqueta'
@@ -14,6 +15,8 @@ interface CajonCtx {
   abrirCarrito: (desde?: HTMLElement | null) => void
   abrirEtiqueta: (id: ProductoId, desde?: HTMLElement | null) => void
   cerrar: () => void
+  /** Ref for each button that opens the cart: focus falls back to the visible one when the opener is gone on close. */
+  botonCarrito: RefCallback<HTMLElement>
 }
 
 const CajonContext = createContext<CajonCtx | null>(null)
@@ -25,6 +28,7 @@ export function CajonProvider({ children }: { children: ReactNode }) {
   const [cajon, setCajon] = useState<Cajon | null>(null)
   const [detalle, setDetalle] = useState<ProductoId | null>(null)
   const ultimoFoco = useRef<HTMLElement | null>(null)
+  const botonesCarrito = useRef(new Set<HTMLElement>())
   const cajonRef = useRef<Cajon | null>(null)
   cajonRef.current = cajon
 
@@ -43,35 +47,42 @@ export function CajonProvider({ children }: { children: ReactNode }) {
   const cerrar = useCallback(() => {
     if (cajonRef.current) setCajon(null)
   }, [])
+  const botonCarrito = useCallback<RefCallback<HTMLElement>>((el) => {
+    if (!el) return
+    botonesCarrito.current.add(el)
+    return () => void botonesCarrito.current.delete(el)
+  }, [])
 
-  /* the page behind an open drawer does not scroll and is inert. The children of <body> that stay live are marked
-     [data-cajon]: the drawers, their scrim, the toast (its "Ver carrito" is pressed from the open label drawer) and the add announcement (the cart's own add buttons still announce) */
+  /* the page behind an open drawer does not scroll (TrasCajon makes it inert) */
   useEffect(() => {
-    document.documentElement.style.overflow = cajon ? 'hidden' : ''
-    for (const el of document.body.children) {
-      if (el instanceof HTMLElement && !el.hasAttribute('data-cajon')) el.inert = cajon != null
-    }
-    /* on close, once the page is no longer inert, focus goes back to the opener; it may be gone or hidden by now (the
-       toast's "Ver carrito" hides as the drawer opens), and then to a visible cart button */
+    if (!cajon) return
+    document.documentElement.style.overflow = 'hidden'
+    return () => void (document.documentElement.style.overflow = '')
+  }, [cajon])
+  /* on close, once the page is no longer inert, focus goes back to the opener; it may be gone or hidden by now (the
+     toast's "Ver carrito" hides as the drawer opens), and then to a visible cart button */
+  useEffect(() => {
     if (cajon || !ultimoFoco.current) return
     const f = ultimoFoco.current
     ultimoFoco.current = null
-    ;[f, ...document.querySelectorAll<HTMLElement>('[data-abre-carrito]')].find(visible)?.focus({ preventScroll: true })
+    ;[f, ...botonesCarrito.current].find(visible)?.focus({ preventScroll: true })
   }, [cajon])
-  /* leaving the page with a drawer open (its link to a product page) must not leave the next page locked */
-  useEffect(
-    () => () => {
-      document.documentElement.style.overflow = ''
-      for (const el of document.body.children) if (el instanceof HTMLElement) el.inert = false
-    },
-    [],
-  )
 
   const value = useMemo<CajonCtx>(
-    () => ({ cajon, detalle, abrirCarrito, abrirEtiqueta, cerrar }),
-    [cajon, detalle, abrirCarrito, abrirEtiqueta, cerrar],
+    () => ({ cajon, detalle, abrirCarrito, abrirEtiqueta, cerrar, botonCarrito }),
+    [cajon, detalle, abrirCarrito, abrirEtiqueta, cerrar, botonCarrito],
   )
   return <CajonContext.Provider value={value}>{children}</CajonContext.Provider>
+}
+
+/** The page behind the drawers: inert while one is open. `display: contents`, so it adds no box to the layout. */
+export function TrasCajon({ children }: { children: ReactNode }) {
+  const { cajon } = useCajon()
+  return (
+    <div style={{ display: 'contents' }} inert={cajon != null}>
+      {children}
+    </div>
+  )
 }
 
 export function useCajon() {

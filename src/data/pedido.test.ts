@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ENVIO, ENVIO_GRATIS_DESDE, MAXIMO_POR_PRODUCTO, PRECIO } from './negocio'
-import { avanceEnvio, cabeOtro, fraseEnvio, lineasValidas, pedido, sumarLinea, textoPedido } from './pedido'
+import { agregarProducto, avanceEnvio, cabeOtro, fraseEnvio, lineasValidas, pedido, precioDe, ranurasEnvio, sumarLinea, textoPedido } from './pedido'
 import type { Linea } from './pedido'
 
 const lineas = (...l: Array<[Linea['id'], number]>): Linea[] => l.map(([id, cantidad]) => ({ id, cantidad }))
@@ -104,5 +104,42 @@ describe('fraseEnvio', () => {
 
   it('fills the progress bar up to the threshold', () => {
     expect([0, 3, 5].map(avanceEnvio)).toEqual([0, 1, 1])
+  })
+})
+
+describe('agregarProducto', () => {
+  it('adds one unit and words the toast and the announcement from the new cart', () => {
+    const r = agregarProducto(lineas(['colageno', 1]), 'creatina')
+    expect(r.tope).toBe(false)
+    expect(r.lineas).toEqual(lineas(['colageno', 1], ['creatina', 1]))
+    expect(r.n).toBe(2)
+    expect(r.titulo).toBe('Agregaste Creatina sin sabor')
+    expect(r.detalle).toBe('2 productos en tu carrito · te falta 1 para el envío gratis')
+    expect(r.anuncio).toBe('Creatina sin sabor agregado al carrito. 2 productos. Te falta 1 producto para el envío gratis.')
+  })
+
+  it('adds nothing at MAXIMO_POR_PRODUCTO and says so', () => {
+    const lleno = lineas(['creatina', MAXIMO_POR_PRODUCTO], ['colageno', 1])
+    const r = agregarProducto(lleno, 'creatina')
+    expect(r.tope).toBe(true)
+    expect(r.lineas).toBe(lleno)
+    expect(r.n).toBe(MAXIMO_POR_PRODUCTO + 1)
+    expect(r.titulo).toBe(`Ya tienes ${MAXIMO_POR_PRODUCTO} de Creatina sin sabor`)
+    expect(r.detalle).toBe('Es el máximo por pedido. Para más, escríbenos por WhatsApp.')
+    expect(r.anuncio).toBe(`Ya tienes ${MAXIMO_POR_PRODUCTO} de Creatina sin sabor, el máximo por pedido.`)
+  })
+})
+
+describe('precioDe', () => {
+  it('is the price every line of the pedido carries', () => {
+    expect(pedido(lineas(['colageno-berry', 1])).lineas[0].precio).toBe(precioDe('colageno-berry'))
+  })
+})
+
+describe('ranurasEnvio', () => {
+  it('has one slot per product needed for free shipping, filled as the cart fills', () => {
+    expect(ranurasEnvio(0)).toEqual(Array(ENVIO_GRATIS_DESDE).fill(false))
+    expect(ranurasEnvio(1)).toEqual([true, ...Array(ENVIO_GRATIS_DESDE - 1).fill(false)])
+    expect(ranurasEnvio(ENVIO_GRATIS_DESDE + 4)).toEqual(Array(ENVIO_GRATIS_DESDE).fill(true))
   })
 })

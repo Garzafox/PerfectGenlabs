@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Leyenda } from '#/components/Leyenda'
 import { MiniTub } from '#/components/MiniTub'
 import { ProductName } from '#/components/ProductName'
-import { AVISO_PRIVACIDAD, CORREO, DOMICILIO, dinero, ENVIO_GRATIS_DESDE, PRECIO, RAZON_SOCIAL, TELEFONO, waLink } from '#/data/negocio'
-import { avanceEnvio, faltanEnvio, fraseEnvio, textoPedido } from '#/data/pedido'
+import { AVISO_PRIVACIDAD, CORREO, DOMICILIO, dinero, RAZON_SOCIAL, TELEFONO, waLink } from '#/data/negocio'
+import { avanceEnvio, faltanEnvio, fraseEnvio, precioDe, ranurasEnvio, textoPedido } from '#/data/pedido'
 import type { ProductoId } from '#/data/productos'
 import { PRODUCTO, sublinea } from '#/data/productos'
 import { alPedir, alVerCarrito } from '#/lib/medicion'
@@ -25,6 +25,7 @@ export function CartDrawer() {
   const { lineas, n, subtotal, envio, total } = carrito
     const [nuevo, setNuevo] = useState<{ id: ProductoId; k: number } | null>(null)
   const resto = orden.filter((p) => !carrito.cantidadDe(p.id))
+  const ranuras = ranurasEnvio(n)
 
   /* view_cart once per opening, with the cart as it was opened */
   const carritoRef = useRef(carrito)
@@ -45,8 +46,8 @@ export function CartDrawer() {
           <p className={cx(!faltanEnvio(n) && s.free)}>{fraseEnvio(n, 'carrito')}</p>
           <div className={s.bar} aria-hidden="true">
             <i style={{ width: `${avanceEnvio(n) * 100}%` }} />
-            {Array.from({ length: ENVIO_GRATIS_DESDE - 1 }, (_, k) => (
-              <b key={k} style={{ left: `${((k + 1) / ENVIO_GRATIS_DESDE) * 100}%` }} />
+            {ranuras.slice(1).map((_, k) => (
+              <b key={k} style={{ left: `${((k + 1) / ranuras.length) * 100}%` }} />
             ))}
           </div>
         </div>
@@ -60,7 +61,7 @@ export function CartDrawer() {
                   <div>
                     <ProductName p={p} className={s.name} />
                     <span className={s.ps}>
-                      {sublinea(p)} · {dinero(PRECIO)} c/u
+                      {sublinea(p)} · {dinero(l.precio)} c/u
                     </span>
                     <button type="button" className={s.rm} aria-label={`Quitar ${p.completo}`} onClick={() => carrito.quitar(l.id)}>
                       Quitar
@@ -76,9 +77,9 @@ export function CartDrawer() {
                       <button
                         type="button"
                         aria-label={`Agregar uno de ${p.completo}`}
-                        /* aria-disabled rather than disabled, so focus stays on it; sumar ignores the click at the limit */
+                        /* aria-disabled rather than disabled, so focus stays on it; at the limit the press only announces it */
                         aria-disabled={carrito.cabeOtro(l.id) ? undefined : 'true'}
-                        onClick={() => carrito.sumar(l.id, 1)}
+                        onClick={(e) => agregar(l.id, e.currentTarget)}
                       >
                         +
                       </button>
@@ -113,10 +114,10 @@ export function CartDrawer() {
                     type="button"
                     className={s.xsAdd}
                     data-foco
-                    aria-label={`Agregar ${p.completo} al carrito, ${dinero(PRECIO)}`}
+                    aria-label={`Agregar ${p.completo} al carrito, ${dinero(precioDe(p.id))}`}
                     onClick={(e) => desdeCarrito(p.id, e.currentTarget)}
                   >
-                    + Agregar <b>{dinero(PRECIO)}</b>
+                    + Agregar <b>{dinero(precioDe(p.id))}</b>
                   </button>
                 </li>
               ))}

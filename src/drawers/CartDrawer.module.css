@@ -41,7 +41,7 @@
   background: var(--y);
   transition: width 0.4s var(--ease);
 }
-/* one divider between products, so the bar reads as ENVIO_GRATIS_DESDE slots */
+/* one divider between products, so the bar reads as the free-shipping slots (ranurasEnvio) */
 .bar b {
   position: absolute;
   top: 0;

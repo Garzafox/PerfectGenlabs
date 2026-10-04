@@ -9,20 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProductoRouteImport } from './routes/$producto'
+import { Route as TiendaRouteImport } from './routes/_tienda'
 import { Route as AvisoPrivacidadRouteImport } from './routes/aviso-privacidad'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TiendaIndexRouteImport } from './routes/_tienda/index'
+import { Route as TiendaProductoRouteImport } from './routes/_tienda/$producto'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductoRoute = ProductoRouteImport.update({
-  id: '/$producto',
-  path: '/$producto',
+const TiendaRoute = TiendaRouteImport.update({
+  id: '/_tienda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AvisoPrivacidadRoute = AvisoPrivacidadRouteImport.update({
@@ -40,47 +35,58 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TiendaIndexRoute = TiendaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TiendaRoute,
+} as any)
+const TiendaProductoRoute = TiendaProductoRouteImport.update({
+  id: '/$producto',
+  path: '/$producto',
+  getParentRoute: () => TiendaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/$producto': typeof ProductoRoute
+  '/': typeof TiendaIndexRoute
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$producto': typeof TiendaProductoRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/$producto': typeof ProductoRoute
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$producto': typeof TiendaProductoRoute
+  '/': typeof TiendaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/$producto': typeof ProductoRoute
+  '/_tienda': typeof TiendaRouteWithChildren
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_tienda/$producto': typeof TiendaProductoRoute
+  '/_tienda/': typeof TiendaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$producto' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml'
+    '/' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml' | '/$producto'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$producto' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml'
+  to: '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml' | '/$producto' | '/'
   id:
     | '__root__'
-    | '/'
-    | '/$producto'
+    | '/_tienda'
     | '/aviso-privacidad'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/_tienda/$producto'
+    | '/_tienda/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  ProductoRoute: typeof ProductoRoute
+  TiendaRoute: typeof TiendaRouteWithChildren
   AvisoPrivacidadRoute: typeof AvisoPrivacidadRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -88,18 +94,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_tienda': {
+      id: '/_tienda'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$producto': {
-      id: '/$producto'
-      path: '/$producto'
-      fullPath: '/$producto'
-      preLoaderRoute: typeof ProductoRouteImport
+      preLoaderRoute: typeof TiendaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aviso-privacidad': {
@@ -123,12 +122,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_tienda/': {
+      id: '/_tienda/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof TiendaIndexRouteImport
+      parentRoute: typeof TiendaRoute
+    }
+    '/_tienda/$producto': {
+      id: '/_tienda/$producto'
+      path: '/$producto'
+      fullPath: '/$producto'
+      preLoaderRoute: typeof TiendaProductoRouteImport
+      parentRoute: typeof TiendaRoute
+    }
   }
 }
 
+interface TiendaRouteChildren {
+  TiendaProductoRoute: typeof TiendaProductoRoute
+  TiendaIndexRoute: typeof TiendaIndexRoute
+}
+
+const TiendaRouteChildren: TiendaRouteChildren = {
+  TiendaProductoRoute: TiendaProductoRoute,
+  TiendaIndexRoute: TiendaIndexRoute,
+}
+
+const TiendaRouteWithChildren =
+  TiendaRoute._addFileChildren(TiendaRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  ProductoRoute: ProductoRoute,
+  TiendaRoute: TiendaRouteWithChildren,
   AvisoPrivacidadRoute: AvisoPrivacidadRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

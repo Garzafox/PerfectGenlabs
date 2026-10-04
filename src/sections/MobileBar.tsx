@@ -10,7 +10,7 @@ import s from './MobileBar.module.css'
 /** Phone sticky cart bar (≤ 760 px). */
 export function MobileBar() {
   const { n, total } = useCarrito()
-  const { abrirCarrito } = useCajon()
+  const { abrirCarrito, botonCarrito } = useCajon()
   const { pop } = useAviso()
   return (
     <div className={s.bar}>
@@ -22,7 +22,7 @@ export function MobileBar() {
         </b>
         <span className={s.ship}>{fraseEnvio(n, 'carrito')}</span>
       </div>
-      <button type="button" className={cx(ui.btn, ui.btnOutlineY, s.btn)} data-abre-carrito onClick={(e) => abrirCarrito(e.currentTarget)}>
+      <button type="button" className={cx(ui.btn, ui.btnOutlineY, s.btn)} ref={botonCarrito} onClick={(e) => abrirCarrito(e.currentTarget)}>
         <span>Ver carrito</span>
       </button>
     </div>

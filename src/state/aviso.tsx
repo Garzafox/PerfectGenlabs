@@ -1,20 +1,15 @@
 /* What follows an add: the toast, the screen-reader announcement and the cart-count "pop". Also the one place that adds to
-   the cart from a buy button (agregar), so every add button behaves alike. */
+   the cart (agregar), so every add button behaves alike. What the add does and the words that confirm it come from
+   pedido.ts (agregarProducto); this module only times and places them. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { MAXIMO_POR_PRODUCTO, productos } from '#/data/negocio'
-import { fraseEnvio } from '#/data/pedido'
 import type { ProductoId } from '#/data/productos'
-import { PRODUCTO } from '#/data/productos'
 import { useCajon } from './cajon'
 import { useCarrito } from './carrito'
 
 export interface Aviso {
-  id: ProductoId
-  /** Products in the cart after the add. */
-  n: number
-  /** The product was already at MAXIMO_POR_PRODUCTO, so nothing was added. */
-  tope: boolean
+  titulo: string
+  detalle: string
   /** Where the pressed button was, so the toast can rise above it if they would overlap. */
   boton: { top: number; bottom: number; left: number; right: number } | null
   key: number
@@ -27,7 +22,7 @@ interface AvisoCtx {
   anuncio: string
   /** Increments on every add; the cart counters replay their pop animation. */
   pop: number
-  /** Adds one product; `boton` positions the toast. Inside the open cart there is no toast, the new line shows the add. */
+  /** Adds one product; `boton` positions the toast. Inside the open cart there is no toast, the line shows the add. */
   agregar: (id: ProductoId, boton?: HTMLElement | null) => void
 }
 
@@ -62,26 +57,19 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
     if (cajon) ocultarAviso()
   }, [cajon, ocultarAviso])
 
-  const nRef = useRef(carrito.n)
-  nRef.current = carrito.n
-  const { sumar, cabeOtro } = carrito
+  const { agregar: agregarAlCarrito } = carrito
   const agregar = useCallback(
     (id: ProductoId, boton?: HTMLElement | null) => {
-      const tope = !cabeOtro(id)
-      const n = tope ? nRef.current : (nRef.current += 1)
-      if (tope) setAnuncio(`Ya tienes ${MAXIMO_POR_PRODUCTO} de ${PRODUCTO[id].completo}, el máximo por pedido.`)
-      else {
-        sumar(id, 1)
-        setPop((x) => x + 1)
-        setAnuncio(`${PRODUCTO[id].completo} agregado al carrito. ${productos(n)}. ${fraseEnvio(n, 'carrito')}`)
-      }
+      const { tope, titulo, detalle, anuncio } = agregarAlCarrito(id)
+      setAnuncio(anuncio)
+      if (!tope) setPop((x) => x + 1)
       if (cajonRef.current === 'carrito') return
       const r = boton?.getBoundingClientRect()
-      setAviso({ id, n, tope, boton: r ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null, key: Date.now() })
+      setAviso({ titulo, detalle, boton: r ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null, key: Date.now() })
       window.clearTimeout(avisoTimer.current)
       avisoTimer.current = window.setTimeout(ocultarAviso, TOAST_MS)
     },
-    [sumar, cabeOtro, ocultarAviso],
+    [agregarAlCarrito, ocultarAviso],
   )
 
   useEffect(() => () => window.clearTimeout(avisoTimer.current), [])

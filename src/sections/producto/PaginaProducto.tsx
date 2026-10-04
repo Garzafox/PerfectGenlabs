@@ -2,18 +2,16 @@ import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BuyRow } from '#/components/BuyRow'
 import { LineaGmp, TablaNutrimental, TextoEtiqueta } from '#/components/DatosEtiqueta'
-import { Leyenda } from '#/components/Leyenda'
 import { Mu } from '#/components/Mu'
 import { ProductFlavor, ProductName } from '#/components/ProductName'
 import { CORREO, DOMICILIO, MENSAJE_PREGUNTA, TEL_HREF, TELEFONO, waLink } from '#/data/negocio'
-import { ENVIO_GRATIS, fraseEnvio } from '#/data/pedido'
+import { ENVIO_GRATIS } from '#/data/pedido'
 import { PREGUNTAS, respuestaDe } from '#/data/preguntas'
 import type { Producto, ProductoId } from '#/data/productos'
 import { altBote, imagenes, PRODUCTO, PRODUCTOS } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { alVerProducto } from '#/lib/medicion'
 import { CabeceraProductos } from '#/sections/Header'
-import { Marco } from '#/sections/Marco'
 import { Anillo, Scoop, Vaso } from '#/sections/preparar/Ilustraciones'
 import { ICONO_ETIQUETA } from '#/sections/tienda/ProductCard'
 import { useCajon } from '#/state/cajon'
@@ -24,13 +22,14 @@ import s from './PaginaProducto.module.css'
 const PREGUNTAS_PRODUCTO = PREGUNTAS.filter((q) => ['alergenos', 'lleno', 'envios', 'para-que'].includes(q.id))
 
 /** A product's page: the tub and how to buy it, its whole label as text, how to prepare it, the questions people ask
-    before ordering, and the other three products. Every fact comes from productos.ts, the same data the label drawer reads. */
+    before ordering, and the other three products. Every fact comes from productos.ts, the same data the label drawer reads.
+    The store's Marco (cart, drawers, footer) comes from the _tienda layout route. */
 export function PaginaProducto({ id }: { id: ProductoId }) {
   const p = PRODUCTO[id]
   const otros = PRODUCTOS.filter((q) => q.id !== id)
   useEffect(() => alVerProducto(id, 'pagina'), [id])
   return (
-    <Marco orden={PRODUCTOS}>
+    <>
       <a className={ui.skip} href="#producto">
         Saltar al producto
       </a>
@@ -100,7 +99,7 @@ export function PaginaProducto({ id }: { id: ProductoId }) {
           </section>
         </div>
       </main>
-    </Marco>
+    </>
   )
 }
 
@@ -138,8 +137,7 @@ function Compra({ p }: { p: Producto }) {
         <p className={s.dato}>
           <Mu>{p.dato}</Mu>
         </p>
-        <BuyRow p={p} nota={`MXN · IVA incluido · ${fraseEnvio(0, 'etiqueta')}`} className={s.buy} />
-        <Leyenda />
+        <BuyRow p={p} envio className={s.buy} />
         <button type="button" className={cx(ui.lnk, s.ver)} onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}>
           {ICONO_ETIQUETA}Ver la etiqueta en 3D
         </button>
@@ -206,7 +204,6 @@ function Otro({ p }: { p: Producto }) {
       {/* the product's own precaution goes wherever it is sold (Electrolitos: sodium, RLGSMP 7-III) */}
       {p.advertencia && <p className={s.otroAviso}>{p.advertencia}</p>}
       <BuyRow p={p} />
-      <Leyenda />
     </li>
   )
 }

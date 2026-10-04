@@ -1,8 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { MAXIMO_POR_PRODUCTO, productos } from '#/data/negocio'
-import { fraseEnvio } from '#/data/pedido'
-import { PRODUCTO } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { useAviso } from '#/state/aviso'
 import { useCajon } from '#/state/cajon'
@@ -40,16 +37,13 @@ export function Toast() {
       onFocus={() => pausarAviso(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && pausarAviso(false)}
       aria-hidden={!aviso}
-      data-cajon
     >
       <span className={s.tk} aria-hidden="true">
         ✓
       </span>
       <div>
-        <b>{!a ? 'Agregado' : a.tope ? `Ya tienes ${MAXIMO_POR_PRODUCTO} de ${PRODUCTO[a.id].completo}` : `Agregaste ${PRODUCTO[a.id].completo}`}</b>
-        <span className={s.ts}>
-          {!a ? '' : a.tope ? 'Es el máximo por pedido. Para más, escríbenos por WhatsApp.' : `${productos(a.n)} en tu carrito · ${fraseEnvio(a.n, 'aviso')}`}
-        </span>
+        <b>{a?.titulo ?? 'Agregado'}</b>
+        <span className={s.ts}>{a?.detalle}</span>
       </div>
       <button type="button" className={s.go} tabIndex={aviso ? 0 : -1} onClick={() => abrirCarrito(null)}>
         Ver carrito
