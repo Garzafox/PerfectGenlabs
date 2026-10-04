@@ -17,8 +17,8 @@ The redesign was explored as a throwaway prototype. All variants, briefs, tools 
 - **Colour:** yellow `#FCEF00` and black. Leopard spots with a metallic-blue rim are used as frames and accents, never as a full-screen field.
 - **Buy button:** "Agregar al carrito" carries slowly drifting leopard spots, and it is the one moving thing near a product.
 - **Cart:** in-memory cart that ends in "Finalizar pedido por WhatsApp" (`wa.me/528180124362`).
-  - Shipping: free when buying 2 products, $150 MXN for 1 (placeholder).
-  - Price placeholder: $1,000 MXN per product, IVA incluido.
+  - Shipping: free when buying 3 or more products, $500 MXN for 1–2 (placeholder; `ENVIO`, `ENVIO_GRATIS_DESDE` in `src/data/negocio.ts`).
+  - Price placeholder: $1,000 MXN per product, IVA incluido (`PRECIO` in `src/data/negocio.ts`).
 
 ## Product facts
 - All four tubs are physically identical: **10.5 cm × 9 cm**. The older, taller Electrolitos tub is being resized.

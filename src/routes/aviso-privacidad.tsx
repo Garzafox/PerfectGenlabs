@@ -1,7 +1,9 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { CookieBanner } from '#/drawers/CookieBanner'
 import { CORREO, DOMICILIO, RAZON_SOCIAL, TEL_HREF, TELEFONO } from '#/data/negocio'
 import { reabrirCookies } from '#/lib/consentimiento'
+import { cabeza } from '#/lib/seo'
+import { CabeceraSimple } from '#/sections/CabeceraSimple'
 import { Footer } from '#/sections/Footer'
 import s from './aviso-privacidad.module.css'
 
@@ -13,12 +15,12 @@ import s from './aviso-privacidad.module.css'
 const ACTUALIZADO = '4 de octubre de 2026'
 
 export const Route = createFileRoute('/aviso-privacidad')({
-  head: () => ({
-    meta: [
-      { title: 'Aviso de privacidad · Perfect Genlabs' },
-      { name: 'description', content: `Aviso de privacidad de ${RAZON_SOCIAL}: datos personales, cookies y derechos ARCO.` },
-    ],
-  }),
+  head: () =>
+    cabeza({
+      ruta: '/aviso-privacidad',
+      titulo: 'Aviso de privacidad · Perfect Genlabs',
+      descripcion: `Aviso de privacidad de ${RAZON_SOCIAL}: datos personales, cookies y derechos ARCO.`,
+    }),
   component: AvisoPrivacidad,
 })
 
@@ -28,14 +30,7 @@ const Telefono = () => <a href={TEL_HREF}>{TELEFONO}</a>
 function AvisoPrivacidad() {
   return (
     <>
-      <header className={s.top}>
-        <div className="wrap">
-          <Link to="/" className={s.inicio}>
-            <img src="/brand/logo.png" alt="Perfect Genlabs" width={153} height={42} />
-            <span>Volver a la tienda</span>
-          </Link>
-        </div>
-      </header>
+      <CabeceraSimple />
       <main className={`wrap ${s.aviso}`}>
         <h1>Aviso de privacidad</h1>
         <p className={s.fecha}>Última actualización: {ACTUALIZADO}</p>
