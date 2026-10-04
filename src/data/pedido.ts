@@ -1,6 +1,7 @@
-/* The order a cart adds up to: every figure derived from the lines (importes, subtotal, envío, total), the free-shipping copy
-   each surface shows, and the WhatsApp order message. Pure, so the Stripe server function can build the same totals the
-   browser shows. The rule's numbers live in negocio.ts. */
+/* The order a cart adds up to: every figure derived from the lines (importes, subtotal, envío, total), what adding a
+   product does and how it is confirmed, the free-shipping copy and slots each surface shows, and the WhatsApp order
+   message. Pure, so the Stripe server function can build the same totals the browser shows. The rule's numbers live in
+   negocio.ts; the rest of the app reads price and envío through this module. */
 import { dinero, ENVIO, ENVIO_GRATIS_DESDE, MAXIMO_POR_PRODUCTO, PRECIO, productos } from './negocio'
 import type { ProductoId } from './productos'
 import { PRODUCTO } from './productos'
@@ -47,8 +48,49 @@ export function lineasValidas(datos: unknown, ids: readonly ProductoId[]): reado
   return lineas
 }
 
+/** A product's price, MXN with IVA. One price for all four for now; per-product prices change only this. */
+export const precioDe = (_id: ProductoId) => PRECIO
+
+/** What one press of a buy button (or a line's "+") does: the cart after it and the words that confirm it. */
+export interface Agregado {
+  lineas: readonly Linea[]
+  /** Products in the cart after the add. */
+  n: number
+  /** The product was already at MAXIMO_POR_PRODUCTO, so nothing was added. */
+  tope: boolean
+  /** The aviso's two lines. */
+  titulo: string
+  detalle: string
+  /** The screen-reader announcement. */
+  anuncio: string
+}
+
+export function agregarProducto(lineas: readonly Linea[], id: ProductoId): Agregado {
+  const { completo } = PRODUCTO[id]
+  if (!cabeOtro(lineas, id)) {
+    return {
+      lineas,
+      n: pedido(lineas).n,
+      tope: true,
+      titulo: `Ya tienes ${MAXIMO_POR_PRODUCTO} de ${completo}`,
+      detalle: 'Es el máximo por pedido. Para más, escríbenos por WhatsApp.',
+      anuncio: `Ya tienes ${MAXIMO_POR_PRODUCTO} de ${completo}, el máximo por pedido.`,
+    }
+  }
+  const nuevas = sumarLinea(lineas, id, 1)
+  const { n } = pedido(nuevas)
+  return {
+    lineas: nuevas,
+    n,
+    tope: false,
+    titulo: `Agregaste ${completo}`,
+    detalle: `${productos(n)} en tu carrito · ${fraseEnvio(n, 'aviso')}`,
+    anuncio: `${completo} agregado al carrito. ${productos(n)}. ${fraseEnvio(n, 'carrito')}`,
+  }
+}
+
 export function pedido(lineas: readonly Linea[]): Pedido {
-  const conImporte = lineas.map((l) => ({ ...l, precio: PRECIO, importe: l.cantidad * PRECIO }))
+  const conImporte = lineas.map((l) => ({ ...l, precio: precioDe(l.id), importe: l.cantidad * precioDe(l.id) }))
   const n = lineas.reduce((a, l) => a + l.cantidad, 0)
   const subtotal = conImporte.reduce((a, l) => a + l.importe, 0)
   const envio = n === 0 || n >= ENVIO_GRATIS_DESDE ? 0 : ENVIO
@@ -71,6 +113,9 @@ export const faltanEnvio = (n: number) => Math.max(0, ENVIO_GRATIS_DESDE - n)
 
 /** How full the free-shipping bar is, 0 to 1. */
 export const avanceEnvio = (n: number) => Math.min(1, n / ENVIO_GRATIS_DESDE)
+
+/** One slot per product needed for free shipping, filled as the cart fills (the shop's envío block, the cart's bar). */
+export const ranurasEnvio = (n: number): readonly boolean[] => Array.from({ length: ENVIO_GRATIS_DESDE }, (_, k) => k < n)
 
 export const ENVIO_GRATIS = `Envío gratis al comprar ${ENVIO_GRATIS_DESDE} productos.`
 export const ENVIO_UNO = `Con menos de ${ENVIO_GRATIS_DESDE} productos, el envío cuesta ${dinero(ENVIO)} MXN.`

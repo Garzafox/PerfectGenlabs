@@ -1,7 +1,8 @@
 /* Head tags for search engines and link previews: the canonical URL, Open Graph (WhatsApp, Facebook, X) and the schema.org
    structured data. Every URL points at the production origin, whichever host served the page, so staging previews and
    tracking parameters (?gclid, ?utm_…, ?orden=fijo) all fold into the one production URL. */
-import { CORREO, DIRECCION, ENVIO, FACEBOOK, MARCA, PRECIO, RAZON_SOCIAL, TEL_HREF } from '#/data/negocio'
+import { CORREO, DIRECCION, FACEBOOK, MARCA, RAZON_SOCIAL, TEL_HREF } from '#/data/negocio'
+import { pedido, precioDe } from '#/data/pedido'
 import type { Producto } from '#/data/productos'
 import { imagenes } from '#/data/productos'
 import { ORIGEN } from '#/lib/sitio'
@@ -90,14 +91,14 @@ export const jsonLd = script([
   },
 ])
 
-/** Shipping for one tub, the quantity an Offer describes: ENVIO anywhere in Mexico (the free shipping from
-    ENVIO_GRATIS_DESDE products is per order, which schema.org can't attach to a single product's offer). No delivery
-    time or return policy until the owner confirms them. */
-const ENVIO_UN_BOTE = {
+/** Shipping for one tub, the quantity an Offer describes: the envío of a pedido of that one tub, anywhere in Mexico (the
+    free shipping from ENVIO_GRATIS_DESDE products is per order, which schema.org can't attach to a single product's
+    offer). No delivery time or return policy until the owner confirms them. */
+const envioUnBote = (p: Producto) => ({
   '@type': 'OfferShippingDetails',
-  shippingRate: { '@type': 'MonetaryAmount', value: ENVIO.toFixed(2), currency: 'MXN' },
+  shippingRate: { '@type': 'MonetaryAmount', value: pedido([{ id: p.id, cantidad: 1 }]).envio.toFixed(2), currency: 'MXN' },
   shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'MX' },
-}
+})
 
 
 /** A product page's `head()`: its own title, description and preview image, and a graph with the Product (Google requires
@@ -128,12 +129,12 @@ export function cabezaProducto(p: Producto) {
           offers: {
             '@type': 'Offer',
             url,
-            price: PRECIO.toFixed(2),
+            price: precioDe(p.id).toFixed(2),
             priceCurrency: 'MXN',
             availability: 'https://schema.org/InStock',
             itemCondition: 'https://schema.org/NewCondition',
             seller: { '@id': ORGANIZACION },
-            shippingDetails: ENVIO_UN_BOTE,
+            shippingDetails: envioUnBote(p),
           },
         },
         {

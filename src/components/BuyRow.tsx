@@ -1,4 +1,5 @@
-import { dinero, PRECIO } from '#/data/negocio'
+import { dinero } from '#/data/negocio'
+import { precioDe } from '#/data/pedido'
 import type { Producto } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { AddButton } from './AddButton'
@@ -9,7 +10,7 @@ export function BuyRow({ p, nota = 'MXN · IVA incluido', className }: { p: Prod
   return (
     <div className={cx(s.buy, className)}>
       <p className={s.price}>
-        <b>{dinero(PRECIO)}</b>
+        <b>{dinero(precioDe(p.id))}</b>
         <span>{nota}</span>
       </p>
       <AddButton p={p} className={s.cta} />
