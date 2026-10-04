@@ -80,9 +80,6 @@ export const DATOS: readonly Dato[] = [
   },
 ]
 
-/** Plain-text value, for aria labels. */
-export const valorTexto = (x: Valor) =>
-  x.tipo === 'si' ? `Sí ${x.d}` : x.tipo === 'txt' ? x.t + (x.u ? ' ' + x.u : '') : `${x.v} ${x.u}`
 /** Short value for the read-out's "all four products" list. */
 export const valorCorto = (x: Valor) =>
   x.tipo === 'si' ? `Sí · ${x.d}` : x.tipo === 'txt' ? x.t : `${x.v} ${x.u.split(' · ')[0]}`

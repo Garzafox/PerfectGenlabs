@@ -3,7 +3,7 @@ import type { CSSProperties, KeyboardEvent } from 'react'
 import { MiniTub } from '#/components/MiniTub'
 import { Mu } from '#/components/Mu'
 import { ProductName } from '#/components/ProductName'
-import { DATOS, valorCorto, valorTexto } from '#/data/tablero'
+import { DATOS, valorCorto } from '#/data/tablero'
 import type { Valor } from '#/data/tablero'
 import { sublinea } from '#/data/productos'
 import { cx } from '#/lib/cx'
@@ -98,37 +98,38 @@ export function Board() {
               <span>Producto ↓</span>
             </div>
             {DATOS.map((d, ci) => (
-              <button
-                key={d.titulo}
-                type="button"
-                className={cx(s.ch, ci === vista.c && s.x)}
-                role="columnheader"
-                tabIndex={-1}
-                onMouseOver={() => setVista({ r: pin.r, c: ci })}
-                onClick={() => enfocar(pin.r, ci)}
-              >
-                {d.titulo}
-                <small>{d.sub}</small>
-              </button>
+              <div key={d.titulo} className={s.hc} role="columnheader">
+                <button
+                  type="button"
+                  className={cx(s.ch, ci === vista.c && s.x)}
+                  tabIndex={-1}
+                  onMouseOver={() => setVista({ r: pin.r, c: ci })}
+                  onClick={() => enfocar(pin.r, ci)}
+                >
+                  {d.titulo}
+                  <small>{d.sub}</small>
+                </button>
+              </div>
             ))}
           </div>
           {orden.map((q, r) => (
             <div role="row" key={q.id}>
-              <button
-                type="button"
-                className={cx(s.rh, r === vista.r && s.x)}
-                role="rowheader"
-                tabIndex={-1}
-                aria-label={`${q.completo}: ver etiqueta completa`}
-                onMouseOver={() => setVista({ r, c: pin.c })}
-                onClick={(e) => abrirEtiqueta(q.id, e.currentTarget)}
-              >
-                <MiniTub id={q.id} className={s.mt} />
-                <span>
-                  <ProductName p={q} className={s.name} />
-                  <span className={s.ps}>{sublinea(q)}</span>
-                </span>
-              </button>
+              <div className={s.hc} role="rowheader">
+                <button
+                  type="button"
+                  className={cx(s.rh, r === vista.r && s.x)}
+                  tabIndex={-1}
+                  aria-describedby="tablero-abre"
+                  onMouseOver={() => setVista({ r, c: pin.c })}
+                  onClick={(e) => abrirEtiqueta(q.id, e.currentTarget)}
+                >
+                  <MiniTub id={q.id} className={s.mt} />
+                  <span>
+                    <ProductName p={q} className={s.name} />
+                    <span className={s.ps}>{sublinea(q)}</span>
+                  </span>
+                </button>
+              </div>
               {DATOS.map((d, ci) => {
                 const v = d.valor(q)
                 const sel = r === pin.r && ci === pin.c
@@ -148,19 +149,25 @@ export function Board() {
                     role="gridcell"
                     tabIndex={sel ? 0 : -1}
                     style={{ '--bx': `${-ci * 41}px`, '--by': `${-r * 37}px` } as CSSProperties}
-                    aria-label={`${q.completo}, ${d.titulo}: ${valorTexto(v).replace(/"/g, '')}`}
                     onMouseOver={() => setVista({ r, c: ci })}
                     onClick={() => enfocar(r, ci)}
                     onFocus={() => (r !== pin.r || ci !== pin.c) && enfocar(r, ci)}
                     onKeyDown={(e) => tecla(e, r, ci)}
                   >
                     <ValorCelda x={v} s={s} />
+                    {/* named by its visible value; the product and fact follow for screen readers */}
+                    <span className="sr-only">
+                      , {q.completo}, {d.titulo}
+                    </span>
                   </div>
                 )
               })}
             </div>
           ))}
         </div>
+        <span id="tablero-abre" hidden>
+          Abre la etiqueta completa
+        </span>
         <aside className={s.ro} id="tablero-lectura" aria-live="polite">
           <div className={s.roTag}>
             <span>Lectura</span>
