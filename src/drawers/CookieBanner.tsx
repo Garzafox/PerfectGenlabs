@@ -8,7 +8,12 @@ const TODO: Consentimiento = { medicion: true, publicidad: true }
 const NADA: Consentimiento = { medicion: false, publicidad: false }
 
 const OPCIONES: Array<{ clave: keyof Consentimiento; titulo: string; texto: string }> = [
-  { clave: 'medicion', titulo: 'Medición', texto: 'Google Analytics: cuántas personas visitan el sitio y qué secciones consultan.' },
+  {
+    clave: 'medicion',
+    titulo: 'Medición',
+    texto:
+      'Google Analytics: cuántas personas visitan el sitio y qué secciones consultan. Microsoft Clarity: mapas de calor y grabaciones de cómo se navega el sitio.',
+  },
   {
     clave: 'publicidad',
     titulo: 'Publicidad',
@@ -38,11 +43,12 @@ function Banner({ reabierto }: { reabierto: boolean }) {
       <p className={s.txt}>
         <b>Cookies</b>
         {detalle ? (
-          <>Elige qué cookies de Google aceptas; puedes cambiarlo cuando quieras. Más detalles en el {aviso}.</>
+          <>Elige qué cookies aceptas; puedes cambiarlo cuando quieras. Más detalles en el {aviso}.</>
         ) : (
           <>
-            Usamos cookies de Google para medir las visitas al sitio y nuestros anuncios. No guardamos ninguna hasta que aceptes;
-            mientras tanto, solo enviamos avisos de visita sin cookies ni identificadores. Puedes{' '}
+            Usamos cookies de Google para medir las visitas al sitio y nuestros anuncios, y de Microsoft Clarity para ver cómo se
+            navega (mapas de calor y grabaciones de la sesión). No guardamos ninguna hasta que aceptes; mientras tanto, solo
+            enviamos a Google avisos de visita sin cookies ni identificadores. Puedes{' '}
             <button type="button" className={s.enlace} onClick={() => setDetalle(true)}>
               elegir cuáles
             </button>

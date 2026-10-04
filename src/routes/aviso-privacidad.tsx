@@ -7,9 +7,9 @@ import s from './aviso-privacidad.module.css'
 
 /* The privacy notice, moved here from the old site (perfectgenlabs.com.mx/aviso-privacidad.html, last changed 18-12-2016).
    Same sections, with the current address and phone, the 2025 LFPDPPP authority and the Google cookies section
-   (Analytics and Ads, consented separately).
+   (Analytics and Ads, consented separately) and Microsoft Clarity, which shares Analytics' consent.
    Change ACTUALIZADO whenever the text changes. */
-const ACTUALIZADO = '3 de octubre de 2026'
+const ACTUALIZADO = '4 de octubre de 2026'
 
 export const Route = createFileRoute('/aviso-privacidad')({
   head: () => ({
@@ -78,12 +78,13 @@ function AvisoPrivacidad() {
 
         <h2>Cookies y tecnologías de rastreo</h2>
         <p>
-          Este sitio utiliza dos servicios de Google LLC que guardan cookies en su navegador, cada uno solo si usted lo acepta en
-          el aviso de cookies que aparece al entrar al sitio. Puede aceptar los dos, solo uno o ninguno:
+          Este sitio utiliza servicios de Google LLC y de Microsoft Corporation que guardan cookies en su navegador, agrupados en
+          dos finalidades. Cada finalidad se activa solo si usted la acepta en el aviso de cookies que aparece al entrar al
+          sitio. Puede aceptar las dos, solo una o ninguna:
         </p>
         <ul>
           <li>
-            <b>Medición (Google Analytics)</b>, para entender cómo se usa el sitio y mejorarlo.
+            <b>Medición (Google Analytics y Microsoft Clarity)</b>, para entender cómo se usa el sitio y mejorarlo.
           </li>
           <li>
             <b>Publicidad (Google Ads)</b>, para saber si nuestros anuncios en Google traen pedidos y para mostrarle anuncios de
@@ -92,7 +93,8 @@ function AvisoPrivacidad() {
         </ul>
         <p>
           Si no acepta una finalidad, no se guardan sus cookies; el sitio únicamente envía a Google avisos de visita sin cookies
-          ni identificadores, que Google usa para estimar el número total de visitas y de pedidos.
+          ni identificadores, que Google usa para estimar el número total de visitas y de pedidos. Microsoft Clarity no se
+          carga en absoluto hasta que acepte la medición.
         </p>
 
         <h3>Medición (Google Analytics)</h3>
@@ -119,11 +121,42 @@ function AvisoPrivacidad() {
           Si solo acepta la medición, no la utilizamos con fines publicitarios.
         </p>
 
+        <h3>Medición (Microsoft Clarity)</h3>
+        <p>
+          Con su aceptación, Microsoft Clarity guarda las cookies <code>_clck</code> (con duración de hasta 1 año) y{' '}
+          <code>_clsk</code> (1 día) en este sitio, además de cookies propias en los dominios de Microsoft, y recaba:
+        </p>
+        <ul>
+          <li>
+            Cómo navega el sitio: desplazamientos, clics, toques y movimientos del cursor, con los que se generan mapas de calor
+            y grabaciones de cada visita.
+          </li>
+          <li>
+            El contenido de la página tal como se le mostró. Clarity oculta el texto que se escribe en los campos de los
+            formularios antes de enviarlo.
+          </li>
+          <li>
+            El nombre de las acciones que también se envían a Google Analytics, como agregar un producto al carrito o iniciar un
+            pedido, sin cantidades ni importes.
+          </li>
+          <li>Datos técnicos del dispositivo y su ubicación aproximada, calculada a partir de su dirección IP.</li>
+        </ul>
+        <p>
+          Revisamos las grabaciones para encontrar partes del sitio difíciles de usar. No las utilizamos con fines
+          publicitarios ni para identificarle personalmente, y no autorizamos a Microsoft a usarlas para publicidad.
+          Microsoft Corporation trata esta información por cuenta de PERFECT GENLABS y puede procesarla en servidores ubicados
+          fuera de México, incluidos los Estados Unidos. Puede consultar cómo la trata en la{' '}
+          <a href="https://www.microsoft.com/es-mx/privacy/privacystatement" target="_blank" rel="noopener">
+            Declaración de privacidad de Microsoft
+          </a>
+          .
+        </p>
+
         <h3>Publicidad (Google Ads)</h3>
         <p>
           Con su aceptación, Google guarda las cookies <code>_gcl_au</code> y <code>_gcl_aw</code> (con duración de hasta 90
-          días) en este sitio, además de cookies propias en los dominios de Google, y la información de navegación descrita
-          arriba se comparte con Google Ads para:
+          días) en este sitio, además de cookies propias en los dominios de Google, y la información de navegación que recaba
+          Google Analytics se comparte con Google Ads para:
         </p>
         <ul>
           <li>Saber si una visita que llegó desde un anuncio de Google terminó en un pedido (medición de conversiones).</li>
@@ -160,7 +193,7 @@ function AvisoPrivacidad() {
             Configurar cookies
           </button>{' '}
           o con el enlace <b>Cookies</b> al pie del sitio; si retira una finalidad o elige “Rechazar”, se eliminan de su navegador
-          las cookies de este sitio que correspondan. También puede bloquear o borrar las cookies desde la configuración de su
+          las cookies de este sitio que correspondan y, si retira la medición, se detiene Microsoft Clarity. También puede bloquear o borrar las cookies desde la configuración de su
           navegador, o instalar el{' '}
           <a href="https://tools.google.com/dlpage/gaoptout?hl=es" target="_blank" rel="noopener">
             complemento de inhabilitación de Google Analytics
@@ -231,9 +264,10 @@ function AvisoPrivacidad() {
         <h2>Transferencias de información con terceros</h2>
         <p>
           PERFECT GENLABS únicamente realiza remisiones de datos para cumplir con las obligaciones contraídas con los clientes, y
-          remite a Google LLC los datos de navegación descritos en la sección de cookies, para su medición estadística y, si usted
-          lo acepta, para la medición y personalización de anuncios, por cuenta de PERFECT GENLABS. PERFECT GENLABS solo compartirá datos con terceros cuando así lo requiera una orden judicial, para
-          cumplir con las disposiciones procesales.
+          remite por cuenta de PERFECT GENLABS los datos de navegación descritos en la sección de cookies a Google LLC, para su
+          medición estadística y, si usted lo acepta, para la medición y personalización de anuncios, y a Microsoft Corporation,
+          solo si usted acepta la medición, para su medición estadística. PERFECT GENLABS solo compartirá datos con terceros cuando así lo requiera una orden judicial,
+          para cumplir con las disposiciones procesales.
         </p>
 
         <h2>Cambios en el aviso de privacidad</h2>
