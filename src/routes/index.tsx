@@ -10,6 +10,7 @@ import { PRODUCTO } from '#/data/productos'
 import { useEventosContacto } from '#/lib/analytics'
 import { ordenProductos, validarBusqueda } from '#/lib/orden'
 import { SECCION } from '#/lib/secciones'
+import { cabeza, jsonLd } from '#/lib/seo'
 import { Etiqueta } from '#/sections/etiqueta/Etiqueta'
 import { Footer } from '#/sections/Footer'
 import { Header } from '#/sections/Header'
@@ -33,13 +34,12 @@ export const Route = createFileRoute('/')({
   loader: ({ deps }) => ({ orden: ordenProductos(deps.fijo) }),
   staleTime: Infinity,
   head: () => ({
-    meta: [
-      { title: 'Perfect Genlabs · Suplementos alimenticios en polvo' },
-      {
-        name: 'description',
-        content: `Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry: suplementos alimenticios en polvo hechos en México. Precio total con IVA en cada producto. ${ENVIO_GRATIS}`,
-      },
-    ],
+    ...cabeza({
+      ruta: '/',
+      titulo: 'Perfect Genlabs · Suplementos alimenticios en polvo',
+      descripcion: `Creatina, Electrolitos Citrus Punch, Colágeno sin sabor y Colágeno Berry: suplementos alimenticios en polvo hechos en México. Precio total con IVA en cada producto. ${ENVIO_GRATIS}`,
+    }),
+    scripts: [jsonLd],
   }),
   component: Inicio,
 })

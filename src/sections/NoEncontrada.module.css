@@ -1,0 +1,22 @@
+.vacia {
+  max-width: 60ch;
+  padding: 72px 0 96px;
+  color: #d8d8d0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.vacia h1 {
+  font: 800 clamp(34px, 6vw, 52px) / 1 var(--font-display);
+  text-transform: uppercase;
+  color: var(--w);
+}
+.codigo {
+  margin-bottom: 12px;
+  color: var(--y);
+  font: 800 14px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.vacia h1 + p {
+  margin: 16px 0 28px;
+}

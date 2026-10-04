@@ -1,6 +1,7 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 
 import { gaSnippet } from '#/lib/analytics'
+import { NoEncontrada } from '#/sections/NoEncontrada'
 import appCss from '../styles.css?url'
 
 /* Fonts painted in the first viewport: Tina (product names), Kanit italic 800 (the buy button) and 900 (the shop title,
@@ -15,11 +16,12 @@ const fuentesIniciales = [
 ]
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Perfect Genlabs · Suplementos alimenticios' },
+      /* the pages set their own title, so this one only shows on the 404 (the router marks the match that renders it) */
+      { title: matches.some((m) => m._notFound) ?'Página no encontrada · Perfect Genlabs' : 'Perfect Genlabs · Suplementos alimenticios' },
       { name: 'theme-color', content: '#0a0a09' },
     ],
     links: [
@@ -35,6 +37,7 @@ export const Route = createRootRoute({
     scripts: [{ children: gaSnippet }],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NoEncontrada,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
