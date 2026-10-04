@@ -11,6 +11,7 @@ import type { Producto, ProductoId } from '#/data/productos'
 import { altBote, imagenes, PRODUCTO, PRODUCTOS } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { alVerProducto } from '#/lib/medicion'
+import { migasProducto } from '#/lib/sitio'
 import { CabeceraProductos } from '#/sections/Header'
 import { Anillo, Scoop, Vaso } from '#/sections/preparar/Ilustraciones'
 import { ICONO_ETIQUETA } from '#/sections/tienda/ProductCard'
@@ -38,10 +39,17 @@ export function PaginaProducto({ id }: { id: ProductoId }) {
         <div className="wrap">
           <nav aria-label="Ruta" className={s.migas}>
             <ol>
-              <li>
-                <Link to="/">Tienda</Link>
-              </li>
-              <li aria-current="page">{p.completo}</li>
+              {migasProducto(p).map((m, i, todas) =>
+                i < todas.length - 1 ? (
+                  <li key={m.ruta}>
+                    <Link to={m.ruta}>{m.nombre}</Link>
+                  </li>
+                ) : (
+                  <li key={m.ruta} aria-current="page">
+                    {m.nombre}
+                  </li>
+                ),
+              )}
             </ol>
           </nav>
           <Compra p={p} />

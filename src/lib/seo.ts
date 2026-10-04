@@ -5,7 +5,7 @@ import { CORREO, DIRECCION, FACEBOOK, MARCA, RAZON_SOCIAL, TEL_HREF } from '#/da
 import { pedido, precioDe } from '#/data/pedido'
 import type { Producto } from '#/data/productos'
 import { imagenes } from '#/data/productos'
-import { ORIGEN } from '#/lib/sitio'
+import { migasProducto, ORIGEN, rutaProducto } from '#/lib/sitio'
 
 interface Imagen {
   ruta: string
@@ -104,9 +104,10 @@ const envioUnBote = (p: Producto) => ({
 /** A product page's `head()`: its own title, description and preview image, and a graph with the Product (Google requires
     it to match what the page shows, so it comes from the same data) and the breadcrumb the page shows. */
 export function cabezaProducto(p: Producto) {
-  const url = ORIGEN + `/${p.id}`
+  const ruta = rutaProducto(p.id)
+  const url = ORIGEN + ruta
   const cabecera = cabeza({
-    ruta: `/${p.id}`,
+    ruta,
     titulo: `${p.completo} ${p.contenidoNetoG} g · ${MARCA}`,
     descripcion: `${p.denominacion}. ${p.dato} ${p.porciones} porciones de ${p.porcionG} g. Precio total con IVA; envío a todo México.`,
     imagen: compartirDe(p),
@@ -139,10 +140,12 @@ export function cabezaProducto(p: Producto) {
         },
         {
           '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Tienda', item: `${ORIGEN}/` },
-            { '@type': 'ListItem', position: 2, name: p.completo, item: url },
-          ],
+          itemListElement: migasProducto(p).map((m, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: m.nombre,
+            item: ORIGEN + m.ruta,
+          })),
         },
       ]),
     ],

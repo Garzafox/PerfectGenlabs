@@ -1,6 +1,7 @@
 /* What crawlers get, before the page renders: a URL with a trailing slash moves permanently (308) to the one without, so
    only one of the two is ever indexed (the router's own redirect is a temporary 307), and every host other than
-   production answers with X-Robots-Tag: noindex, so staging never shows up in search even when someone links to it. */
+   production (sitio.ts: the origin and its aliases) answers with X-Robots-Tag: noindex, so staging never shows up in search
+   even when someone links to it. */
 import { defineMiddleware } from 'nitro/h3'
 import { esProduccion } from '#/lib/sitio'
 
