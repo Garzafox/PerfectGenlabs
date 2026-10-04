@@ -168,8 +168,8 @@
 }
 .pt td.lit {
   background:
-    var(--leo-spots) 0 0 / 120px,
-    var(--leo-wrap) 0 0 / 120px,
+    url('/brand/leopard-spots.svg') 0 0 / 120px,
+    url('/brand/leopard-wrap.svg') 0 0 / 120px,
     var(--foil);
   padding: 5px;
 }

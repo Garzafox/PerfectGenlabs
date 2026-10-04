@@ -8,8 +8,8 @@
   min-height: 50px;
   padding: 6px 6px 6px 28px;
   background:
-    var(--leo-spots) 0 0 / 130px,
-    var(--leo-wrap) 0 0 / 130px,
+    url('/brand/leopard-spots.svg') 0 0 / 130px,
+    url('/brand/leopard-wrap.svg') 0 0 / 130px,
     var(--foil);
   transform: skewX(var(--slant));
   transition: transform 0.2s var(--ease);
