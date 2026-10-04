@@ -67,7 +67,7 @@
   color: #ff6a78;
 }
 .prod::after {
-  content: 'Etiqueta →';
+  content: 'Etiqueta →' / 'ver etiqueta';
   margin-top: auto;
   font: 800 10.5px/1 var(--font-display);
   letter-spacing: 0.1em;
@@ -164,7 +164,7 @@
   letter-spacing: 0.02em;
 }
 .t.dim {
-  color: #7c7c74;
+  color: #8a8a82;
 }
 .pt td.lit {
   background:

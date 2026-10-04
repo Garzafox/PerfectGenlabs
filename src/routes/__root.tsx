@@ -3,9 +3,14 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { gaSnippet } from '#/lib/analytics'
 import appCss from '../styles.css?url'
 
-/* Same families as the prototype (round-3 C): Archivo for the label guide, Barlow (Semi) Condensed for the glossary and FAQ */
-const fonts =
-  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600;700;800;900&family=Kanit:ital,wght@1,700;1,800;1,900&family=Sofia+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap'
+/* Fonts painted in the first viewport on phones: Tina (product names), Kanit italic 800 (the buy button, the LCP element),
+   Big Shoulders Display (headline) and Sofia Sans (body). The rest load on demand from styles/fonts.css. */
+const fuentesIniciales = [
+  '/fonts/tina.woff2',
+  '/fonts/google/kanit-latin-italic-8c0145.woff2',
+  '/fonts/google/big-shoulders-display-latin-82c0b9.woff2',
+  '/fonts/google/sofia-sans-latin-83805d.woff2',
+]
 
 export const Route = createRootRoute({
   head: () => ({
@@ -16,10 +21,7 @@ export const Route = createRootRoute({
       { name: 'theme-color', content: '#0a0a09' },
     ],
     links: [
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-      { rel: 'stylesheet', href: fonts },
-      { rel: 'preload', href: '/fonts/tina.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      ...fuentesIniciales.map((href) => ({ rel: 'preload', href, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const })),
       { rel: 'stylesheet', href: appCss },
       /* the favicon set from perfectgenlabs.com.mx */
       { rel: 'icon', href: '/favicon/favicon-16x16.png', type: 'image/png', sizes: '16x16' },

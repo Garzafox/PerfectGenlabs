@@ -134,6 +134,8 @@
 }
 .slab {
   background: #000;
+  --z-trazo: 0;
+  --z-rojo: #e5364a; /* brand red is 4.3:1 on black; this clears 4.5:1 for the 20px flavour */
   margin-top: -4px;
   padding: 2px 12px 0;
   display: flex;
@@ -142,7 +144,7 @@
   gap: 10px;
   clip-path: polygon(0 6%, 18% 0, 46% 5%, 72% 0, 100% 4%, 100% 100%, 0 100%);
 }
-.slab h3 {
+.slab h2 {
   font: inherit;
 }
 .name {

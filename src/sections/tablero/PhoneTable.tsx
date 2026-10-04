@@ -33,7 +33,6 @@ export function PhoneTable() {
                   <button
                     type="button"
                     className={s.prod}
-                    aria-label={`${p.completo}: ver etiqueta completa`}
                     onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}
                   >
                     <MiniTub id={p.id} className={s.mt} />

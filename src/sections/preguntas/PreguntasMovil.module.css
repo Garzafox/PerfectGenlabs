@@ -54,11 +54,11 @@
 .q:hover::after {
   transform: translateX(3px);
 }
-.q[aria-selected='true'] {
+.q[aria-expanded='true'] {
   background: var(--ink);
   color: var(--y);
 }
-.q[aria-selected='true']::after {
+.q[aria-expanded='true']::after {
   color: var(--y);
 }
 .item:last-child .q {

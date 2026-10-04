@@ -8,7 +8,9 @@
   font-kerning: normal;
   line-height: var(--z-lh, 1.3);
   color: #fff;
-  -webkit-text-stroke: var(--zs, 0.06em) #111;
+  /* the dark outline only reads on light or busy grounds; parents on solid black set --z-trazo: 0, where it was invisible
+     anyway and contrast checkers took the #111 outline for the text colour */
+  -webkit-text-stroke: calc(var(--zs, 0.06em) * var(--z-trazo, 1)) #111;
   paint-order: stroke fill;
   display: inline-block;
   white-space: nowrap;
@@ -32,5 +34,5 @@
   --zs: 0.05em;
 }
 .red {
-  color: var(--red);
+  color: var(--z-rojo, var(--red));
 }
