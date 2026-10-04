@@ -3,13 +3,11 @@ import type { ReactNode } from 'react'
 import { cx } from '#/lib/cx'
 import type { Cajon } from '#/state/cajon'
 import { useCajon } from '#/state/cajon'
+import { atraparFoco } from './foco'
 import s from './Drawer.module.css'
 
-const FOCUSABLE = 'a[href],button:not([disabled]),[tabindex="0"]'
-
-/** Side drawer (modal dialog): slides in from the right, traps Tab, closes on Esc / scrim / ×, and returns focus.
-    If the focused control disappears while it is open (the last unit of a line removed, say), focus moves to the first
-    `[data-foco]` control, or the first button, so keyboard users don't fall to <body>. */
+/** Side drawer (modal dialog): slides in from the right and closes on Esc / scrim / ×. While it is open, focus starts on
+    the × and stays inside (foco.ts); the cajón returns it to the opener on close. */
 export function Drawer({
   id,
   cajon,
@@ -35,52 +33,8 @@ export function Drawer({
   const cerrarBtn = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (!abierto) return
-    const t = window.setTimeout(() => cerrarBtn.current?.focus(), 30)
-    const onKey = (e: KeyboardEvent) => {
-      const d = el.current
-      if (!d) return
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        cerrar()
-        return
-      }
-      if (e.key !== 'Tab') return
-      const f = [...d.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (x) => x.offsetParent !== null && x.getAttribute('aria-disabled') !== 'true',
-      )
-      if (!f.length) return
-      const first = f[0]
-      const last = f[f.length - 1]
-      const active = document.activeElement
-      if (!d.contains(active)) {
-        e.preventDefault()
-        ;(e.shiftKey ? last : first).focus()
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    const d = el.current
-    let enfocado: Element | null = null
-    const onFocus = (e: FocusEvent) => (enfocado = e.target as Element)
-    const reparar = new MutationObserver(() => {
-      if (!d || !enfocado || enfocado.isConnected || (document.activeElement && document.activeElement !== document.body)) return
-      enfocado = null
-      ;(d.querySelector<HTMLElement>('[data-foco]') ?? d.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true })
-    })
-    d?.addEventListener('focusin', onFocus)
-    if (d) reparar.observe(d, { childList: true, subtree: true })
-    return () => {
-      window.clearTimeout(t)
-      document.removeEventListener('keydown', onKey)
-      d?.removeEventListener('focusin', onFocus)
-      reparar.disconnect()
-    }
+    if (!abierto || !el.current) return
+    return atraparFoco(el.current, () => cerrarBtn.current, cerrar)
   }, [abierto, cerrar])
 
   return (

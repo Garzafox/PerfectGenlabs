@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # Copy-compliance checker for the site (ported from the prototype's round3/_cumplimiento/revisar.py).
 # Based on docs/mexico-suplementos-publicidad.md (LGS, RLGSMP, RCSPS 173-174, LFPC). NOT legal advice: it catches the
-# wording that research marks as prohibited / high-risk and checks that the required elements exist.
+# wording that research marks as prohibited / high-risk and checks that the required elements exist. The rules live in
+# src/data/reglas-copy.json, which src/data/reglas-copy.test.ts also runs over the data in `pnpm test`; prices, shipping
+# and contact come from src/data/negocio.ts (imported with Node). CI runs this on every page of the sitemap that sells.
 #
 #   python3 scripts/revisar-copy.py [URL]          default URL: http://localhost:3000/
 #   pnpm check:copy http://localhost:3200/          (any running dev or preview server)
+#   CHROME=google-chrome pnpm check:copy …          (Chrome elsewhere than macOS's default path)
 #
 # How: renders the URL in headless Chrome (JS executed, --dump-dom) and scans every piece of text in the DOM (visible text,
 # alt, aria-label, title, placeholder, meta description) for forbidden claims; checks the legal notices, precautions,
@@ -12,22 +15,28 @@
 # Copy that only appears after an interaction (drawers, toast, cart lines) lives in the JavaScript, so the script also
 # fetches the page's same-origin scripts (and the chunks they import) and scans their string literals for forbidden claims.
 # Exit 0 = no errors, 1 = errors, 2 = the page could not be rendered. Warnings are gray-zone wording you must be able to justify.
-import argparse, html.parser, json, os, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
+import argparse, html.parser, json, os, pathlib, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
 
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
 def negocio():
-    """Price, shipping and contact constants from src/data/negocio.ts (the source of truth; values are owner placeholders)."""
-    src = open(os.path.join(ROOT, "src", "data", "negocio.ts"), encoding="utf-8").read()
-    out = {}
-    for name in ("PRECIO", "ENVIO_GRATIS_DESDE", "TELEFONO", "TEL_HREF", "WHATSAPP"):
-        m = re.search(rf"^export const {name} = (?:(\d+)|'([^']*)')", src, re.M)
-        if not m:
-            sys.exit(f"✗ no encontré {name} en src/data/negocio.ts")
-        out[name] = int(m.group(1)) if m.group(1) else m.group(2)
-    return out
+    """Price, shipping and contact constants, imported from src/data/negocio.ts itself (Node strips its types), so the checker
+    can't drift from the source of truth (values are owner placeholders)."""
+    nombres = ("PRECIO", "ENVIO_GRATIS_DESDE", "TELEFONO", "TEL_HREF", "WHATSAPP")
+    archivo = pathlib.Path(ROOT, "src", "data", "negocio.ts").as_uri()
+    js = (f"const m = await import({json.dumps(archivo)});"
+          f"console.log(JSON.stringify(Object.fromEntries({json.dumps(nombres)}.map((k) => [k, m[k]]))))")
+    try:
+        out = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True, timeout=60, check=True)
+        datos = json.loads(out.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        sys.exit(f"✗ no pude leer src/data/negocio.ts con node (se necesita Node ≥ 22.18): {e}")
+    falta = [k for k in nombres if datos.get(k) is None]
+    if falta:
+        sys.exit(f"✗ no encontré {', '.join(falta)} en src/data/negocio.ts")
+    return datos
 
 
 NEGOCIO = negocio()
@@ -43,50 +52,19 @@ def norm(s):
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
-# (regex on accent-stripped lowercase text, why) — research §2.2 and "Qué SÍ / qué NO"
-ERRORS = [
-    (r"\bfuerza\b|\bpotencia\b|\brendimiento\b|\bmas repeticiones\b", "fuerza/potencia/rendimiento = modificador del estado físico (RLGSMP 21, 9-IV)"),
-    (r"\bmasa muscular\b|\bmuscul|\bmusculo|\bganar (masa|musculo)|\bvolumen celular", "músculo / masa muscular (RLGSMP 21; RCSPS 174 dato anatómico)"),
-    (r"\brecupera", "recuperación como efecto (RLGSMP 6-I; RCSPS 173)"),
-    (r"\bhidratacion\b|\bhidrata(r|nte|do|da|ndo)?\b|\brehidrat", "hidratación = fenómeno fisiológico (RCSPS 174) — usa 'Electrolitos'"),
-    (r"\barticulac|\btendon|\bligamento|\bhueso|\bpiel\b|\bcabello|\bcartilag", "partes del cuerpo / datos anatómicos (RCSPS 174)"),
-    (r"\btonific|\bquema|\bgrasa corporal|\bperdida de grasa|\bbajar de peso|\bperder peso|\badelgaz|\bmoldea|\bfigura\b|\bdefinicion muscular|\bdefin(e|ir) tu", "modificar proporciones del cuerpo (COFEPRIS)"),
-    (r"\bmetabolism|\bapetito|\bansiedad|\bestres\b|\bfatiga|\bcalambre|\blesion|\bresistencia\b|\bsistema (nervioso|inmune|inmunologico)", "fenómeno fisiológico / síntoma (RCSPS 174; RLGSMP 22-VII)"),
-    (r"\benergi(a|zante|zar)\b|\bestimula|\bactiva tu\b|\bte activa", "energía / estimulante (RLGSMP 6-I, 21; GRRUPI)"),
-    (r"\bfortalec|\bprevien|\bprevenir|\bprevencion|\bpreventiv|\bcura(r|tivo|tiva)?\b|\balivia|\bregenera|\brejuvenec|\bantiedad|\bterapeut", "preventivo / terapéutico (RLGSMP 22-VII; RCSPS 171, 173)"),
-    (r"\bdietetic|\bsustituye (una )?comida|\bnutricion completa|\btodo lo que necesitas", "dietético / sustituye comida (RLGSMP 22-II, 27; RCSPS 174)"),
-    (r"clinicamente|\bgarantiz|\bmilagro|\bla mejor\b|\bel mejor\b|#\s?1\b|\bnumero uno\b|\bsin efectos secundarios|\b100 ?% efectiv", "superlativo / no comprobable (RLGSMP 9; LFPC 32)"),
-    (r"\btransforma tu|\bantes y despues|\bresultados (reales|garantizados|visibles)|\btu mejor version", "transformación / resultados (RLGSMP 9-IV, 22-V)"),
-    (r"\bavalad|\brespaldad[oa]s? por|\brecomendad[oa]s? por (nutriolog|doctor|medic|expert|profesional)|\baprobado por cofepris", "aval profesional / COFEPRIS (LFPC 32 ¶4; LGS 304)"),
-    (r"precio por whatsapp|\bpide (tu )?precio", "precio oculto (LFPC 7 Bis): muestra el precio total"),
-]
-WARNINGS = [
-    (r"\bayud(a|ar|an)\b", "'ayuda' — palabra a evitar en relación al producto (guía de etiquetado); OK solo como UI ('¿Necesitas ayuda?')"),
-    (r"\bpre-?entreno|\bpost-?entreno|\bpara (tu|el) entreno", "entreno como momento: solo como instrucción de uso, sin efecto"),
-    (r"\bnutriolog|\bdoctor(es)?\b|\bmedic(o|a|os|as)\b", "profesionales: solo como dato del equipo con [Nombre] y Céd. Prof. [número], nunca como aval"),
-    (r"\bdeportista|\batleta|\bque entrenan\b", "público objetivo: aceptable si no se liga a un resultado"),
-    (r"\bobjetivo", "'objetivo' sugiere metas corporales; navega por producto/ingrediente/uso"),
-    (r"\bsalud\b", "'salud' cerca del producto suena a beneficio; OK en 'profesional de la salud'"),
-    (r"una a dos veces|\b1\s*[-–a]\s*2 veces|\bdos veces", "dosis 1–2×/día: NO para Colágeno (límites diarios, research §7)"),
-    (r"\bgmp\b|good manufacturing", "GMP: solo si hay certificado (LGS 306-I)"),
-    (r"\bpuro\b|\bpureza|\bpremium|\bnatural\b|\bcalidad\b", "afirmación de calidad/origen: debe ser comprobable (LGS 306-I)"),
-    (r"\bcafeina", "cafeína: ningún producto actual la contiene"),
-]
-REQUIRED = [
-    (r"este producto no es un medicamento", "leyenda 'ESTE PRODUCTO NO ES UN MEDICAMENTO' (LGS 216; COFEPRIS)"),
-    (r"responsabilidad de quien lo recomienda y de quien lo usa", "leyenda de responsabilidad (RCSPS XVII.3.8)"),
-    (r"no se deje al alcance de los ninos", "precaución 'No se deje al alcance de los niños'"),
-    (r"contiene sodio", "precaución de sodio para Electrolitos (RLGSMP 7-III)"),
-    (r"iva incluido", "precio total con IVA (LFPC 7 Bis)"),
+# The rules, shared with src/data/reglas-copy.test.ts: (regex on accent-stripped lowercase text, why) — research §2.2 and
+# "Qué SÍ / qué NO". The required elements that depend on negocio.ts are added here.
+REGLAS = json.load(open(os.path.join(ROOT, "src", "data", "reglas-copy.json"), encoding="utf-8"))
+par = lambda xs: [(r["rx"], r["por"]) for r in xs]
+ERRORS, WARNINGS, RECOMMENDED = par(REGLAS["errores"]), par(REGLAS["avisos"]), par(REGLAS["recomendados"])
+RAW_ERRORS = par(REGLAS["errores_sin_normalizar"])
+REQUIRED = par(REGLAS["requeridos"]) + [
     (rf"envio gratis al comprar {GRATIS_DESDE} productos", f"copy 'Envío gratis al comprar {GRATIS_DESDE} productos'"),
-    (r"porfirio diaz", "domicilio físico antes de la compra (LFPC 76 Bis-III)"),
     (r"[\s-]?".join((TEL_DIGITS[:2], TEL_DIGITS[2:6], TEL_DIGITS[6:])), f"teléfono {NEGOCIO['TELEFONO']} (LFPC 76 Bis-III)"),
-    (r"aviso de privacidad", "aviso de privacidad"),
 ]
-RECOMMENDED = [(r"alimentate sanamente y haz ejercicio", "'Aliméntate sanamente y haz ejercicio' (LGS 307, GRRUPI)")]
 # "$1,000", "$ 1000", "$1 000.00": the price with any thousands separator
 PRICE = re.compile(r"\$\s?" + r"[,\s]?".join(re.escape(g) for g in f"{PRECIO:,}".split(",")) + r"(\.00)?\b")
-LEYENDA = "este producto no es un medicamento"
+LEYENDA = REGLAS["leyenda"]
 
 
 class Text(html.parser.HTMLParser):
@@ -135,7 +113,9 @@ class Text(html.parser.HTMLParser):
 
 
 def render(url, width):
-    out = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
+    # Chrome refuses to run as root with its sandbox on (containers)
+    sandbox = ["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
+    out = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", *sandbox,
                           f"--window-size={width},900", "--virtual-time-budget=8000", "--dump-dom", url],
                          capture_output=True, text=True, timeout=90)
     return out.stdout
@@ -212,8 +192,9 @@ def main():
 
     for rx, why in ERRORS:
         grouped(rx, why, ((nv, visible, "texto"), (ns, scripts, "script")), errs)
-    if re.search(r"uñas", visible + scripts, re.I):
-        errs.append("[texto] partes del cuerpo / datos anatómicos (RCSPS 174): 'uñas'")
+    for rx, why in RAW_ERRORS:
+        if re.search(rx, visible + scripts, re.I):
+            errs.append(f"[texto] {why}")
     for rx, why in WARNINGS:
         grouped(rx, why, ((nv, visible, "texto"),), warns, tag=False)
     for rx, why in REQUIRED:

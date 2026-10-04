@@ -15,7 +15,6 @@ import {
   LatheGeometry,
   LinearFilter,
   LinearMipmapLinearFilter,
-  MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
@@ -36,11 +35,11 @@ import {
 import type { Material, MeshPhysicalMaterialParameters, Object3D } from 'three'
 import type { ProductoId } from '#/data/productos'
 import { imagenes } from '#/data/productos'
-import { camara, CY, D2R, ELEV, FOV, M, s0Of, TANH } from './encuadre'
+import type { Caja, Panel, Vista } from './camara'
+import { crearCamara, LH, LR, PAN } from './camara'
+import { CY, FOV, M } from './encuadre'
 
-export type Vista = 'frente' | 'tabla' | 'instr'
-type Panel = 'tabla' | 'instr'
-type Caja = readonly [x0: number, y0: number, x1: number, y1: number]
+export type { Vista }
 
 export interface EstadoLector {
   id: ProductoId | null
@@ -72,18 +71,7 @@ export interface Lector {
   readonly state: { id: ProductoId | null; view: Vista | null; zoomed: boolean; live: boolean; zoom: number }
 }
 
-/** Back panels in label px (4096 × 1144) = the zoom textures' boxes. */
-const PAN: Record<ProductoId, Record<Panel, Caja>> = {
-  creatina: { tabla: [291, 94, 1261, 1102], instr: [3172, 91, 4019, 1116] },
-  colageno: { tabla: [316, 46, 1239, 1106], instr: [3121, 51, 4069, 1086] },
-  'colageno-berry': { tabla: [286, 65, 1274, 1118], instr: [3116, 89, 4074, 1109] },
-  electrolitos: { tabla: [276, 92, 1296, 1105], instr: [3176, 97, 4074, 1097] },
-}
-
-/* ---------- geometry (cm; y from the base; the tub's size and the camera live in ./encuadre) ---------- */
-const LR = M.R + 0.012
-const LH = M.labelY1 - M.labelY0
-
+/* ---------- geometry (cm; y from the base; the tub's size lives in ./encuadre, the label's in ./camara) ---------- */
 function bodyGeometry() {
   const p = [new Vector2(0, 0)]
   for (let i = 0; i <= 10; i++) {
@@ -313,22 +301,6 @@ function soltarMallas(root: Object3D) {
     }
   })
 }
-const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
-/** Tub rotation.y = -yaw puts label u at the front. */
-const yawOfU = (u: number) => (u - 0.5) * Math.PI * 2
-const uOf = (id: ProductoId): Record<Vista, number> => ({
-  frente: 0.5,
-  tabla: (PAN[id].tabla[0] + PAN[id].tabla[2]) / 2 / 4096,
-  instr: (PAN[id].instr[0] + PAN[id].instr[2]) / 2 / 4096,
-})
-const boxCm = (b: Caja) => ({
-  w: 2 * LR * Math.sin(((b[2] - b[0]) / 4096) * Math.PI),
-  h: ((b[3] - b[1]) / 1144) * LH,
-  yc: M.labelY1 - ((b[1] + b[3]) / 2 / 1144) * LH,
-  yt: M.labelY1 - (b[1] / 1144) * LH,
-})
-const smooth = (x: number, a: number, b: number) => MathUtils.smoothstep(x, a, b)
-
 /* ============================== mount ============================== */
 /** stage: the element that takes the pointer; host: where the canvas goes. */
 export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector): Lector {
@@ -410,35 +382,18 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   wrap.renderOrder = 2
   group.add(wrap)
 
-  /* ---------- state + camera rig ---------- */
+  /* ---------- state; the camera rules live in ./camara ---------- */
   interface Parche {
     k: Panel
     map: Texture
     rim: Texture
     mesh: Mesh<CylinderGeometry, MeshPhysicalMaterial>
   }
+  const dprMaxZ = Math.min(devicePixelRatio || 1, 3)
   const C = {
-    id: null as ProductoId | null,
-    view: 'frente' as Vista | null,
-    zoomed: false,
     hires: false,
-    snapView: null as Vista | null,
-    yaw: 0,
-    yawT: null as number | null,
-    vel: 0,
-    elev: ELEV,
-    zoom: 1,
-    zoomT: 1,
-    pan: 0,
-    panT: 0,
-    drag: false,
-    W: 400,
-    H: 400,
-    s0: 30,
-    dprMaxZ: Math.min(devicePixelRatio || 1, 3),
     dprZ: null as number | null,
     lastUi: 0,
-    rm: !!o.rm,
     map: null as Texture | null,
     rim: null as Texture | null,
     texId: null as ProductoId | null,
@@ -447,76 +402,8 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     paused: false,
     patches: null as Parche[] | null,
   }
-  const emit = () => o.onState?.({ id: C.id, view: C.view, zoomed: C.zoomed, hires: !!C.patches, zoom: C.zoom })
-  const sOf = (z: number) => C.s0 / z
-  const cssPxPerCm = (z: number) => C.H / (2 * sOf(z) * TANH)
-  const zMax = () => Math.max(2.6, (C.s0 * 2 * TANH * 640) / (C.H * C.dprMaxZ))
-  function facing(): Vista | null {
-    if (!C.id) return 'frente'
-    const u = (((0.5 + C.yaw / (2 * Math.PI)) % 1) + 1) % 1
-    const us = uOf(C.id)
-    let best: Vista = 'frente'
-    let bd = 9
-    for (const k of ['frente', 'tabla', 'instr'] as const) {
-      const d = Math.abs(wrapA((u - us[k]) * 2 * Math.PI))
-      if (d < bd) {
-        bd = d
-        best = k
-      }
-    }
-    return bd < 0.62 ? best : null
-  }
-  function readZoom(view: Vista) {
-    const b: Caja = view === 'frente' ? [1290, 0, 2806, 1144] : PAN[C.id!][view]
-    const cm = boxCm(b)
-    const a = C.W / C.H
-    const sFit = Math.max((cm.h * 1.08) / 2 / TANH, (cm.w * 1.1) / 2 / (TANH * a))
-    const sLeg = C.H / (2 * TANH * (C.W >= 640 ? 120 : 95)) // smallest print (~1 mm) ≥ ~10 css px wide screens, ≥ 9 px phones
-    const s = view === 'frente' ? sFit : Math.min(sFit, sLeg)
-    return { z: Math.min(zMax(), Math.max(1.3, C.s0 / s)), cm }
-  }
-  function setState(p: Partial<Pick<typeof C, 'id' | 'view' | 'zoomed'>>) {
-    let ch = false
-    for (const k of Object.keys(p) as Array<keyof typeof p>)
-      if (C[k] !== p[k]) {
-        ;(C as Record<string, unknown>)[k] = p[k]
-        ch = true
-      }
-    if (ch) emit()
-  }
-  function setYawT(target: number) {
-    C.vel = 0
-    C.yawT = C.yaw + wrapA(target - C.yaw)
-    if (C.rm) {
-      C.yaw = C.yawT
-      C.yawT = null
-    }
-  }
-  function setZoom(z: number, pan?: number) {
-    C.zoomT = Math.max(1, Math.min(zMax(), z))
-    if (pan != null) C.panT = pan
-    if (C.zoomT <= 1.001) C.panT = 0
-    if (C.rm) {
-      C.zoom = C.zoomT
-      C.pan = C.panT
-    }
-    setState({ zoomed: C.zoomT > 1.05 })
-    inv()
-  }
-  function frameView(view: Vista) {
-    const r = readZoom(view)
-    const half = sOf(r.z) * TANH
-    const halfW = (half * C.W) / C.H
-    let yaw = yawOfU(uOf(C.id!)[view])
-    let pan = r.cm.yc - CY
-    if (view !== 'frente') {
-      const b = PAN[C.id!][view]
-      if (r.cm.w * 1.02 > 2 * halfW) yaw = (b[0] / 4096 - 0.5) * 2 * Math.PI - Math.asin(Math.max(-0.99, (-halfW * 0.96) / LR))
-      if (r.cm.h * 1.04 > 2 * half) pan = r.cm.yt - half * 0.9 - CY
-    }
-    setYawT(yaw)
-    setZoom(r.z, pan)
-  }
+  const emit = () => o.onState?.({ id: cam.id, view: cam.view, zoomed: cam.zoomed, hires: !!C.patches, zoom: cam.zoom })
+  const cam = crearCamara({ rm: !!o.rm, dprMax: dprMaxZ, alCambiar: emit })
 
   /* demand frame loop: render only while something moves */
   let raf = 0
@@ -530,78 +417,41 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     last = t
     tick(dtRaw)
     renderer.render(scene, camera)
-    if (C.map && C.texId === C.id) {
+    if (C.map && C.texId === cam.id) {
       C.frames++
       if (C.frames < 6) inv()
       if (C.frames === 3 && !C.live) {
         C.live = true
-        o.onLive?.(C.id!)
+        o.onLive?.(cam.id!)
       }
     }
   }
-  function tick(dtRaw: number) {
-    const dt = Math.min(dtRaw, 1 / 20)
-    let moving = false
-    if (!C.drag) {
-      if (C.yawT != null) {
-        const k = 1 - Math.exp(-dt * 7.5)
-        const d = C.yawT - C.yaw
-        C.yaw += d * k
-        if (Math.abs(d) < 0.0008) {
-          C.yaw = C.yawT
-          C.yawT = null
-        } else moving = true
-      } else if (Math.abs(C.vel) > 0.002) {
-        C.yaw += C.vel * dt
-        C.vel *= Math.exp(-dt / 0.55)
-        moving = true
-      } else C.vel = 0
-    }
-    const kz = 1 - Math.exp(-dt * 8)
-    if (Math.abs(C.zoomT - C.zoom) > 0.0005) {
-      C.zoom += (C.zoomT - C.zoom) * kz
-      moving = true
-    } else C.zoom = C.zoomT
-    const s = sOf(C.zoom)
-    const half = s * TANH
-    const zf = smooth(C.zoom, 1, 1.35)
-    const lo = Math.min(0, M.labelY0 + half * 0.55 - CY)
-    const hi = Math.max(0, M.lidTop - half * 0.6 - CY)
-    C.panT = MathUtils.clamp(C.panT, lo, hi)
-    if (Math.abs(C.panT - C.pan) > 0.0005) {
-      C.pan += (C.panT - C.pan) * kz
-      moving = true
-    } else C.pan = C.panT
-    const elev = C.elev * (1 - smooth(C.zoom, 1, 1.7))
-    const fz = FOV - 11 * smooth(C.zoom, 1.1, 2.4) // longer lens as you zoom: the panel's lines curve less
-    if (Math.abs(camera.fov - fz) > 1e-4) {
-      camera.fov = fz
+  function tick(dt: number) {
+    const { moviendo, pose } = cam.paso(dt)
+    if (Math.abs(camera.fov - pose.fov) > 1e-4) {
+      camera.fov = pose.fov
       camera.updateProjectionMatrix()
     }
-    const ty = CY + C.pan * zf
-    const cam = camara(half, fz, elev, ty)
-    camera.position.set(0, cam.y, cam.z)
-    camera.lookAt(0, ty, 0)
-    group.rotation.y = -C.yaw
+    camera.position.set(0, pose.y, pose.z)
+    camera.lookAt(0, pose.mira, 0)
+    group.rotation.y = pose.giro
     // 3× reading panels once the screen asks for more than the 4096 label gives (≈ 145 px/cm)
-    if (!C.hires && C.id && cssPxPerCm(C.zoom) * renderer.getPixelRatio() > 150) {
+    if (!C.hires && cam.id && cam.pxPorCm() * renderer.getPixelRatio() > 150) {
       C.hires = true
-      loadPatches(C.id)
+      loadPatches(cam.id)
     }
-    const wantDpr = C.zoom > 1.25 ? C.dprMaxZ : Math.min(devicePixelRatio || 1, 2)
-    if (C.dprZ !== wantDpr && !C.drag && !moving) {
+    const wantDpr = cam.zoom > 1.25 ? dprMaxZ : Math.min(devicePixelRatio || 1, 2)
+    if (C.dprZ !== wantDpr && !cam.dragging && !moviendo) {
       C.dprZ = wantDpr
       renderer.setPixelRatio(wantDpr)
-      renderer.setSize(C.W, C.H, false)
+      renderer.setSize(W, H, false)
     }
     const now = performance.now()
     if (now - C.lastUi > 120) {
       C.lastUi = now
-      const f = facing()
-      if (C.yawT == null && f !== C.view) setState({ view: f })
-      else emit()
+      if (!cam.seguirVista()) emit()
     }
-    if (moving || C.drag) inv()
+    if (moviendo || cam.dragging) inv()
   }
 
   /* ---------- textures per product ---------- */
@@ -647,7 +497,7 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   async function loadPatches(id: ProductoId) {
     try {
       const list = await Promise.all((['tabla', 'instr'] as const).map((k) => loadImage(imagenes.zoom(id, k)).then((im) => ({ k, im }))))
-      if (muerto || C.id !== id || !C.hires || C.texId !== id || !C.rim) return
+      if (muerto || cam.id !== id || !C.hires || C.texId !== id || !C.rim) return
       clearPatches()
       const rimBase = C.rim
       C.patches = list.map(({ k, im }) => {
@@ -670,14 +520,16 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   }
 
   /* ---------- size ---------- */
+  let W = 400
+  let H = 400
   function resize() {
     const r = stage.getBoundingClientRect()
     if (!r.width || !r.height) return
-    C.W = r.width
-    C.H = r.height
-    C.s0 = s0Of(C.W, C.H)
-    renderer.setSize(C.W, C.H, false)
-    camera.aspect = C.W / C.H
+    W = r.width
+    H = r.height
+    cam.medir(W, H)
+    renderer.setSize(W, H, false)
+    camera.aspect = W / H
     camera.updateProjectionMatrix()
     inv()
   }
@@ -688,11 +540,9 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   /* ---------- pointer: drag = spin with inertia, vertical drag = tilt (pan when zoomed); pinch / wheel = zoom; double tap = zoom there ---------- */
   const pts = new Map<number, { x: number; y: number }>()
   let lastMove = 0
-  let vx = 0
-  let pinch: { d: number; z: number } | null = null
+  let pinchD = 0
   let tap = { t: 0, x: 0, y: 0 }
   let moved = 0
-  const wpp = () => (2 * sOf(C.zoom) * TANH) / C.H // cm per css px at the front surface
   const ray = new Raycaster()
   const ac = new AbortController()
   const on = { signal: ac.signal }
@@ -700,16 +550,14 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     if (e.button !== 0 || C.paused) return
     stage.setPointerCapture(e.pointerId)
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    C.drag = true
-    C.yawT = null
-    C.vel = 0
-    vx = 0
+    cam.agarrar()
     moved = 0
     lastMove = performance.now()
     stage.setAttribute('data-dragging', '')
     if (pts.size === 2) {
       const [a, b] = [...pts.values()]
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: C.zoomT }
+      pinchD = Math.hypot(a.x - b.x, a.y - b.y)
+      cam.empezarPellizco()
     }
     inv()
   }, on)
@@ -721,38 +569,34 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     p.x = e.clientX
     p.y = e.clientY
     moved += Math.abs(dx) + Math.abs(dy)
-    if (pts.size >= 2 && pinch) {
+    if (pts.size >= 2 && pinchD) {
       const [a, b] = [...pts.values()]
-      const d = Math.hypot(a.x - b.x, a.y - b.y)
-      C.zoomT = C.zoom = Math.max(1, Math.min(zMax(), (pinch.z * d) / pinch.d))
-      setState({ zoomed: C.zoomT > 1.05 })
+      cam.pellizcar(Math.hypot(a.x - b.x, a.y - b.y) / pinchD)
       inv()
       return
     }
     const now = performance.now()
     const dtm = Math.max(1, now - lastMove)
     lastMove = now
-    const dYaw = ((-dx * wpp()) / LR) * (C.zoom < 1.2 ? 1.15 : 1)
-    C.yaw += dYaw
-    vx = vx * 0.6 + ((dYaw / dtm) * 1000) * 0.4
-    if (C.zoom > 1.05) {
-      C.panT += dy * wpp()
-      C.pan = C.panT
-    } else C.elev = MathUtils.clamp(C.elev + dy * 0.25 * D2R, -5 * D2R, 20 * D2R)
+    cam.arrastrar(dx, dy, dtm)
     inv()
   }, on)
   const up = (e: PointerEvent) => {
     if (!pts.has(e.pointerId)) return
     pts.delete(e.pointerId)
-    if (pts.size < 2) pinch = null
+    if (pts.size < 2) pinchD = 0
     if (pts.size) return
-    C.drag = false
     stage.removeAttribute('data-dragging')
-    if (performance.now() - lastMove < 90 && !C.rm) C.vel = MathUtils.clamp(vx, -14, 14)
+    cam.soltar(performance.now() - lastMove < 90)
     const now = performance.now()
     if (moved < 8 && e.type === 'pointerup') {
       if (now - tap.t < 330 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24) {
-        zoomAt(e)
+        cam.tocarDoble(() => {
+          const r = stage.getBoundingClientRect()
+          const ndc = new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+          ray.setFromCamera(ndc, camera)
+          return ray.intersectObject(label, false)[0]?.point ?? null
+        })
         tap.t = 0
       } else tap = { t: now, x: e.clientX, y: e.clientY }
     }
@@ -760,52 +604,24 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   }
   stage.addEventListener('pointerup', up, on)
   stage.addEventListener('pointercancel', up, on)
-  function zoomAt(e: PointerEvent) {
-    if (C.zoomT > 1.05) return setZoom(1)
-    const r = stage.getBoundingClientRect()
-    const ndc = new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
-    ray.setFromCamera(ndc, camera)
-    const hit = ray.intersectObject(label, false)[0]
-    const v = facing() || 'tabla'
-    const rz = readZoom(v === 'frente' ? 'tabla' : v).z
-    if (!hit) return setZoom(rz)
-    setYawT(C.yaw + Math.atan2(hit.point.x, hit.point.z))
-    setZoom(Math.max(rz, 1.8), hit.point.y - CY)
-  }
   stage.addEventListener(
     'wheel',
     (e) => {
-      if (!(e.ctrlKey || C.zoomT > 1.02)) return // the drawer scrolls normally until the reader is zoomed
+      const cursor = () => {
+        const r = stage.getBoundingClientRect()
+        return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2] as const
+      }
+      // the drawer scrolls normally until the reader is zoomed
+      if (!cam.rueda(e.deltaY, e.ctrlKey, cursor)) return
       e.preventDefault()
-      const r = stage.getBoundingClientRect()
-      const cy = e.clientY - r.top - r.height / 2
-      const cx = e.clientX - r.left - r.width / 2
-      const w0 = (2 * sOf(C.zoomT) * TANH) / C.H
-      const z = Math.max(1, Math.min(zMax(), C.zoomT * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022))))
-      const w1 = (2 * sOf(z) * TANH) / C.H
-      C.yawT = (C.yawT ?? C.yaw) + (cx * (w0 - w1)) / LR
-      C.vel = 0
-      setZoom(z, C.panT + cy * (w1 - w0))
+      inv()
     },
     { passive: false, signal: ac.signal },
   )
   stage.addEventListener('keydown', (e) => {
-    const k = e.key
-    let hit = true
-    if (k === 'ArrowLeft') setYawT((C.yawT ?? C.yaw) - 15 * D2R)
-    else if (k === 'ArrowRight') setYawT((C.yawT ?? C.yaw) + 15 * D2R)
-    else if (k === 'ArrowUp' && C.zoomT > 1.05) setZoom(C.zoomT, C.panT + 0.6)
-    else if (k === 'ArrowDown' && C.zoomT > 1.05) setZoom(C.zoomT, C.panT - 0.6)
-    else if (k === '+' || k === '=') api.zoom('in')
-    else if (k === '-' || k === '_') api.zoom('out')
-    else if (k === '0' || k === 'Home') {
-      setZoom(1)
-      api.snap('frente')
-    } else hit = false
-    if (hit) {
-      e.preventDefault()
-      inv()
-    }
+    if (!cam.tecla(e.key)) return
+    e.preventDefault()
+    inv()
   }, on)
 
   /* ---------- public controller ---------- */
@@ -813,43 +629,25 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     gl: glName,
     show(id) {
       C.paused = false
-      const changed = id !== C.id
-      C.yaw = 0
-      C.yawT = null
-      C.vel = 0
-      C.elev = ELEV
-      C.zoom = C.zoomT = 1
-      C.pan = C.panT = 0
-      C.snapView = null
       C.hires = false
       clearPatches()
+      const changed = cam.abrir(id)
       if (changed) {
-        C.id = id
         C.live = false
         C.frames = 0
         loadLabel(id).catch((err) => o.onError?.(err))
       } else C.frames = 0
-      setState({ id, view: 'frente', zoomed: false })
       resize()
       inv()
       return changed ? false : C.live
     },
     snap(view) {
-      C.snapView = view
-      if (C.zoomT > 1.05 && view !== 'frente') frameView(view)
-      else {
-        setYawT(yawOfU(uOf(C.id!)[view]))
-        if (C.zoomT > 1.05) setZoom(1)
-      }
-      setState({ view })
+      cam.snap(view)
       inv()
     },
     zoom(k) {
-      if (k === 'toggle') {
-        if (C.zoomT > 1.05) return setZoom(1)
-        return frameView((C.yawT != null && C.snapView) || facing() || 'frente')
-      }
-      setZoom(C.zoomT * (k === 'in' ? 1.4 : 1 / 1.4))
+      cam.acercar(k)
+      inv()
     },
     pause() {
       C.paused = true
@@ -857,7 +655,7 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
         cancelAnimationFrame(raf)
         raf = 0
       }
-      C.drag = false
+      cam.soltar(false)
       pts.clear()
       stage.removeAttribute('data-dragging')
     },
@@ -876,7 +674,7 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
       renderer.domElement.remove()
     },
     get state() {
-      return { id: C.id, view: C.view, zoomed: C.zoomed, live: C.live, zoom: C.zoom }
+      return { id: cam.id, view: cam.view, zoomed: cam.zoomed, live: C.live, zoom: cam.zoom }
     },
   }
   return api

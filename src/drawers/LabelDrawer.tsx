@@ -7,6 +7,7 @@ import { ProductFlavor, ProductName } from '#/components/ProductName'
 import { PRODUCTO } from '#/data/productos'
 import { alVerProducto } from '#/lib/medicion'
 import { cx } from '#/lib/cx'
+import { rutaProducto } from '#/lib/sitio'
 import { useCajon } from '#/state/cajon'
 import ui from '#/components/ui.module.css'
 import { Drawer } from './Drawer'
@@ -57,7 +58,7 @@ export function LabelDrawer() {
               </div>
               <BuyRow p={p} envio className={s.buy} />
               <TextoEtiqueta p={p} className={s.blk} />
-              {ruta !== `/${p.id}` && (
+              {ruta !== rutaProducto(p.id) && (
                 <Link to="/$producto" params={{ producto: p.id }} className={cx(ui.lnk, s.pagina)} onClick={cerrar}>
                   Página de {p.completo} →
                 </Link>

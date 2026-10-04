@@ -38,6 +38,21 @@ jobs:
           test -f .output/server/index.mjs
           test -d .output/public
 
+      # The copy-compliance checker must report 0 errors (docs/decisions.md). It renders each page of the sitemap that
+      # sells (all but the privacy notice) from the built server in the runner's Chrome, and reads its rules from
+      # src/data/reglas-copy.json and its prices from src/data/negocio.ts, as `pnpm test` does for the data.
+      - name: Copy compliance
+        env:
+          CHROME: google-chrome
+          PORT: 3000
+        run: |
+          node .output/server/index.mjs &
+          timeout 30 sh -c 'until curl -sf http://localhost:3000/ > /dev/null; do sleep 1; done'
+          rutas=$(curl -sf http://localhost:3000/sitemap.xml | grep -o '<loc>[^<]*' | sed 's#<loc>https://[^/]*##' | grep -v '^/aviso-privacidad$')
+          for ruta in $rutas; do
+            python3 scripts/revisar-copy.py "http://localhost:3000$ruta"
+          done
+
       # The same Dockerfile Dokploy builds, so a broken image fails the PR and
       # never reaches the staging branch.
       - name: Docker build

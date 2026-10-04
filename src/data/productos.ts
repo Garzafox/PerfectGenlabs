@@ -20,6 +20,12 @@ export interface Endulzante {
   mgPor100g: number
 }
 
+/** A precaution of one product: the heading Cómo prepararlo shows it under, and the text as on the label. */
+export interface Advertencia {
+  titulo: string
+  texto: string
+}
+
 /** One item of the ingredient list, in label order, lower-case (the label capitalises only the first). */
 export type ItemLista = string | Endulzante
 
@@ -53,12 +59,15 @@ export interface Producto {
   sodio: string | null
   /** Preparation, as on the label. */
   preparacion: string
-  /** Daily frequency, only where the label allows it (never for Colágeno). */
+  /** Daily frequency, only where the label allows it (never for Colágeno: `producto()` refuses one). */
   frecuencia: string | null
+  /** The modo de empleo as the label prints it: the preparation, then the frequency if any (derived). */
+  modoEmpleo: string
   /** "Ten en cuenta" note in Cómo prepararlo. */
   nota: string
-  /** Product-specific precaution (Electrolitos: sodium). */
-  advertencia?: string
+  /** Product-specific precaution (Electrolitos: sodium). It goes wherever the product is sold (BuyRow) and leads its
+      Cómo prepararlo note, under its own heading. */
+  advertencia?: Advertencia
   tabla: {
     /** Starts with the energy row. */
     filas: readonly FilaNutrimental[]
@@ -101,9 +110,12 @@ export const porPorcion = (p: Pick<Producto, 'tabla'>, fila: string) =>
 const PREPARA = (g: number, ml: number, oz: string) =>
   `Mezcla un scoop (${g} g) en ${ml} ml (${oz}) de agua fría o la bebida de tu preferencia y agita 30 segundos.`
 
-type Derivado = 'kcal' | 'endulzantes' | 'sodio' | 'preparacion' | 'ingredientes'
+type Derivado = 'kcal' | 'endulzantes' | 'sodio' | 'preparacion' | 'modoEmpleo' | 'ingredientes'
 /** Fills in the printed strings that restate other label facts. */
 function producto(d: Omit<Producto, Derivado>): Producto {
+  /* docs/decisions.md: never state a daily frequency for Colágeno */
+  if (d.denominacion.includes('colágeno') && d.frecuencia) throw new Error(`${d.id}: el colágeno no lleva frecuencia`)
+  const preparacion = PREPARA(d.porcionG, d.aguaMl, d.aguaOz)
   const sodio = porPorcion(d, 'Sodio')
   const endulzantes = endulzantesDe(d).map((e) => e.endulzante)
   const { porcion, cien } = d.contenidoEnergetico
@@ -112,7 +124,8 @@ function producto(d: Omit<Producto, Derivado>): Producto {
     kcal: String(porcion.kcal),
     endulzantes: endulzantes.length ? capital(unirY(endulzantes)) : null,
     sodio: sodio && parseFloat(sodio) ? sodio : null,
-    preparacion: PREPARA(d.porcionG, d.aguaMl, d.aguaOz),
+    preparacion,
+    modoEmpleo: d.frecuencia ? `${preparacion} ${d.frecuencia}` : preparacion,
     tabla: { ...d.tabla, filas: [['Contenido energético', textoEnergia(porcion), textoEnergia(cien)], ...d.tabla.filas] },
     ingredientes: `${tramo(d)}.`,
   }
@@ -198,8 +211,10 @@ export const PRODUCTOS: readonly Producto[] = [
     aguaOz: '10 oz',
     frecuencia: 'Consúmelo de una a dos veces por día.',
     nota: 'Sabor Citrus Punch, endulzado con sucralosa y stevia. 12.4 kcal por porción.',
-    advertencia:
-      'Contiene sodio. Si llevas una dieta baja en sodio, consulta a un profesional de la salud antes de consumirlo.',
+    advertencia: {
+      titulo: 'Contiene sodio',
+      texto: 'Contiene sodio. Si llevas una dieta baja en sodio, consulta a un profesional de la salud antes de consumirlo.',
+    },
     tabla: {
       filas: [
         ['Proteínas', '0.00 g', '0.00 g'],
@@ -292,6 +307,10 @@ export const PRODUCTOS: readonly Producto[] = [
     ],
   }),
 ]
+
+/** The note Cómo prepararlo highlights: the product's advertencia if it has one (`aviso`), else its "Ten en cuenta" note. */
+export const notaPreparar = (p: Producto): Advertencia & { aviso: boolean } =>
+  p.advertencia ? { ...p.advertencia, aviso: true } : { titulo: 'Ten en cuenta', texto: p.nota, aviso: false }
 
 export const PRODUCTO: Readonly<Record<ProductoId, Producto>> = Object.fromEntries(
   PRODUCTOS.map((p) => [p.id, p]),

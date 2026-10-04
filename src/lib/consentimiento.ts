@@ -10,18 +10,16 @@
    Umami, self-hosted on our Dokploy server, counts every visit whatever the visitor chose: it sets no cookies and stores
    nothing in the browser, so it needs no consent. It fills the gap GA leaves: GA keeps the cookieless pings out of its
    reports until the site sends ~1,000 of them a day.
-   The inline <head> script (snippetHead) is built from this module's own functions, so it and the banner read the stored
-   choice and map it to Consent Mode the same way. */
+   What a choice allows is decided in one place, `permisos`, and Clarity is switched by one function, `ponerClarity`: the
+   inline <head> script (snippetHead) embeds both, so the first page load and a later change in the banner can't disagree. */
 import { useSyncExternalStore } from 'react'
+import { esHostProduccion, HOSTS_PRODUCCION } from '#/lib/sitio'
 
 export const GA_ID = 'G-EZWT7H1DXN'
 export const CLARITY_ID = 'ys7ahjwlkg'
 /** Self-hosted Umami (Dokploy, project "Perfect Genlabs"), website "perfect-genlabs". An empty ID leaves it out of the page. */
 export const UMAMI_URL = 'https://datos.perfect-genlabs.com'
 export const UMAMI_ID = 'b248a2bf-f297-4682-aa3e-3953d630e084'
-
-/** Hostnames that count as real traffic. */
-const PRODUCCION = ['perfect-genlabs.com', 'www.perfect-genlabs.com', 'perfectgenlabs.com.mx', 'www.perfectgenlabs.com.mx']
 
 /** localStorage key holding the visitor's choice: 'medicion', 'publicidad', 'medicion publicidad' or 'ninguna'.
     'si' / 'no' are from before the advertising choice: 'si' still grants analytics, but the banner asks again. */
@@ -47,16 +45,35 @@ export function leerEleccion(v: string): Consentimiento {
   return { medicion: v === 'si' || v.includes('medicion'), publicidad: v.includes('publicidad') }
 }
 
-/** A choice as Google Consent Mode v2 fields. */
-export function modoGoogle(c: Consentimiento) {
+/** What a choice allows: its Google Consent Mode v2 fields, whether Clarity may record (it is part of medición), and the
+    first-party cookies that must go (_ga* for GA and _cl* for Clarity without medición, _gcl* for Ads without publicidad). */
+export function permisos(c: Consentimiento) {
   const m = c.medicion ? 'granted' : 'denied'
   const p = c.publicidad ? 'granted' : 'denied'
-  return { analytics_storage: m, ad_storage: p, ad_user_data: p, ad_personalization: p }
+  const borrar: string[] = []
+  if (!c.medicion) borrar.push('_ga', '_cl')
+  if (!c.publicidad) borrar.push('_gcl')
+  return {
+    google: { analytics_storage: m, ad_storage: p, ad_user_data: p, ad_personalization: p },
+    clarity: c.medicion,
+    borrar,
+  }
 }
 
-/** Loads Clarity once. We don't use Microsoft Ads, so Clarity never gets ad consent (its MUID cookie). */
-export function cargarClarity(id: string) {
-  if (window.clarity) return
+/** Starts or stops Clarity. Started, it loads once, or, if it was stopped earlier on this page, gets consent back and starts
+    again. Stopped, it deletes its cookies and would go on recording without them until the next page load, so it is told to
+    stop too. We don't use Microsoft Ads, so Clarity never gets ad consent (its MUID cookie). */
+export function ponerClarity(id: string, graba: boolean) {
+  if (!graba) {
+    window.clarity?.('consent', false)
+    window.clarity?.('stop')
+    return
+  }
+  if (window.clarity) {
+    window.clarity('consentv2', { analytics_Storage: 'granted', ad_Storage: 'denied' })
+    window.clarity('start')
+    return
+  }
   window.clarity = function () {
     ;(window.clarity!.q = window.clarity!.q || []).push(arguments)
   }
@@ -79,18 +96,21 @@ interface Arranque {
     first page view is sent from here; moving between the homepage and the product pages inside the app is counted by GA4's
     enhanced measurement ("page changes based on browser history events", on in the stream's settings), and Clarity and
     Umami follow history changes on their own. Embedded by source, like the functions it is passed. */
-function arrancar(a: Arranque, leer: typeof leerEleccion, modo: typeof modoGoogle, clarity: typeof cargarClarity) {
+function arrancar(a: Arranque, leer: typeof leerEleccion, permitir: typeof permisos, clarity: typeof ponerClarity) {
   if (!a.produccion.includes(location.hostname)) return
-  let v = ''
-  try {
-    v = localStorage.getItem(a.clave) || ''
-  } catch {}
-  const eleccion = leer(v)
+  const guardado = function () {
+    try {
+      return localStorage.getItem(a.clave) || ''
+    } catch {
+      return ''
+    }
+  }
+  const permite = permitir(leer(guardado()))
   window.dataLayer = window.dataLayer || []
   window.gtag = function () {
     window.dataLayer!.push(arguments)
   }
-  window.gtag('consent', 'default', modo(eleccion))
+  window.gtag('consent', 'default', permite.google)
   /* without ad consent, strip ad click IDs (gclid) from the pings too */
   window.gtag('set', 'ads_data_redaction', true)
   window.gtag('js', new Date())
@@ -112,7 +132,8 @@ function arrancar(a: Arranque, leer: typeof leerEleccion, modo: typeof modoGoogl
     s.async = true
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + a.ga
     document.head.appendChild(s)
-    if (eleccion.medicion) clarity(a.clarity)
+    /* read again: the visitor may have changed their choice in the banner since the page loaded */
+    if (permitir(leer(guardado())).clarity) clarity(a.clarity, true)
     if (a.umami) {
       const u = document.createElement('script')
       u.async = true
@@ -138,7 +159,7 @@ function arrancar(a: Arranque, leer: typeof leerEleccion, modo: typeof modoGoogl
 }
 
 const ARRANQUE: Arranque = {
-  produccion: PRODUCCION,
+  produccion: [...HOSTS_PRODUCCION],
   clave: CLAVE,
   ga: GA_ID,
   clarity: CLARITY_ID,
@@ -146,7 +167,7 @@ const ARRANQUE: Arranque = {
 }
 
 /** Inline <head> script (src/routes/__root.tsx). */
-export const snippetHead = `(${arrancar})(${JSON.stringify(ARRANQUE)}, ${leerEleccion}, ${modoGoogle}, ${cargarClarity})`
+export const snippetHead = `(${arrancar})(${JSON.stringify(ARRANQUE)}, ${leerEleccion}, ${permisos}, ${ponerClarity})`
 
 function leer() {
   try {
@@ -159,7 +180,7 @@ function leer() {
 /** Nothing stored, or a choice made before the advertising option existed. */
 const pendiente = (v: string) => v === '' || v === 'si' || v === 'no'
 
-/** First-party cookies by prefix (_ga* for GA, _gcl* for Ads, _cl* for Clarity). They live on the widest domain gtag could set, so try every
+/** First-party cookies by prefix (see `permisos`). They live on the widest domain gtag could set, so try every
     suffix of the hostname. */
 function borrarCookies(prefijo: string) {
   const partes = location.hostname.split('.')
@@ -207,17 +228,11 @@ export function elegirCookies(c: Consentimiento) {
   guardado = v
   cargado = true
   abierto = false
-  window.gtag?.('consent', 'update', modoGoogle(c))
-  if (c.medicion) {
-    if (PRODUCCION.includes(location.hostname)) cargarClarity(CLARITY_ID)
-  } else {
-    /* Clarity deletes its cookies and would go on recording without them until the next page load, so stop it too */
-    window.clarity?.('consent', false)
-    window.clarity?.('stop')
-    borrarCookies('_ga')
-    borrarCookies('_cl')
-  }
-  if (!c.publicidad) borrarCookies('_gcl')
+  const permite = permisos(c)
+  window.gtag?.('consent', 'update', permite.google)
+  /* off production nothing was loaded, so there is nothing to start (stopping is a no-op anyway) */
+  if (!permite.clarity || esHostProduccion(location.hostname)) ponerClarity(CLARITY_ID, permite.clarity)
+  for (const prefijo of permite.borrar) borrarCookies(prefijo)
   avisar()
 }
 

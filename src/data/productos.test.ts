@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { PRECAUCIONES, PRODUCTO, PRODUCTOS, porPorcion, tramo } from '#/data/productos'
+import { notaPreparar, PRECAUCIONES, PRODUCTO, PRODUCTOS, porPorcion, tramo } from '#/data/productos'
 
 /* The strings below are printed on the labels: the derived copy must reproduce them exactly. */
 describe('texto derivado de la etiqueta', () => {
@@ -42,6 +42,24 @@ describe('texto derivado de la etiqueta', () => {
     expect(PRODUCTO.colageno.preparacion).toBe(
       'Mezcla un scoop (6.7 g) en 236 ml (8–10 oz) de agua fría o la bebida de tu preferencia y agita 30 segundos.',
     )
+  })
+
+  test('modo de empleo: la preparación y, salvo en el colágeno, la frecuencia', () => {
+    expect(PRODUCTO.creatina.modoEmpleo).toBe(`${PRODUCTO.creatina.preparacion} Consúmelo de una a dos veces por día.`)
+    for (const p of [PRODUCTO.colageno, PRODUCTO['colageno-berry']]) {
+      expect(p.frecuencia).toBeNull()
+      expect(p.modoEmpleo).toBe(p.preparacion)
+      expect(p.modoEmpleo).not.toMatch(/d[ií]a|diari|veces/)
+    }
+  })
+
+  test('la advertencia encabeza la nota de preparación; sin ella, la nota', () => {
+    expect(notaPreparar(PRODUCTO.electrolitos)).toEqual({
+      titulo: 'Contiene sodio',
+      texto: 'Contiene sodio. Si llevas una dieta baja en sodio, consulta a un profesional de la salud antes de consumirlo.',
+      aviso: true,
+    })
+    expect(notaPreparar(PRODUCTO.creatina)).toEqual({ titulo: 'Ten en cuenta', texto: PRODUCTO.creatina.nota, aviso: false })
   })
 
   test('precauciones', () => {
