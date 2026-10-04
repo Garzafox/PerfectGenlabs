@@ -34,6 +34,8 @@ const config = defineConfig({
       handlers: [
         { route: '/**', middleware: true, handler: './src/server/rastreo.ts' },
         { route: '/**', middleware: true, handler: './src/server/comprimir.ts' },
+        // '/**' and not '/assets/**': this Nitro beta's route-scoped middleware throws "fn is not a function"; archivo.ts filters itself
+        { route: '/**', middleware: true, handler: './src/server/archivo.ts' },
       ],
       routeRules: { '/**': seguridad, '/fonts/**': unMes, '/brand/**': unMes, '/botes/**': unMes, '/favicon/**': unMes },
     }),

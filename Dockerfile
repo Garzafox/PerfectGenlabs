@@ -30,6 +30,11 @@ ENV PORT=3000
 
 COPY --from=build --chown=node:node /app/.output ./.output
 
+# Every build's hashed /assets/ outlive the deploy that shipped them, for Clarity replays (src/server/archivo.ts). Mount a
+# persistent volume here; a named volume takes this folder's node ownership the first time.
+ENV ASSETS_ARCHIVE=/data/assets
+RUN mkdir -p /data/assets && chown -R node:node /data
+
 USER node
 EXPOSE 3000
 
@@ -38,4 +43,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD node -e "fetch('http://localhost:'+(process.env.PORT||3000)+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["node", ".output/server/index.mjs"]
+# Hashed names never change content, so -n skips what an earlier deploy already archived. A failed copy (an unwritable
+# mount) only costs old replays their styles, so it warns and the site still starts.
+CMD ["sh", "-c", "cp -n .output/public/assets/* \"$ASSETS_ARCHIVE\"/ || echo 'assets archive: copy failed' >&2; exec node .output/server/index.mjs"]
