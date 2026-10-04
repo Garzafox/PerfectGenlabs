@@ -1,0 +1,42 @@
+# Tools and accounts
+
+Every outside service the site depends on: where it lives, which account or ID is ours, and what to look at.
+**IDs and URLs only.** Passwords, API keys and tokens stay in the password manager or in Dokploy's environment variables,
+never in this repo.
+
+## Index
+| Tool | Open | Ours | Used for | Agent access |
+|---|---|---|---|---|
+| Google Analytics 4 | [Reports](https://analytics.google.com/analytics/web/#/a120179970p210760912/reports/intelligenthome) | Account `a120179970`, property `p210760912`, web stream "PerfectGenlabs" `G-EZWT7H1DXN` | Traffic and the checkout funnel (production hostnames only, see `src/lib/analytics.ts`) | Chrome via Playwriter |
+| Google Search Console | [Property](https://search.google.com/search-console?resource_id=sc-domain%3Aperfect-genlabs.com) | Domain property `perfect-genlabs.com`, linked to the GA4 stream (GGG-60) | Indexing, search queries, Core Web Vitals | Chrome via Playwriter |
+| Google Ads | [Ads](https://ads.google.com/) | Customer ID: _TODO_. Linked to GA4 (GGG-61) | Imports `begin_checkout` as a conversion, remarketing audiences | Chrome via Playwriter |
+| Microsoft Clarity | [Projects](https://clarity.microsoft.com/projects) | Project ID: _TODO_. **Not installed on the site yet** | Heatmaps, session recordings | Chrome via Playwriter |
+| Lighthouse / PageSpeed | [PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fperfect-genlabs.com%2F) | — | Performance, accessibility, SEO scores | Chrome DevTools or `npx lighthouse` |
+| GitHub | [Garzafox/PerfectGenlabs](https://github.com/Garzafox/PerfectGenlabs) (private) | Workflows `ci.yml`, `promote-staging.yml`, `release.yml` | Code, PRs, CI, releases | `gh` |
+| Dokploy | [Project "Perfect Genlabs"](https://dokploy.gggfox.com/dashboard/project/yXhqGGUS6TXXXinS22i8y) | Apps `web` in `production` and `staging` | Builds the `Dockerfile` and serves both environments (see README → Deploy) | `dokploy-mcp` |
+| Hostinger | [DNS zone](https://hpanel.hostinger.com/domain/perfect-genlabs.com/dns) | Domain `perfect-genlabs.com` (nameservers `*.dns-parking.com`) | Domain registration and DNS | Chrome via Playwriter |
+| Linear | Team **GGG** | Issue keys `GGG-…` in branch names and commits | Planning and tracking | Linear MCP |
+
+## What to check
+
+### Weekly
+- **GA4:** visits, and the funnel from `add_to_cart` to `begin_checkout`. A sudden drop to zero usually means the tag stopped
+  loading. Check the production hostname list in `src/lib/analytics.ts`.
+- **Search Console:** Pages → "Why pages aren't indexed", Core Web Vitals, and any manual action or security issue.
+- **Google Ads (while campaigns run):** spend against conversions, and the disapproved ads list. Supplement ads are restricted
+  in Mexico, see `docs/mexico-suplementos-publicidad.md`.
+- **Clarity (once installed):** rage clicks and dead clicks on the cart and the "Ver etiqueta" drawer.
+
+### On every release
+- **GitHub Actions:** CI is green on `main`, and the **Release staging to production** run summary records the previous commit
+  for a rollback.
+- **Dokploy:** the production `web` deployment finished with status `done`, and its logs are free of startup errors.
+- **Lighthouse:** run against staging before releasing, and against production after. Watch accessibility (GGG-71) and LCP.
+
+### Yearly, or when something breaks
+- **Hostinger:** the domain renewal date and auto-renew. **Never delete the TXT record on `@`:** it verifies Search Console.
+
+## Adding a tool
+1. Add a row to the index and a line under **What to check**.
+2. If it sets cookies or collects visitor data (Clarity does both), give it its own entry in the privacy notice first
+   (`docs/aviso-privacidad-google-analytics.md`) and put it behind the cookie banner.
