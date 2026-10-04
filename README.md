@@ -43,9 +43,9 @@ docker build -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs   #
 ## Structure
 | Path | What |
 |---|---|
-| `src/routes/` | File-based routes (`__root.tsx` = document shell, `index.tsx` = home: loader shuffles the product order) |
+| `src/routes/` | File-based routes (`__root.tsx` = document shell, `index.tsx` = home: loader shuffles the product order, `$producto.tsx` = one page per product) |
 | `src/data/` | Single source of truth: `productos.ts` (label data, images), `negocio.ts` (price, shipping, contact), section copy |
-| `src/sections/` | Homepage sections in page order (Header, Tienda, Tablero, Etiqueta, Ingredientes, Preparar, Preguntas/Contacto, Footer) |
+| `src/sections/` | Homepage sections in page order (Header, Tienda, Tablero, Etiqueta, Ingredientes, Preparar, Preguntas/Contacto, Footer); `Marco.tsx` = what every store page shares (cart state, drawers, footer); `producto/` = the product page |
 | `src/drawers/` | Cart and "Ver etiqueta" drawers, toast; `lector/` = the 3D label reader (three.js, loaded on first open) |
 | `src/state/` | Product order, cart (kept in sessionStorage), drawer/toast state |
 | `src/components/` | Shared pieces: product name (PGL Tina), buy button, leyenda, small tub, `ui.module.css` |

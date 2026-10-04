@@ -58,6 +58,14 @@ export function CajonProvider({ children }: { children: ReactNode }) {
     ultimoFoco.current = null
     ;[f, ...document.querySelectorAll<HTMLElement>('[data-abre-carrito]')].find(visible)?.focus({ preventScroll: true })
   }, [cajon])
+  /* leaving the page with a drawer open (its link to a product page) must not leave the next page locked */
+  useEffect(
+    () => () => {
+      document.documentElement.style.overflow = ''
+      for (const el of document.body.children) if (el instanceof HTMLElement) el.inert = false
+    },
+    [],
+  )
 
   const value = useMemo<CajonCtx>(
     () => ({ cajon, detalle, abrirCarrito, abrirEtiqueta, cerrar }),

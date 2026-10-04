@@ -320,6 +320,9 @@ export const GMP = 'Fabricado en instalación con certificación GMP'
 /* ---------- derived copy ---------- */
 /** "Citrus Punch" / "Berry" / "Sin sabor": the flavour without the "Sabor " prefix. */
 export const saborCorto = (p: Producto) => p.sabor.replace('Sabor ', '')
+/** The name alone, with the flavour only where two products share a name: "Creatina", "Colágeno", "Colágeno Berry". */
+export const nombreCorto = (p: Producto) =>
+  p.sabor !== 'Sin sabor' && PRODUCTOS.some((q) => q.id !== p.id && q.nombre === p.nombre) ? `${p.nombre} ${saborCorto(p)}` : p.nombre
 /** "Sin sabor · 300 g" */
 export const sublinea = (p: Producto) => `${p.sabor} · ${p.contenidoNetoG} g`
 /** Factual alt text: no claims. */
