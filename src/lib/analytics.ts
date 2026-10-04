@@ -39,7 +39,6 @@ if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
   gtag('set', 'ads_data_redaction', true);
   gtag('js', new Date());
   gtag('config', '${GA_ID}');
-  /* gtag.js (~180 KB) waits for the load event so it never competes with the first render; dataLayer queues until then */
   window.cargarClarity = () => {
     if (window.clarity) return;
     window.clarity = function () { (clarity.q = clarity.q || []).push(arguments); };
@@ -50,15 +49,26 @@ if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
     s.src = 'https://www.clarity.ms/tag/${CLARITY_ID}';
     document.head.appendChild(s);
   };
+  /* gtag.js (~190 KB) waits for the visitor's first scroll, tap or key, or 4 s after the load event, whichever comes first;
+     dataLayer queues the page_view and any events until then. Loading it at the load event put it inside the window
+     Lighthouse's simulated LCP counts (its unthrottled headless pass paints late), costing ~10 points on mobile. A visitor
+     who leaves within 4 s without touching the page is not counted. */
+  const EVENTOS = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+  let cargado = false;
   const cargar = () => {
+    if (cargado) return;
+    cargado = true;
+    for (const e of EVENTOS) removeEventListener(e, cargar, true);
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_ID}';
     document.head.appendChild(s);
     if (m === 'granted') cargarClarity();
   };
-  if (document.readyState === 'complete') cargar();
-  else addEventListener('load', () => setTimeout(cargar, 0), { once: true });
+  for (const e of EVENTOS) addEventListener(e, cargar, { capture: true, passive: true, once: true });
+  const despues = () => setTimeout(cargar, 4000);
+  if (document.readyState === 'complete') despues();
+  else addEventListener('load', despues, { once: true });
 }
 `
 
