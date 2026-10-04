@@ -1,7 +1,9 @@
 /* Google Analytics 4 (gtag.js) behind a cookie banner, with Google Consent Mode v2.
    Staging and production run the same image, so the gate is the hostname at runtime: only the production domains load the
-   tag, and staging/localhost visits never reach the reports. Until the visitor accepts, analytics_storage stays denied: GA
-   sets no cookies and only sends cookieless pings. The choice is kept in localStorage and the banner reads it client-side. */
+   tag, and staging/localhost visits never reach the reports. The visitor chooses two purposes separately: medición
+   (analytics_storage) and publicidad (ad_storage, ad_user_data, ad_personalization: the property is linked to Google Ads,
+   which imports begin_checkout as a conversion and builds remarketing audiences). Each stays denied until accepted: GA sets
+   no cookies and only sends cookieless pings. The choice is kept in localStorage and the banner reads it client-side. */
 import { useEffect, useSyncExternalStore } from 'react'
 import { PRECIO } from '#/data/negocio'
 import type { ProductoId } from '#/data/productos'
@@ -12,25 +14,25 @@ export const GA_ID = 'G-EZWT7H1DXN'
 /** Hostnames that count as real traffic. */
 const PRODUCCION = ['perfect-genlabs.com', 'www.perfect-genlabs.com', 'perfectgenlabs.com.mx', 'www.perfectgenlabs.com.mx']
 
-/** localStorage key holding the visitor's choice. */
+/** localStorage key holding the visitor's choice: 'medicion', 'publicidad', 'medicion publicidad' or 'ninguna'.
+    'si' / 'no' are from before the advertising choice: 'si' still grants analytics, but the banner asks again. */
 const CLAVE = 'pgl-cookies'
 
-export type Consentimiento = 'si' | 'no'
+export type Consentimiento = { medicion: boolean; publicidad: boolean }
 
 /** Inline <head> script: Google's snippet with the consent default set before `config`, wrapped in the hostname check.
     The site is one route, so the default page_view is enough. */
 export const gaSnippet = `
 if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
-  let elegido = null;
-  try { elegido = localStorage.getItem('${CLAVE}'); } catch (e) {}
+  let v = '';
+  try { v = localStorage.getItem('${CLAVE}') || ''; } catch (e) {}
+  const m = v === 'si' || v.includes('medicion') ? 'granted' : 'denied';
+  const p = v.includes('publicidad') ? 'granted' : 'denied';
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
-  gtag('consent', 'default', {
-    analytics_storage: elegido === 'si' ? 'granted' : 'denied',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-  });
+  gtag('consent', 'default', { analytics_storage: m, ad_storage: p, ad_user_data: p, ad_personalization: p });
+  /* without ad consent, strip ad click IDs (gclid) from the pings too */
+  gtag('set', 'ads_data_redaction', true);
   gtag('js', new Date());
   gtag('config', '${GA_ID}');
   /* gtag.js (~180 KB) waits for the load event so it never competes with the first render; dataLayer queues until then */
@@ -51,22 +53,25 @@ declare global {
   }
 }
 
-function leer(): Consentimiento | null {
+function leer() {
   try {
-    const v = localStorage.getItem(CLAVE)
-    return v === 'si' || v === 'no' ? v : null
+    return localStorage.getItem(CLAVE) ?? ''
   } catch {
-    return null
+    return ''
   }
 }
 
-/** GA's own cookies (_ga, _ga_<id>) live on the widest domain it could set, so try every suffix of the hostname. */
-function borrarCookiesGa() {
+/** Nothing stored, or a choice made before the advertising option existed. */
+const pendiente = (v: string) => v === '' || v === 'si' || v === 'no'
+
+/** First-party cookies by prefix (_ga* for GA, _gcl* for Ads). They live on the widest domain gtag could set, so try every
+    suffix of the hostname. */
+function borrarCookies(prefijo: string) {
   const partes = location.hostname.split('.')
   const dominios = partes.map((_, i) => partes.slice(i).join('.'))
   for (const c of document.cookie.split(';')) {
     const nombre = c.split('=')[0].trim()
-    if (!nombre.startsWith('_ga')) continue
+    if (!nombre.startsWith(prefijo)) continue
     for (const d of ['', ...dominios.map((x) => `; domain=.${x}`)]) {
       document.cookie = `${nombre}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`
     }
@@ -76,47 +81,60 @@ function borrarCookiesGa() {
 /* A tiny store: the banner shows while there is no choice, or after the footer link reopens it. */
 let abierto = false
 let cargado = false
-let elegido: Consentimiento | null = null
+let guardado = ''
 const oyentes = new Set<() => void>()
 const avisar = () => oyentes.forEach((f) => f())
 
-function visible() {
+/** 'nuevo' = no choice yet, 'reabierto' = opened from a link, 'oculto' = hidden. */
+export type EstadoBanner = 'nuevo' | 'reabierto' | 'oculto'
+
+function estado(): EstadoBanner {
   if (!cargado) {
-    elegido = leer()
+    guardado = leer()
     cargado = true
   }
-  return abierto || elegido === null
+  return abierto ? 'reabierto' : pendiente(guardado) ? 'nuevo' : 'oculto'
 }
 
-export function elegirCookies(v: Consentimiento) {
+/** The current choice, to prefill the checkboxes. */
+export function cookiesElegidas(): Consentimiento {
+  estado()
+  return { medicion: guardado === 'si' || guardado.includes('medicion'), publicidad: guardado.includes('publicidad') }
+}
+
+export function elegirCookies(c: Consentimiento) {
+  const v = [c.medicion && 'medicion', c.publicidad && 'publicidad'].filter(Boolean).join(' ') || 'ninguna'
   try {
     localStorage.setItem(CLAVE, v)
   } catch {
     /* private mode: the choice lasts until the tab closes */
   }
-  elegido = v
+  guardado = v
   cargado = true
   abierto = false
-  window.gtag?.('consent', 'update', { analytics_storage: v === 'si' ? 'granted' : 'denied' })
-  if (v === 'no') borrarCookiesGa()
+  const m = c.medicion ? 'granted' : 'denied'
+  const p = c.publicidad ? 'granted' : 'denied'
+  window.gtag?.('consent', 'update', { analytics_storage: m, ad_storage: p, ad_user_data: p, ad_personalization: p })
+  if (!c.medicion) borrarCookies('_ga')
+  if (!c.publicidad) borrarCookies('_gcl')
   avisar()
 }
 
-/** Footer link: show the banner again so the visitor can change their choice. */
+/** Footer link: show the banner again, with the checkboxes, so the visitor can change their choice. */
 export function reabrirCookies() {
   abierto = true
   avisar()
 }
 
-/** Whether the banner is up. False on the server and during hydration, so the SSR markup never includes it. */
+/** Hidden on the server and during hydration, so the SSR markup never includes the banner. */
 export function useBannerCookies() {
   return useSyncExternalStore(
     (f) => {
       oyentes.add(f)
       return () => oyentes.delete(f)
     },
-    visible,
-    () => false,
+    estado,
+    (): EstadoBanner => 'oculto',
   )
 }
 

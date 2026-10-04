@@ -32,7 +32,34 @@
   text-transform: uppercase;
   color: var(--w);
 }
-.txt a {
+.txt a,
+.enlace {
+  color: var(--w);
+  text-decoration: underline;
+}
+.opciones {
+  display: grid;
+  gap: 10px;
+}
+.opcion {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font: 400 13px/1.4 var(--font-body);
+  color: var(--mute);
+  cursor: pointer;
+}
+.opcion input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--y);
+  cursor: pointer;
+}
+.opcion b {
+  display: block;
+  font-weight: 700;
   color: var(--w);
 }
 .btns {

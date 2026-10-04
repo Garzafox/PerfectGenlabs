@@ -6,7 +6,8 @@ import { Footer } from '#/sections/Footer'
 import s from './aviso-privacidad.module.css'
 
 /* The privacy notice, moved here from the old site (perfectgenlabs.com.mx/aviso-privacidad.html, last changed 18-12-2016).
-   Same sections, with the current address and phone, the 2025 LFPDPPP authority and the Google Analytics cookies section.
+   Same sections, with the current address and phone, the 2025 LFPDPPP authority and the Google cookies section
+   (Analytics and Ads, consented separately).
    Change ACTUALIZADO whenever the text changes. */
 const ACTUALIZADO = '3 de octubre de 2026'
 
@@ -77,13 +78,28 @@ function AvisoPrivacidad() {
 
         <h2>Cookies y tecnologías de rastreo</h2>
         <p>
-          Este sitio utiliza Google Analytics, un servicio de medición de Google LLC, para entender cómo se usa el sitio y
-          mejorarlo. Google Analytics solo guarda cookies en su navegador (<code>_ga</code> y <code>_ga_&lt;ID&gt;</code>, con
-          duración de hasta 2 años) si usted lo acepta en el aviso de cookies que aparece al entrar al sitio. Si no acepta, no se
-          guardan cookies de Google Analytics; el sitio únicamente envía a Google avisos de visita sin cookies ni
-          identificadores, que Google usa para estimar el número total de visitas.
+          Este sitio utiliza dos servicios de Google LLC que guardan cookies en su navegador, cada uno solo si usted lo acepta en
+          el aviso de cookies que aparece al entrar al sitio. Puede aceptar los dos, solo uno o ninguno:
         </p>
-        <p>Con su aceptación, Google Analytics recaba:</p>
+        <ul>
+          <li>
+            <b>Medición (Google Analytics)</b>, para entender cómo se usa el sitio y mejorarlo.
+          </li>
+          <li>
+            <b>Publicidad (Google Ads)</b>, para saber si nuestros anuncios en Google traen pedidos y para mostrarle anuncios de
+            PERFECT GENLABS.
+          </li>
+        </ul>
+        <p>
+          Si no acepta una finalidad, no se guardan sus cookies; el sitio únicamente envía a Google avisos de visita sin cookies
+          ni identificadores, que Google usa para estimar el número total de visitas y de pedidos.
+        </p>
+
+        <h3>Medición (Google Analytics)</h3>
+        <p>
+          Con su aceptación, Google Analytics guarda las cookies <code>_ga</code> y <code>_ga_&lt;ID&gt;</code>, con duración de
+          hasta 2 años, y recaba:
+        </p>
         <ul>
           <li>Las secciones y productos que consulta, incluida la información de etiqueta de cada producto.</li>
           <li>
@@ -99,9 +115,33 @@ function AvisoPrivacidad() {
         </ul>
         <p>
           Google Analytics no recaba su nombre, teléfono, correo electrónico, domicilio ni datos de pago, y no utilizamos esta
-          información con fines publicitarios ni para identificarle personalmente. Consultamos la información de forma agregada,
-          en reportes estadísticos.
+          información para identificarle personalmente. Consultamos la información de forma agregada, en reportes estadísticos.
+          Si solo acepta la medición, no la utilizamos con fines publicitarios.
         </p>
+
+        <h3>Publicidad (Google Ads)</h3>
+        <p>
+          Con su aceptación, Google guarda las cookies <code>_gcl_au</code> y <code>_gcl_aw</code> (con duración de hasta 90
+          días) en este sitio, además de cookies propias en los dominios de Google, y la información de navegación descrita
+          arriba se comparte con Google Ads para:
+        </p>
+        <ul>
+          <li>Saber si una visita que llegó desde un anuncio de Google terminó en un pedido (medición de conversiones).</li>
+          <li>
+            Mostrarle anuncios de PERFECT GENLABS en Google y en sitios asociados a Google, a partir de las secciones y productos
+            que consultó (remarketing).
+          </li>
+        </ul>
+        <p>
+          Google puede relacionar esta información con su cuenta de Google si inició sesión y activó la personalización de
+          anuncios. Puede administrar los anuncios que Google le muestra en{' '}
+          <a href="https://myadcenter.google.com/?hl=es-419" target="_blank" rel="noopener">
+            Mi Centro de anuncios
+          </a>
+          .
+        </p>
+
+        <h3>Transferencia a Google y cómo cambiar su decisión</h3>
         <p>
           Google LLC trata esta información por cuenta de PERFECT GENLABS y puede procesarla en servidores ubicados fuera de
           México, incluidos los Estados Unidos. Puede consultar cómo Google trata la información en su{' '}
@@ -119,8 +159,9 @@ function AvisoPrivacidad() {
           <button type="button" className={s.enlace} onClick={reabrirCookies}>
             Configurar cookies
           </button>{' '}
-          o con el enlace <b>Cookies</b> al pie del sitio; si la cambia a “Rechazar”, se eliminan las cookies de Google Analytics
-          de su navegador. También puede bloquear o borrar las cookies desde la configuración de su navegador, o instalar el{' '}
+          o con el enlace <b>Cookies</b> al pie del sitio; si retira una finalidad o elige “Rechazar”, se eliminan de su navegador
+          las cookies de este sitio que correspondan. También puede bloquear o borrar las cookies desde la configuración de su
+          navegador, o instalar el{' '}
           <a href="https://tools.google.com/dlpage/gaoptout?hl=es" target="_blank" rel="noopener">
             complemento de inhabilitación de Google Analytics
           </a>
@@ -190,8 +231,8 @@ function AvisoPrivacidad() {
         <h2>Transferencias de información con terceros</h2>
         <p>
           PERFECT GENLABS únicamente realiza remisiones de datos para cumplir con las obligaciones contraídas con los clientes, y
-          remite a Google LLC los datos de navegación descritos en la sección de cookies, para su medición estadística por cuenta
-          de PERFECT GENLABS. PERFECT GENLABS solo compartirá datos con terceros cuando así lo requiera una orden judicial, para
+          remite a Google LLC los datos de navegación descritos en la sección de cookies, para su medición estadística y, si usted
+          lo acepta, para la medición y personalización de anuncios, por cuenta de PERFECT GENLABS. PERFECT GENLABS solo compartirá datos con terceros cuando así lo requiera una orden judicial, para
           cumplir con las disposiciones procesales.
         </p>
 
