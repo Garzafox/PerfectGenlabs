@@ -34,7 +34,7 @@ Each environment's app tracks a branch and redeploys on every push to it:
 | `production` | https://perfect-genlabs.com | Fast-forwarded to `staging` by hand: Actions → **Release staging to production** (`release.yml`) |
 
 Both promotions are fast-forward only: a commit pushed straight to `staging` or `production` makes the next promotion fail
-instead of being overwritten. To roll back, push the previous commit (recorded in the release run's summary) to `production`.
+instead of being overwritten. Dashboards and account IDs for every outside service are in [`docs/tools.md`](docs/tools.md). To roll back, push the previous commit (recorded in the release run's summary) to `production`.
 
 ```bash
 docker build -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs   # the image Dokploy runs
@@ -57,6 +57,7 @@ docker build -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs   #
 | `public/fonts/` | PGL Tina, the product-name typeface |
 | `public/brand/` | Logo and leopard pattern |
 | `docs/decisions.md` | What the design prototype decided, and why |
+| `docs/tools.md` | Outside tools and accounts (GA4, Search Console, Ads, Dokploy, Hostinger…) and what to check in each |
 | `docs/mexico-suplementos-publicidad.md` | Legal research that governs all copy |
 | `docs/productos.md` | Label data for the four products |
 
