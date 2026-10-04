@@ -16,9 +16,9 @@ import { PRODUCTO } from '#/data/productos'
 
 export const GA_ID = 'G-EZWT7H1DXN'
 export const CLARITY_ID = 'ys7ahjwlkg'
-/** Self-hosted Umami (Dokploy, project "Perfect Genlabs"). An empty ID leaves it out of the page. */
+/** Self-hosted Umami (Dokploy, project "Perfect Genlabs"), website "perfect-genlabs". An empty ID leaves it out of the page. */
 export const UMAMI_URL = 'https://datos.perfect-genlabs.com'
-export const UMAMI_ID = ''
+export const UMAMI_ID = 'b248a2bf-f297-4682-aa3e-3953d630e084'
 
 /** Hostnames that count as real traffic. */
 const PRODUCCION = ['perfect-genlabs.com', 'www.perfect-genlabs.com', 'perfectgenlabs.com.mx', 'www.perfectgenlabs.com.mx']
