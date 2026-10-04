@@ -65,7 +65,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
     id: 'envios',
     pregunta: '¿Cómo son los envíos y pagos?',
     tema: 'Envíos y pagos',
-    respuesta: `Envío gratis al comprar ${ENVIO_GRATIS_DESDE} productos; con 1 producto el envío cuesta ${dinero(ENVIO)} MXN (por confirmar). Armas tu carrito aquí y cierras el pedido por WhatsApp, donde te compartimos las formas de pago y la entrega.`,
+    respuesta: `Envío gratis al comprar ${ENVIO_GRATIS_DESDE} productos; con menos de ${ENVIO_GRATIS_DESDE} el envío cuesta ${dinero(ENVIO)} MXN (por confirmar). Armas tu carrito aquí y cierras el pedido por WhatsApp, donde te compartimos las formas de pago y la entrega.`,
   },
   {
     id: 'para-que',
