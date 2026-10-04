@@ -134,8 +134,8 @@
 /* the leopard layers as a frame/fill: spots + blue rim over the static foil */
 .leo {
   background:
-    var(--leo-spots) 0 0 / var(--leo-size, 210px),
-    var(--leo-wrap) 0 0 / var(--leo-size, 210px),
+    url('/brand/leopard-spots.svg') 0 0 / var(--leo-size, 210px),
+    url('/brand/leopard-wrap.svg') 0 0 / var(--leo-size, 210px),
     var(--foil);
 }
 

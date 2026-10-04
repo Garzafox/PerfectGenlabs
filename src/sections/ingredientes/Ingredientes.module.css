@@ -147,8 +147,8 @@
   padding: 10px 10px 10px 16px;
   position: relative;
   background:
-    var(--leo-spots) 0 0 / 300px,
-    var(--leo-wrap) 0 0 / 300px,
+    url('/brand/leopard-spots.svg') 0 0 / 300px,
+    url('/brand/leopard-wrap.svg') 0 0 / 300px,
     var(--foil);
 }
 .cardIn {

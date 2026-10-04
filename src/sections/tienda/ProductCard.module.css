@@ -34,8 +34,8 @@
   display: flex;
   padding: 6px;
   background:
-    var(--leo-spots) 0 0 / 210px,
-    var(--leo-wrap) 0 0 / 210px,
+    url('/brand/leopard-spots.svg') 0 0 / 210px,
+    url('/brand/leopard-wrap.svg') 0 0 / 210px,
     var(--foil);
   position: relative;
 }
