@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { BuyRow } from '#/components/BuyRow'
-import { Leyenda } from '#/components/Leyenda'
 import { Mu } from '#/components/Mu'
 import { ProductFlavor, ProductName } from '#/components/ProductName'
 import type { Producto } from '#/data/productos'
@@ -111,7 +110,6 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
         <Mu>{p.dato}</Mu>
       </p>
       <BuyRow p={p} />
-      <Leyenda />
     </article>
   )
 }

@@ -2,11 +2,10 @@ import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BuyRow } from '#/components/BuyRow'
 import { LineaGmp, TablaNutrimental, TextoEtiqueta } from '#/components/DatosEtiqueta'
-import { Leyenda } from '#/components/Leyenda'
 import { Mu } from '#/components/Mu'
 import { ProductFlavor, ProductName } from '#/components/ProductName'
 import { CORREO, DOMICILIO, MENSAJE_PREGUNTA, TEL_HREF, TELEFONO, waLink } from '#/data/negocio'
-import { ENVIO_GRATIS, fraseEnvio } from '#/data/pedido'
+import { ENVIO_GRATIS } from '#/data/pedido'
 import { PREGUNTAS, respuestaDe } from '#/data/preguntas'
 import type { Producto, ProductoId } from '#/data/productos'
 import { altBote, imagenes, PRODUCTO, PRODUCTOS } from '#/data/productos'
@@ -138,8 +137,7 @@ function Compra({ p }: { p: Producto }) {
         <p className={s.dato}>
           <Mu>{p.dato}</Mu>
         </p>
-        <BuyRow p={p} nota={`MXN · IVA incluido · ${fraseEnvio(0, 'etiqueta')}`} className={s.buy} />
-        <Leyenda />
+        <BuyRow p={p} envio className={s.buy} />
         <button type="button" className={cx(ui.lnk, s.ver)} onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}>
           {ICONO_ETIQUETA}Ver la etiqueta en 3D
         </button>
@@ -206,7 +204,6 @@ function Otro({ p }: { p: Producto }) {
       {/* the product's own precaution goes wherever it is sold (Electrolitos: sodium, RLGSMP 7-III) */}
       {p.advertencia && <p className={s.otroAviso}>{p.advertencia}</p>}
       <BuyRow p={p} />
-      <Leyenda />
     </li>
   )
 }

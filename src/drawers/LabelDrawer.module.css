@@ -67,7 +67,7 @@
   .r .buy {
     order: 2;
   }
-  .ley {
+  .r > :global(.leyenda) {
     order: 3;
   }
   .rd {

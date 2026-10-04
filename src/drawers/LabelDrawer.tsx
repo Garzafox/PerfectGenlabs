@@ -2,10 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { BuyRow } from '#/components/BuyRow'
 import { LineaGmp, TablaNutrimental, TextoEtiqueta } from '#/components/DatosEtiqueta'
-import { Leyenda } from '#/components/Leyenda'
 import { MiniTub } from '#/components/MiniTub'
 import { ProductFlavor, ProductName } from '#/components/ProductName'
-import { fraseEnvio } from '#/data/pedido'
 import { PRODUCTO } from '#/data/productos'
 import { alVerProducto } from '#/lib/medicion'
 import { cx } from '#/lib/cx'
@@ -57,8 +55,7 @@ export function LabelDrawer() {
                   {p.denominacion} · {p.contenidoNeto} · {p.porciones} porciones
                 </p>
               </div>
-              <BuyRow p={p} nota={`MXN · IVA incluido · ${fraseEnvio(0, 'etiqueta')}`} className={s.buy} />
-              <Leyenda className={s.ley} />
+              <BuyRow p={p} envio className={s.buy} />
               <TextoEtiqueta p={p} className={s.blk} />
               {ruta !== `/${p.id}` && (
                 <Link to="/$producto" params={{ producto: p.id }} className={cx(ui.lnk, s.pagina)} onClick={cerrar}>
