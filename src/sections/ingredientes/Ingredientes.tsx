@@ -190,12 +190,13 @@ export function Ingredientes() {
                     type="button"
                     className={cx(s.pt, it.en[p.id] && s.on)}
                     aria-pressed={filtro === p.id}
-                    aria-label={`${p.completo}: ver solo sus ingredientes`}
                     onClick={() => filtrar(p.id)}
                   >
+                    {/* named by its visible text (name and flavour, spaced so they read as two words), so voice
+                        control can say what it sees */}
                     <MiniTub id={p.id} className={s.img} />
-                    <ProductName p={p} className={s.name} />
-                    <small>{p.sabor}</small>
+                    <ProductName p={p} className={s.name} /> <small>{p.sabor}</small>
+                    <span className="sr-only">: ver solo sus ingredientes</span>
                   </button>
                 </li>
               ))}
