@@ -146,7 +146,7 @@ function useAltoCabecera(header: RefObject<HTMLElement | null>) {
 /** The cart button with its count, which replays a pop on every add. */
 function BotonCarrito() {
   const { n } = useCarrito()
-  const { abrirCarrito } = useCajon()
+  const { abrirCarrito, botonCarrito } = useCajon()
   const { pop } = useAviso()
   return (
     <button
@@ -154,7 +154,7 @@ function BotonCarrito() {
       className={s.cart}
       aria-haspopup="dialog"
       aria-controls="carrito"
-      data-abre-carrito
+      ref={botonCarrito}
       onClick={(e) => abrirCarrito(e.currentTarget)}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">

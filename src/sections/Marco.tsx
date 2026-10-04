@@ -10,7 +10,7 @@ import { Toast } from '#/drawers/Toast'
 import type { Producto } from '#/data/productos'
 import { useEventosContacto } from '#/lib/medicion'
 import { AvisoProvider, useAviso } from '#/state/aviso'
-import { CajonProvider } from '#/state/cajon'
+import { CajonProvider, TrasCajon } from '#/state/cajon'
 import { CarritoProvider } from '#/state/carrito'
 import { OrdenProvider } from '#/state/orden'
 import { Footer } from './Footer'
@@ -24,14 +24,18 @@ export function Marco({ orden, children }: { orden: readonly Producto[]; childre
       <CarritoProvider>
         <CajonProvider>
           <AvisoProvider>
-            {children}
-            <Footer />
-            <MobileBar />
+            <TrasCajon>
+              {children}
+              <Footer />
+              <MobileBar />
+              <CookieBanner />
+            </TrasCajon>
+            {/* live while a drawer is open: the toast's "Ver carrito" is pressed from the label drawer, and the cart's own
+                add buttons still announce */}
             <Scrim />
             <Toast />
             <LabelDrawer />
             <CartDrawer />
-            <CookieBanner />
             <Anuncio />
           </AvisoProvider>
         </CajonProvider>
@@ -44,7 +48,7 @@ export function Marco({ orden, children }: { orden: readonly Producto[]; childre
 function Anuncio() {
   const { anuncio } = useAviso()
   return (
-    <div className="sr-only" aria-live="polite" data-cajon>
+    <div className="sr-only" aria-live="polite">
       {anuncio}
     </div>
   )
