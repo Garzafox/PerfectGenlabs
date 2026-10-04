@@ -5,7 +5,10 @@
    which imports begin_checkout as a conversion and builds remarketing audiences). Each stays denied until accepted: GA sets
    no cookies and only sends cookieless pings. Clarity (heatmaps and session recordings) is part of medición, but unlike GA it
    is not loaded at all until medición is accepted: its no-consent mode still records whole sessions, which is more than the
-   banner's "avisos de visita". The choice is kept in localStorage and the banner reads it client-side. */
+   banner's "avisos de visita". The choice is kept in localStorage and the banner reads it client-side.
+   Umami, self-hosted on our Dokploy server, counts every visit whatever the visitor chose: it sets no cookies and stores
+   nothing in the browser, so it needs no consent. It fills the gap GA leaves: GA keeps the cookieless pings out of its
+   reports until the site sends ~1,000 of them a day. */
 import { useEffect, useSyncExternalStore } from 'react'
 import { PRECIO } from '#/data/negocio'
 import type { ProductoId } from '#/data/productos'
@@ -13,6 +16,9 @@ import { PRODUCTO } from '#/data/productos'
 
 export const GA_ID = 'G-EZWT7H1DXN'
 export const CLARITY_ID = 'ys7ahjwlkg'
+/** Self-hosted Umami (Dokploy, project "Perfect Genlabs"). An empty ID leaves it out of the page. */
+export const UMAMI_URL = 'https://datos.perfect-genlabs.com'
+export const UMAMI_ID = ''
 
 /** Hostnames that count as real traffic. */
 const PRODUCCION = ['perfect-genlabs.com', 'www.perfect-genlabs.com', 'perfectgenlabs.com.mx', 'www.perfectgenlabs.com.mx']
@@ -22,6 +28,24 @@ const PRODUCCION = ['perfect-genlabs.com', 'www.perfect-genlabs.com', 'perfectge
 const CLAVE = 'pgl-cookies'
 
 export type Consentimiento = { medicion: boolean; publicidad: boolean }
+
+/* Umami's tracker (~3 KB) loads with gtag.js, on the same deferred trigger, so it costs Lighthouse nothing either. It
+   sends its own pageview once loaded; events fired before that wait in umamiCola. */
+const umamiSnippet = `
+  window.umamiCola = [];
+  const cargarUmami = () => {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = '${UMAMI_URL}/script.js';
+    s.dataset.websiteId = '${UMAMI_ID}';
+    s.onload = () => {
+      for (const [n, d] of window.umamiCola || []) umami.track(n, d);
+      window.umamiCola = undefined;
+    };
+    /* blocked or down: stop queueing */
+    s.onerror = () => { window.umamiCola = undefined; };
+    document.head.appendChild(s);
+  };`
 
 /** Inline <head> script: Google's snippet with the consent default set before `config`, wrapped in the hostname check.
     The site is one route, so the default page_view is enough. It also defines `cargarClarity`, so only production can load
@@ -48,7 +72,7 @@ if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
     s.async = true;
     s.src = 'https://www.clarity.ms/tag/${CLARITY_ID}';
     document.head.appendChild(s);
-  };
+  };${UMAMI_ID ? umamiSnippet : ''}
   /* gtag.js (~190 KB) waits for the visitor's first scroll, tap or key, or 4 s after the load event, whichever comes first;
      dataLayer queues the page_view and any events until then. Loading it at the load event put it inside the window
      Lighthouse's simulated LCP counts (its unthrottled headless pass paints late), costing ~10 points on mobile. A visitor
@@ -63,7 +87,7 @@ if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_ID}';
     document.head.appendChild(s);
-    if (m === 'granted') cargarClarity();
+    if (m === 'granted') cargarClarity();${UMAMI_ID ? '\n    cargarUmami();' : ''}
   };
   for (const e of EVENTOS) addEventListener(e, cargar, { capture: true, passive: true, once: true });
   const despues = () => setTimeout(cargar, 4000);
@@ -77,6 +101,8 @@ declare global {
     gtag?: (...args: unknown[]) => void
     clarity?: (...args: unknown[]) => void
     cargarClarity?: () => void
+    umami?: { track: (nombre: string, datos?: Record<string, unknown>) => void }
+    umamiCola?: Array<[nombre: string, datos: Record<string, unknown>]>
   }
 }
 
@@ -173,7 +199,8 @@ export function useBannerCookies() {
 }
 
 /* Events. GA4's recommended ecommerce names, so its ecommerce reports fill in. No-ops off production (no gtag). The same
-   names go to Clarity as custom events, to filter recordings (say, sessions with begin_checkout or remove_from_cart). */
+   names go to Clarity as custom events, to filter recordings (say, sessions with begin_checkout or remove_from_cart), and
+   to Umami with the GA params flattened. */
 
 /** One cart line as a GA4 item. */
 export const itemGa = (id: ProductoId, cantidad: number) => ({
@@ -187,6 +214,15 @@ export const itemGa = (id: ProductoId, cantidad: number) => ({
 export function evento(nombre: string, params: Record<string, unknown> = {}) {
   window.gtag?.('event', nombre, params)
   window.clarity?.('event', nombre)
+  const datos = datosUmami(params)
+  if (window.umami) window.umami.track(nombre, datos)
+  else window.umamiCola?.push([nombre, datos])
+}
+
+/** Umami event data is flat, so the GA items become one string, say "colageno x2, electrolitos x1". All prices are MXN. */
+function datosUmami({ items, currency: _, ...resto }: Record<string, unknown>) {
+  if (!Array.isArray(items)) return resto
+  return { ...resto, productos: items.map((i: ReturnType<typeof itemGa>) => `${i.item_id} x${i.quantity}`).join(', ') }
 }
 
 /** Event for a cart change of `delta` units of one product (positive adds, negative removes). */
