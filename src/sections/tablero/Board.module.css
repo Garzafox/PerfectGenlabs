@@ -208,7 +208,7 @@
   letter-spacing: 0.02em;
 }
 .t.dim {
-  color: #7c7c74;
+  color: #8a8a82;
 }
 .cell.lit {
   background:
@@ -273,6 +273,7 @@
   color: #d8d8cf;
 }
 .roCard {
+  --z-trazo: 0;
   border-top: 1px solid #34342f;
   padding-top: 12px;
   display: flex;

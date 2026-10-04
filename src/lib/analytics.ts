@@ -33,10 +33,15 @@ if (${JSON.stringify(PRODUCCION)}.includes(location.hostname)) {
   });
   gtag('js', new Date());
   gtag('config', '${GA_ID}');
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_ID}';
-  document.head.appendChild(s);
+  /* gtag.js (~180 KB) waits for the load event so it never competes with the first render; dataLayer queues until then */
+  const cargar = () => {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_ID}';
+    document.head.appendChild(s);
+  };
+  if (document.readyState === 'complete') cargar();
+  else addEventListener('load', () => setTimeout(cargar, 0), { once: true });
 }
 `
 

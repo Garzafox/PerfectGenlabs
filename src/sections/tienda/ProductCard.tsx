@@ -50,7 +50,10 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
     }
   }, [p.id])
 
-  const t = (f: 'avif' | 'webp') => `${imagenes.tarjeta(p.id, f)} 1x, ${imagenes.tarjeta(p.id, f, true)} 2x`
+  /* width descriptors, not 1x/2x: the tub shows at ~125 css px on phones and ~190 on desktop, so a 1.75× phone still gets
+     the 300 px still (x-descriptors sent it the 600 px one) */
+  const t = (f: 'avif' | 'webp') => `${imagenes.tarjeta(p.id, f)} 300w, ${imagenes.tarjeta(p.id, f, true)} 600w`
+  const tamanos = '(max-width: 760px) 130px, 200px'
   return (
     <article
       ref={card}
@@ -68,10 +71,11 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
           {/* transparent still (600 × 640, tub box y 43–599) sized so the tub sits at --tubh of the stage, 6 % from the bottom */}
           <div className={s.tb} ref={caja} data-bote>
             <picture>
-              <source type="image/avif" srcSet={t('avif')} />
+              <source type="image/avif" srcSet={t('avif')} sizes={tamanos} />
               <img
                 src={imagenes.tarjeta(p.id, 'webp')}
                 srcSet={t('webp')}
+                sizes={tamanos}
                 width={300}
                 height={320}
                 alt={altBote(p)}
@@ -93,10 +97,10 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
         </button>
       </div>
       <div className={s.slab}>
-        <h3 id={`tn-${p.id}`}>
+        <h2 id={`tn-${p.id}`}>
           <ProductName p={p} className={s.name} />
           <span className="sr-only"> {p.sabor}</span>
-        </h3>
+        </h2>
         <ProductFlavor p={p} />
       </div>
       <p className={s.spec}>

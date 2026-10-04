@@ -81,7 +81,6 @@ export function Preparar() {
               role="radio"
               aria-checked={q.id === id}
               tabIndex={q.id === id ? 0 : -1}
-              aria-label={`${q.completo}, ${q.contenidoNetoG} g`}
               onClick={() => elegir(q.id)}
             >
               <ProductName p={q} className={s.name} />

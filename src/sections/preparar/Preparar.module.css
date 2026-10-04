@@ -11,6 +11,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--ink);
   border: 2px solid #333;
+  --z-trazo: 0;
   --snap: cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 /* sized and placed from the selected index (no measuring): one row of four, or 2 × 2 on phones */

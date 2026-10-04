@@ -14,7 +14,6 @@ export function AddButton({ p, className }: { p: Producto; className?: string })
     <button
       type="button"
       className={cx(s.cta, ok && s.ok, className)}
-      aria-label={`Agregar ${p.completo} al carrito`}
       onClick={(e) => {
         e.stopPropagation()
         agregar(p.id, e.currentTarget)
@@ -25,7 +24,9 @@ export function AddButton({ p, className }: { p: Producto; className?: string })
     >
       {/* both labels share one grid cell so the button keeps its width when it flips */}
       <span className={s.inner}>
-        <span className={s.add}>Agregar al carrito</span>
+        <span className={s.add}>
+          Agregar al carrito<span className="sr-only">: {p.completo}</span>
+        </span>
         <span className={s.done}>Agregado ✓</span>
       </span>
     </button>
