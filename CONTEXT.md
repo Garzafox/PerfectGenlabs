@@ -23,7 +23,8 @@ _Avoid_: disclaimer, fine print
 ### Ordering
 
 **Carrito**:
-The products the visitor has chosen so far and how many of each, in the order they were added. It lives only in the open page.
+The products the visitor has chosen so far and how many of each (at most `MAXIMO_POR_PRODUCTO` of one), in the order they
+were added. It lasts as long as the browser tab (sessionStorage), so a reload or a trip to WhatsApp doesn't empty it.
 _Avoid_: basket, bag
 
 **Línea**:

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { productos } from '#/data/negocio'
+import { MAXIMO_POR_PRODUCTO, productos } from '#/data/negocio'
 import { fraseEnvio } from '#/data/pedido'
 import { PRODUCTO } from '#/data/productos'
 import { cx } from '#/lib/cx'
@@ -37,15 +37,17 @@ export function Toast() {
       style={bottom != null ? ({ '--tb': `${bottom}px` } as CSSProperties) : undefined}
       onMouseEnter={() => pausarAviso(true)}
       onMouseLeave={() => pausarAviso(false)}
+      onFocus={() => pausarAviso(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && pausarAviso(false)}
       aria-hidden={!aviso}
     >
       <span className={s.tk} aria-hidden="true">
         ✓
       </span>
       <div>
-        <b>{a ? `Agregaste ${PRODUCTO[a.id].completo}` : 'Agregado'}</b>
+        <b>{!a ? 'Agregado' : a.tope ? `Ya tienes ${MAXIMO_POR_PRODUCTO} de ${PRODUCTO[a.id].completo}` : `Agregaste ${PRODUCTO[a.id].completo}`}</b>
         <span className={s.ts}>
-          {a ? `${productos(a.n)} en tu carrito · ${fraseEnvio(a.n, 'aviso')}` : ''}
+          {!a ? '' : a.tope ? 'Es el máximo por pedido. Para más, escríbenos por WhatsApp.' : `${productos(a.n)} en tu carrito · ${fraseEnvio(a.n, 'aviso')}`}
         </span>
       </div>
       <button type="button" className={s.go} tabIndex={aviso ? 0 : -1} onClick={() => abrirCarrito(null)}>

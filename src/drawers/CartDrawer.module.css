@@ -107,9 +107,13 @@
   font: 900 20px/1 var(--font-display);
   color: var(--y);
 }
-.qty button:hover {
+.qty button:not([aria-disabled='true']):hover {
   background: var(--y);
   color: var(--ink);
+}
+.qty button[aria-disabled='true'] {
+  color: var(--mute);
+  cursor: not-allowed;
 }
 .qty output {
   min-width: 28px;
@@ -222,6 +226,7 @@
 }
 .sum .iva {
   grid-column: 1 / -1;
+  text-align: left;
   font-size: 12px;
   color: var(--mute);
   font-weight: 700;

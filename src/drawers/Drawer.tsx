@@ -92,6 +92,7 @@ export function Drawer({
       aria-modal="true"
       aria-labelledby={tituloId}
       aria-hidden={!abierto}
+      data-cajon
     >
       <div className={s.head}>
         {antesDelTitulo}
@@ -108,5 +109,5 @@ export function Drawer({
 /** The dimmed page behind an open drawer; a click closes it. */
 export function Scrim() {
   const { cajon, cerrar } = useCajon()
-  return <div className={cx(s.scrim, cajon && s.on)} onClick={cerrar} aria-hidden="true" />
+  return <div className={cx(s.scrim, cajon && s.on)} onClick={cerrar} aria-hidden="true" data-cajon />
 }

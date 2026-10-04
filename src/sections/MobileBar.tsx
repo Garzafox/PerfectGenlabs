@@ -22,7 +22,7 @@ export function MobileBar() {
         </b>
         <span className={s.ship}>{fraseEnvio(n, 'carrito')}</span>
       </div>
-      <button type="button" className={cx(ui.btn, ui.btnOutlineY, s.btn)} onClick={(e) => abrirCarrito(e.currentTarget)}>
+      <button type="button" className={cx(ui.btn, ui.btnOutlineY, s.btn)} data-abre-carrito onClick={(e) => abrirCarrito(e.currentTarget)}>
         <span>Ver carrito</span>
       </button>
     </div>

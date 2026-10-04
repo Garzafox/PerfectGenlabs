@@ -87,7 +87,7 @@ function Inicio() {
 function Anuncio() {
   const { anuncio } = useAviso()
   return (
-    <div className="sr-only" aria-live="polite">
+    <div className="sr-only" aria-live="polite" data-cajon>
       {anuncio}
     </div>
   )

@@ -70,7 +70,13 @@ export function CartDrawer() {
                         −
                       </button>
                       <output aria-label={`Cantidad de ${p.completo}`}>{l.cantidad}</output>
-                      <button type="button" aria-label={`Agregar uno de ${p.completo}`} onClick={() => carrito.sumar(l.id, 1)}>
+                      <button
+                        type="button"
+                        aria-label={`Agregar uno de ${p.completo}`}
+                        /* aria-disabled rather than disabled, so focus stays on it; sumar ignores the click at the limit */
+                        aria-disabled={carrito.cabeOtro(l.id) ? undefined : 'true'}
+                        onClick={() => carrito.sumar(l.id, 1)}
+                      >
                         +
                       </button>
                     </span>
@@ -125,7 +131,7 @@ export function CartDrawer() {
             <dd>{envio ? dinero(envio) : 'Gratis'}</dd>
             <dt className={s.tot}>Total</dt>
             <dd className={s.tot}>{dinero(total)} MXN</dd>
-            <dt className={s.iva}>IVA incluido</dt>
+            <dd className={s.iva}>IVA incluido</dd>
           </dl>
         )}
         <a

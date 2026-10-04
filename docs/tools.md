@@ -36,6 +36,7 @@ never in this repo.
   for a rollback.
 - **Dokploy:** the production `web` deployment finished with status `done`, and its logs are free of startup errors.
 - **Lighthouse:** run against staging before releasing, and against production after. Watch accessibility (GGG-71) and LCP.
+  Staging's SEO score always flags "Page is blocked from indexing": that's its `X-Robots-Tag: noindex` (`src/server/rastreo.ts`).
 
 ### Yearly, or when something breaks
 - **Hostinger:** the domain renewal date and auto-renew. **Never delete the TXT record on `@`:** it verifies Search Console.

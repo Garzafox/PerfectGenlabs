@@ -9,6 +9,20 @@ import { nitro } from 'nitro/vite'
    rather than the year-long immutable cache the hashed /assets/ get */
 const unMes = { headers: { 'cache-control': 'public, max-age=2592000, stale-while-revalidate=86400' } }
 
+/* Every response, static files included. No full CSP yet: gtag, Clarity and Umami load scripts from three origins and the
+   head carries inline scripts, so a script policy needs nonces first. frame-ancestors alone stops other sites framing the
+   page (clickjacking); Clarity replays recorded DOM, it doesn't frame the live site. */
+const seguridad = {
+  headers: {
+    'strict-transport-security': 'max-age=31536000',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'content-security-policy': "frame-ancestors 'self'",
+    'x-frame-options': 'SAMEORIGIN',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  },
+}
+
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   // prototype/ is the throwaway design prototype (static HTML); keep it out of the dev server's watcher
@@ -17,8 +31,11 @@ const config = defineConfig({
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
       compressPublicAssets: { gzip: true, brotli: true },
-      handlers: [{ route: '/**', middleware: true, handler: './src/server/comprimir.ts' }],
-      routeRules: { '/fonts/**': unMes, '/brand/**': unMes, '/botes/**': unMes, '/favicon/**': unMes },
+      handlers: [
+        { route: '/**', middleware: true, handler: './src/server/rastreo.ts' },
+        { route: '/**', middleware: true, handler: './src/server/comprimir.ts' },
+      ],
+      routeRules: { '/**': seguridad, '/fonts/**': unMes, '/brand/**': unMes, '/botes/**': unMes, '/favicon/**': unMes },
     }),
 
     tanstackStart(),
