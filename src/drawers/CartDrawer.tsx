@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Leyenda } from '#/components/Leyenda'
 import { MiniTub } from '#/components/MiniTub'
 import { ProductName } from '#/components/ProductName'
-import { AVISO_PRIVACIDAD, CORREO, DOMICILIO, dinero, PRECIO, RAZON_SOCIAL, TELEFONO, waLink } from '#/data/negocio'
+import { AVISO_PRIVACIDAD, CORREO, DOMICILIO, dinero, ENVIO_GRATIS_DESDE, PRECIO, RAZON_SOCIAL, TELEFONO, waLink } from '#/data/negocio'
 import { avanceEnvio, faltanEnvio, fraseEnvio, textoPedido } from '#/data/pedido'
 import type { ProductoId } from '#/data/productos'
 import { PRODUCTO, sublinea } from '#/data/productos'
@@ -45,6 +45,9 @@ export function CartDrawer() {
           <p className={cx(!faltanEnvio(n) && s.free)}>{fraseEnvio(n, 'carrito')}</p>
           <div className={s.bar} aria-hidden="true">
             <i style={{ width: `${avanceEnvio(n) * 100}%` }} />
+            {Array.from({ length: ENVIO_GRATIS_DESDE - 1 }, (_, k) => (
+              <b key={k} style={{ left: `${((k + 1) / ENVIO_GRATIS_DESDE) * 100}%` }} />
+            ))}
           </div>
         </div>
         <div className={s.lines}>

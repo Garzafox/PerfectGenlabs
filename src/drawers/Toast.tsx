@@ -40,6 +40,7 @@ export function Toast() {
       onFocus={() => pausarAviso(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && pausarAviso(false)}
       aria-hidden={!aviso}
+      data-cajon
     >
       <span className={s.tk} aria-hidden="true">
         ✓
