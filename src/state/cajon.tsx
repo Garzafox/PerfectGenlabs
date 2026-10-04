@@ -1,10 +1,11 @@
 /* Which drawer is open (cart or label) and the page around it: the opener gets focus back on close, and the page behind
    neither scrolls nor can be reached (inert, so screen-reader swipes and the virtual cursor stay in the drawer). The page
    is whatever is rendered inside <TrasCajon>; everything outside it (the drawers, their scrim, the toast, the add
-   announcement) stays live. The drawer itself (focus in, trap, Esc, focus repair) is drawers/Drawer.tsx. */
+   announcement) stays live. Focus in and out of the drawer is drawers/foco.ts. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode, RefCallback } from 'react'
 import type { ProductoId } from '#/data/productos'
+import { devolverFoco } from '#/drawers/foco'
 
 export type Cajon = 'carrito' | 'etiqueta'
 
@@ -20,9 +21,6 @@ interface CajonCtx {
 }
 
 const CajonContext = createContext<CajonCtx | null>(null)
-
-const visible = (el: HTMLElement | null): el is HTMLElement =>
-  !!el && el.isConnected && el.checkVisibility({ visibilityProperty: true })
 
 export function CajonProvider({ children }: { children: ReactNode }) {
   const [cajon, setCajon] = useState<Cajon | null>(null)
@@ -65,7 +63,7 @@ export function CajonProvider({ children }: { children: ReactNode }) {
     if (cajon || !ultimoFoco.current) return
     const f = ultimoFoco.current
     ultimoFoco.current = null
-    ;[f, ...botonesCarrito.current].find(visible)?.focus({ preventScroll: true })
+    devolverFoco(f, botonesCarrito.current)
   }, [cajon])
 
   const value = useMemo<CajonCtx>(
