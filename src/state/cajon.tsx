@@ -45,7 +45,7 @@ export function CajonProvider({ children }: { children: ReactNode }) {
   }, [])
 
   /* the page behind an open drawer does not scroll and is inert. The children of <body> that stay live are marked
-     [data-cajon]: the drawers, their scrim, and the add announcement (the cart's own add buttons still announce) */
+     [data-cajon]: the drawers, their scrim, the toast (its "Ver carrito" is pressed from the open label drawer) and the add announcement (the cart's own add buttons still announce) */
   useEffect(() => {
     document.documentElement.style.overflow = cajon ? 'hidden' : ''
     for (const el of document.body.children) {
