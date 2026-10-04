@@ -1,9 +1,12 @@
 /* What the label reader shows, whichever way it is drawn: the live 3D tub (./lector, fetched with import() on the first
    open) or, with no WebGL, reduced motion, ?nogl or a load failure, the stills + flat 3× panels. LabelReader renders
-   `leer()` and forwards clicks; this module owns the mode, the view state of both ways and the 3D controller's life. */
+   `leer()` and forwards clicks; this module owns the mode, the view state of both ways and the 3D controller's life.
+   What it needs from the browser (the 3D module, WebGL, reduced motion) comes in as Dependencias, so its tests run it
+   against a fake Lector. */
 import type { ProductoId } from '#/data/productos'
 import { menosMovimiento } from '#/lib/movimiento'
 import { cajaPoster } from './encuadre'
+import type * as ModuloLector from './lector'
 import type { EstadoLector, Lector, Vista } from './lector'
 
 export type Modo = 'idle' | 'loading' | 'live' | 'nogl'
@@ -45,6 +48,15 @@ export interface Visor {
   zoom(k: 'in' | 'out' | 'toggle'): void
 }
 
+export interface Dependencias {
+  /** Fetches the 3D tub's module. */
+  cargar: () => Promise<Pick<typeof ModuloLector, 'mount'>>
+  /** Whether to draw the live tub: false with reduced motion, ?nogl or no WebGL. */
+  conGL: () => boolean
+  /** Reduced motion, handed to the 3D tub. */
+  menosMovimiento: () => boolean
+}
+
 const INICIAL: EstadoVisor = { modo: 'idle', vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false }
 const NUEVA_VISTA = { vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false } satisfies Partial<EstadoVisor>
 
@@ -57,6 +69,8 @@ function sinWebGL() {
     return true
   }
 }
+
+const NAVEGADOR: Dependencias = { cargar: () => import('./lector'), conGL: () => !sinWebGL(), menosMovimiento }
 
 /** Keeps the still where the camera puts the tub at zoom 1, so the cross-fade to the live tub barely moves. */
 function colocarPoster(stage: HTMLElement, poster: HTMLElement) {
@@ -75,7 +89,7 @@ function colocarPoster(stage: HTMLElement, poster: HTMLElement) {
   return () => ro.disconnect()
 }
 
-export function crearVisor(id0: ProductoId): Visor {
+export function crearVisor(id0: ProductoId, dep: Dependencias = NAVEGADOR): Visor {
   let e = INICIAL
   let id = id0
   let abierto = false
@@ -105,22 +119,23 @@ export function crearVisor(id0: ProductoId): Visor {
       flat = el.flat
       const quitarPoster = colocarPoster(el.stage, el.poster)
       let vigente = true
-      let guard = 0
-      if (sinWebGL()) poner({ modo: 'nogl' })
+      let guard: ReturnType<typeof setTimeout> | undefined
+      if (!dep.conGL()) poner({ modo: 'nogl' })
       else {
         poner({ modo: 'loading' })
-        guard = window.setTimeout(() => !ctl && fallar(new Error('el módulo 3D no respondió')), 15000)
-        import('./lector')
+        guard = setTimeout(() => !ctl && fallar(new Error('el módulo 3D no respondió')), 15000)
+        dep
+          .cargar()
           .then((m) => {
             if (!vigente || e.modo !== 'loading') return
             const c = m.mount(el.stage, el.host, {
-              rm: menosMovimiento(),
+              rm: dep.menosMovimiento(),
               onError: (err) => vigente && fallar(err),
               onState: (st: EstadoLector) =>
                 st.id === id && poner({ vista: st.view, zoomed: st.zoomed, hires: st.hires, zoom: st.zoom }),
               onLive: (lid) => lid === id && e.modo === 'live' && poner({ vivo: true }),
             })
-            window.clearTimeout(guard)
+            clearTimeout(guard)
             ctl = c
             poner({ modo: 'live' })
             if (c.show(id)) poner({ vivo: true })
@@ -130,7 +145,7 @@ export function crearVisor(id0: ProductoId): Visor {
       }
       return () => {
         vigente = false
-        window.clearTimeout(guard)
+        clearTimeout(guard)
         quitarPoster()
         ctl?.dispose()
         ctl = null
