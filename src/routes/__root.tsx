@@ -3,11 +3,13 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { gaSnippet } from '#/lib/analytics'
 import appCss from '../styles.css?url'
 
-/* Fonts painted in the first viewport on phones: Tina (product names), Kanit italic 800 (the buy button, the LCP element),
-   Big Shoulders Display (headline) and Sofia Sans (body). The rest load on demand from styles/fonts.css. */
+/* Fonts painted in the first viewport: Tina (product names), Kanit italic 800 (the buy button) and 900 (the shop title,
+   which wraps to two lines in the fallback font and pushed the desktop tiles 30 px when Kanit swapped in), Big Shoulders
+   Display (headline) and Sofia Sans (body). The rest load on demand from styles/fonts.css. */
 const fuentesIniciales = [
   '/fonts/tina.woff2',
   '/fonts/google/kanit-latin-italic-8c0145.woff2',
+  '/fonts/google/kanit-latin-italic-d0ad80.woff2',
   '/fonts/google/big-shoulders-display-latin-82c0b9.woff2',
   '/fonts/google/sofia-sans-latin-83805d.woff2',
 ]
