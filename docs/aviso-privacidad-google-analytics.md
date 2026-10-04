@@ -54,6 +54,12 @@ recomendamos su uso") described implied consent and contradicted the banner.
 - **Microsoft Clarity.** Added in GGG-62 under the medición purpose, with its own subsection in the notice. Unlike GA it sends
   nothing before consent: `cargarClarity` only runs once medición is accepted. Clarity always gets `ad_Storage: denied`,
   because we don't use Microsoft Ads.
+- **Umami.** Counts visits from everyone, consent or not, so its subsection sits outside the two purposes. It needs no
+  consent because the tracker writes nothing to the browser: no cookies and no storage. It only reads
+  `localStorage['umami.disabled']`, which is the switch for leaving your own visits out. It runs on our Dokploy server, so
+  nothing reaches a third party. The visitor ID is a hash of site, IP and user agent with a salt that changes every month
+  (`src/app/api/send/route.ts` in Umami v3.0.3). The database keeps country, region and city, but not the IP. If you
+  change any of this, check the subsection in the notice.
 
 ## Sources
 

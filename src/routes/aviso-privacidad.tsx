@@ -7,7 +7,8 @@ import s from './aviso-privacidad.module.css'
 
 /* The privacy notice, moved here from the old site (perfectgenlabs.com.mx/aviso-privacidad.html, last changed 18-12-2016).
    Same sections, with the current address and phone, the 2025 LFPDPPP authority and the Google cookies section
-   (Analytics and Ads, consented separately) and Microsoft Clarity, which shares Analytics' consent.
+   (Analytics and Ads, consented separately), Microsoft Clarity, which shares Analytics' consent, and Umami, which needs no
+   consent because it stores nothing in the browser.
    Change ACTUALIZADO whenever the text changes. */
 const ACTUALIZADO = '4 de octubre de 2026'
 
@@ -95,6 +96,30 @@ function AvisoPrivacidad() {
           Si no acepta una finalidad, no se guardan sus cookies; el sitio únicamente envía a Google avisos de visita sin cookies
           ni identificadores, que Google usa para estimar el número total de visitas y de pedidos. Microsoft Clarity no se
           carga en absoluto hasta que acepte la medición.
+        </p>
+
+        <h3>Conteo de visitas sin cookies (Umami)</h3>
+        <p>
+          Para saber cuántas personas visitan el sitio, acepten o no las cookies, contamos las visitas con Umami, un programa
+          que funciona en un servidor administrado por PERFECT GENLABS. Umami no guarda cookies ni ningún otro dato en su
+          navegador, y la información no se comparte con terceros. Registra:
+        </p>
+        <ul>
+          <li>Las páginas que visita y el sitio o anuncio desde el que llegó.</li>
+          <li>
+            Las mismas acciones que se envían a Google Analytics: ver la etiqueta de un producto, agregar o quitar productos del
+            carrito (con productos, cantidades e importes), iniciar un pedido y el medio de contacto que elige.
+          </li>
+          <li>Datos técnicos del dispositivo: tipo de dispositivo, sistema operativo, navegador, idioma y resolución de pantalla.</li>
+          <li>
+            Su ubicación aproximada (país, región o ciudad), calculada a partir de su dirección IP. Umami no almacena la
+            dirección IP.
+          </li>
+        </ul>
+        <p>
+          Para no contar dos veces a la misma persona, Umami calcula un identificador a partir de su dirección IP y su
+          navegador, que cambia cada mes y no permite saber quién es usted. Consultamos la información de forma agregada, en
+          reportes estadísticos, y no la utilizamos con fines publicitarios.
         </p>
 
         <h3>Medición (Google Analytics)</h3>
