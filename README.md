@@ -51,11 +51,13 @@ docker build -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs   #
 | `src/components/` | Shared pieces: product name (PGL Tina), buy button, leyenda, small tub, `ui.module.css` |
 | `public/botes/` | Tub renders: card stills, mini crops, turntable frames, label-reader textures and panels |
 | `scripts/revisar-copy.py` | Copy-compliance checker (`pnpm check:copy`) |
+| `scripts/imagen-compartir.py` | Rebuilds the link-preview image `public/brand/compartir.jpg` from the card renders |
+| `src/lib/seo.ts` | Canonical URL, Open Graph and the schema.org JSON-LD (Organization, WebSite, one Product per tub) |
 | `src/styles/tokens.css` | Design tokens: colours, fonts, leopard layers |
 | `src/styles/base.css` | Reset, base typography, the required legal notice (`.leyenda`) |
 | `*.module.css` | Component styles (CSS Modules), next to the component |
 | `public/fonts/` | PGL Tina, the product-name typeface |
-| `public/brand/` | Logo and leopard pattern |
+| `public/brand/` | Logo, leopard pattern and the link-preview image |
 | `docs/decisions.md` | What the design prototype decided, and why |
 | `docs/tools.md` | Outside tools and accounts (GA4, Search Console, Ads, Dokploy, Hostinger…) and what to check in each |
 | `docs/mexico-suplementos-publicidad.md` | Legal research that governs all copy |

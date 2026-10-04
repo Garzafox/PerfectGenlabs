@@ -12,8 +12,15 @@ export const LEYENDA =
 
 export const MARCA = 'Perfect Genlabs'
 export const RAZON_SOCIAL = 'Perfect Genlabs de México S.A. de C.V.'
-/** As printed on the labels. */
-export const DOMICILIO = 'Porfirio Díaz No. 1000, Local 2, Centro, San Pedro Garza García, Nuevo León, C.P. 66230'
+/** In parts for the structured data (src/lib/seo.ts); DOMICILIO joins them as printed on the labels. */
+export const DIRECCION = {
+  calle: 'Porfirio Díaz No. 1000, Local 2',
+  colonia: 'Centro',
+  municipio: 'San Pedro Garza García',
+  estado: 'Nuevo León',
+  cp: '66230',
+}
+export const DOMICILIO = `${DIRECCION.calle}, ${DIRECCION.colonia}, ${DIRECCION.municipio}, ${DIRECCION.estado}, C.P. ${DIRECCION.cp}`
 export const CIUDAD = 'San Pedro Garza García, N. L.'
 export const TELEFONO = '81-8012-4362'
 export const TEL_HREF = 'tel:+528180124362'
