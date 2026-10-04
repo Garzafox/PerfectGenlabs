@@ -1,0 +1,230 @@
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { CookieBanner } from '#/drawers/CookieBanner'
+import { CORREO, DOMICILIO, RAZON_SOCIAL, TEL_HREF, TELEFONO } from '#/data/negocio'
+import { reabrirCookies } from '#/lib/analytics'
+import { Footer } from '#/sections/Footer'
+import s from './aviso-privacidad.module.css'
+
+/* The privacy notice, moved here from the old site (perfectgenlabs.com.mx/aviso-privacidad.html, last changed 18-12-2016).
+   Same sections, with the current address and phone, the 2025 LFPDPPP authority and the Google Analytics cookies section.
+   Change ACTUALIZADO whenever the text changes. */
+const ACTUALIZADO = '3 de octubre de 2026'
+
+export const Route = createFileRoute('/aviso-privacidad')({
+  head: () => ({
+    meta: [
+      { title: 'Aviso de privacidad · Perfect Genlabs' },
+      { name: 'description', content: `Aviso de privacidad de ${RAZON_SOCIAL}: datos personales, cookies y derechos ARCO.` },
+    ],
+  }),
+  component: AvisoPrivacidad,
+})
+
+const Correo = () => <a href={`mailto:${CORREO}`}>{CORREO}</a>
+const Telefono = () => <a href={TEL_HREF}>{TELEFONO}</a>
+
+function AvisoPrivacidad() {
+  return (
+    <>
+      <header className={s.top}>
+        <div className="wrap">
+          <Link to="/" className={s.inicio}>
+            <img src="/brand/logo.png" alt="Perfect Genlabs" width={153} height={42} />
+            <span>Volver a la tienda</span>
+          </Link>
+        </div>
+      </header>
+      <main className={`wrap ${s.aviso}`}>
+        <h1>Aviso de privacidad</h1>
+        <p className={s.fecha}>Última actualización: {ACTUALIZADO}</p>
+
+        <h2>Responsable</h2>
+        <p>
+          En cumplimiento de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (en lo sucesivo, “la
+          Ley”), hacemos de su conocimiento que {RAZON_SOCIAL} (en lo sucesivo, PERFECT GENLABS) se compromete a proteger la
+          información personal proporcionada por sus usuarios (en lo sucesivo, “Datos Personales”) y es el responsable de su
+          tratamiento en los términos de la Ley, cuando sean recabados a través del sitio de Internet, WhatsApp, correo
+          electrónico, medios impresos o vía telefónica.
+        </p>
+        <p>
+          El usuario podrá contactar a PERFECT GENLABS en cualquier momento a través del correo electrónico <Correo />, en el
+          teléfono <Telefono /> o directamente en {DOMICILIO}.
+        </p>
+        <p>
+          Protegemos y salvaguardamos sus datos personales para evitar su daño, pérdida, destrucción, robo, extravío o alteración,
+          así como su tratamiento no autorizado.
+        </p>
+
+        <h2>Datos personales</h2>
+        <p>
+          La información deberá ser veraz y completa. El usuario responderá en todo momento por los datos proporcionados y en
+          ningún caso PERFECT GENLABS será responsable de la veracidad de los mismos.
+        </p>
+        <p>
+          Al hacer un pedido o contactarnos, le solicitamos: nombre completo, teléfonos, dirección postal, correo electrónico y
+          datos de facturación. Sus datos personales serán tratados con base en los principios de licitud, consentimiento,
+          información, calidad, finalidad, lealtad, proporcionalidad y responsabilidad en términos de la Ley.
+        </p>
+        <p>
+          Se mantendrá la confidencialidad de sus datos personales estableciendo y manteniendo de forma efectiva las medidas de
+          seguridad administrativas, técnicas y físicas para evitar su daño, pérdida, alteración, destrucción, uso, acceso o
+          divulgación indebida.
+        </p>
+        <p>
+          El envío de sus datos a través del sitio de Internet o por cualquier otro medio implica su consentimiento para el
+          tratamiento de los datos personales por parte de PERFECT GENLABS.
+        </p>
+
+        <h2>Cookies y tecnologías de rastreo</h2>
+        <p>
+          Este sitio utiliza Google Analytics, un servicio de medición de Google LLC, para entender cómo se usa el sitio y
+          mejorarlo. Google Analytics solo guarda cookies en su navegador (<code>_ga</code> y <code>_ga_&lt;ID&gt;</code>, con
+          duración de hasta 2 años) si usted lo acepta en el aviso de cookies que aparece al entrar al sitio. Si no acepta, no se
+          guardan cookies de Google Analytics; el sitio únicamente envía a Google avisos de visita sin cookies ni
+          identificadores, que Google usa para estimar el número total de visitas.
+        </p>
+        <p>Con su aceptación, Google Analytics recaba:</p>
+        <ul>
+          <li>Las secciones y productos que consulta, incluida la información de etiqueta de cada producto.</li>
+          <li>
+            Las interacciones con el carrito: productos agregados o quitados, cantidades, el contenido del carrito y el inicio de
+            un pedido.
+          </li>
+          <li>El medio de contacto que elige (WhatsApp, teléfono o correo electrónico), sin el contenido de la conversación.</li>
+          <li>Datos técnicos del dispositivo: tipo de dispositivo, sistema operativo, navegador, idioma y resolución de pantalla.</li>
+          <li>
+            Su ubicación aproximada (país, región o ciudad), calculada a partir de su dirección IP. Google Analytics no almacena
+            la dirección IP.
+          </li>
+        </ul>
+        <p>
+          Google Analytics no recaba su nombre, teléfono, correo electrónico, domicilio ni datos de pago, y no utilizamos esta
+          información con fines publicitarios ni para identificarle personalmente. Consultamos la información de forma agregada,
+          en reportes estadísticos.
+        </p>
+        <p>
+          Google LLC trata esta información por cuenta de PERFECT GENLABS y puede procesarla en servidores ubicados fuera de
+          México, incluidos los Estados Unidos. Puede consultar cómo Google trata la información en su{' '}
+          <a href="https://policies.google.com/privacy?hl=es-419" target="_blank" rel="noopener">
+            Política de Privacidad
+          </a>{' '}
+          y en{' '}
+          <a href="https://policies.google.com/technologies/partner-sites?hl=es-419" target="_blank" rel="noopener">
+            Cómo utiliza Google la información de los sitios web o aplicaciones que utilizan nuestros servicios
+          </a>
+          .
+        </p>
+        <p>
+          Puede cambiar su decisión en cualquier momento en{' '}
+          <button type="button" className={s.enlace} onClick={reabrirCookies}>
+            Configurar cookies
+          </button>{' '}
+          o con el enlace <b>Cookies</b> al pie del sitio; si la cambia a “Rechazar”, se eliminan las cookies de Google Analytics
+          de su navegador. También puede bloquear o borrar las cookies desde la configuración de su navegador, o instalar el{' '}
+          <a href="https://tools.google.com/dlpage/gaoptout?hl=es" target="_blank" rel="noopener">
+            complemento de inhabilitación de Google Analytics
+          </a>
+          .
+        </p>
+
+        <h2>Uso de la información</h2>
+        <p>
+          La información solicitada permite a PERFECT GENLABS contactar a los usuarios y potenciales clientes cuando sea necesario
+          para completar los procedimientos de compra. Asimismo, PERFECT GENLABS utilizará la información obtenida para:
+        </p>
+        <ul>
+          <li>Procurar un servicio eficiente.</li>
+          <li>Informar sobre nuevos productos o servicios relacionados con los adquiridos por el cliente.</li>
+          <li>Dar cumplimiento a obligaciones contraídas con nuestros clientes.</li>
+          <li>Informar sobre cambios de nuestros productos o servicios.</li>
+          <li>Proveer una mejor atención al usuario.</li>
+        </ul>
+        <p>
+          Los datos personales o empresariales proporcionados por el usuario formarán parte de un archivo que contendrá su
+          información. El usuario puede modificar su información en cualquier momento escribiendo a <Correo />.
+        </p>
+
+        <h2>Limitación de uso y divulgación de información</h2>
+        <p>
+          En nuestro programa de notificación de promociones, ofertas y servicios a través de correo electrónico, solo PERFECT
+          GENLABS tiene acceso a la información recabada. Este tipo de publicidad se realiza mediante avisos y mensajes
+          promocionales de correo electrónico, que solo serán enviados a usted y a aquellos contactos registrados para tal
+          propósito. Puede dejar de recibirlos en cualquier momento escribiendo a <Correo />.
+        </p>
+
+        <h2>Derechos ARCO (acceso, rectificación, cancelación y oposición)</h2>
+        <p>
+          El área responsable del manejo y la administración de los datos personales es Servicio al Cliente, a quien puede
+          contactar en el correo electrónico <Correo />, en el teléfono <Telefono /> o en {DOMICILIO}.
+        </p>
+
+        <h2>Para ejercer sus derechos ARCO y revocar el consentimiento otorgado</h2>
+        <p>
+          Como titular de datos personales, el usuario podrá ejercer los derechos ARCO (acceso, rectificación, cancelación y
+          oposición al tratamiento de sus datos personales) o revocar el consentimiento que haya otorgado a PERFECT GENLABS para el
+          tratamiento de sus datos personales, enviando su solicitud al área de Servicio al Cliente al correo electrónico{' '}
+          <Correo />.
+        </p>
+        <p>Dicha solicitud deberá contener por lo menos:</p>
+        <ol className={s.incisos}>
+          <li>Nombre y domicilio u otro medio para comunicarle la respuesta a su solicitud.</li>
+          <li>Los documentos que acrediten su identidad o, en su caso, la representación legal.</li>
+          <li>
+            La descripción clara y precisa de los datos personales respecto de los que se solicita ejercer alguno de los derechos
+            ARCO.
+          </li>
+          <li>
+            En su caso, la manifestación expresa de revocar su consentimiento al tratamiento de sus datos personales y, por tanto,
+            de que no se usen.
+          </li>
+          <li>Cualquier otro elemento que facilite la localización de los datos personales.</li>
+        </ol>
+        <p>
+          Su petición deberá ir acompañada de los fundamentos por los que solicita dicha revocación y de una identificación
+          oficial del titular de los datos o de su apoderado. En un plazo máximo de 20 (veinte) días hábiles atenderemos su
+          solicitud y le informaremos sobre su procedencia a través del correo electrónico del que provenga la petición. Le
+          pedimos que actualice sus datos cada vez que cambien, lo que nos permitirá brindarle un servicio eficiente y
+          personalizado.
+        </p>
+
+        <h2>Transferencias de información con terceros</h2>
+        <p>
+          PERFECT GENLABS únicamente realiza remisiones de datos para cumplir con las obligaciones contraídas con los clientes, y
+          remite a Google LLC los datos de navegación descritos en la sección de cookies, para su medición estadística por cuenta
+          de PERFECT GENLABS. PERFECT GENLABS solo compartirá datos con terceros cuando así lo requiera una orden judicial, para
+          cumplir con las disposiciones procesales.
+        </p>
+
+        <h2>Cambios en el aviso de privacidad</h2>
+        <p>
+          Nos reservamos el derecho de efectuar en cualquier momento modificaciones o actualizaciones al presente aviso de
+          privacidad, para la atención de novedades legislativas o jurisprudenciales, políticas internas, nuevos requerimientos
+          para la prestación u ofrecimiento de nuestros servicios o productos y prácticas del mercado. Estas modificaciones
+          estarán disponibles al público en esta página.
+        </p>
+
+        <h2>Aceptación de los términos</h2>
+        <p>
+          Si el usuario utiliza los servicios del sitio de PERFECT GENLABS, significa que ha leído, entendido y aceptado los
+          términos de este aviso de privacidad.
+        </p>
+
+        <h2>Autoridad</h2>
+        <p>
+          Si el usuario considera que han sido vulnerados sus derechos respecto de la protección de datos personales, tiene el
+          derecho de acudir a la autoridad correspondiente para defender su ejercicio. La autoridad es la Secretaría Anticorrupción
+          y Buen Gobierno; su sitio web es{' '}
+          <a href="https://portal-transparencia.buengobierno.gob.mx/proteccion-de-datos-personales/" target="_blank" rel="noopener">
+            portal-transparencia.buengobierno.gob.mx
+          </a>
+          .
+        </p>
+
+        <h2>Fecha de la última actualización</h2>
+        <p>Este aviso de privacidad fue modificado el {ACTUALIZADO}.</p>
+      </main>
+      <Footer />
+      <CookieBanner />
+    </>
+  )
+}
