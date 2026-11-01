@@ -6,8 +6,12 @@ on:
   pull_request:
 
 jobs:
+  # The website, apps/web. Another app gets a job of its own next to this one.
   verify:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
     steps:
       - uses: actions/checkout@v7
 
@@ -56,4 +60,5 @@ jobs:
       # The same Dockerfile Dokploy builds, so a broken image fails the PR and
       # never reaches the staging branch.
       - name: Docker build
-        run: docker build --target runtime -t perfect-genlabs:ci .
+        working-directory: .
+        run: docker build -f apps/web/Dockerfile --target runtime -t perfect-genlabs:ci .

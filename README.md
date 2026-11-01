@@ -1,80 +1,37 @@
 # Perfect Genlabs
 
-Website for Perfect Genlabs, a Mexican brand of *suplementos alimenticios* (San Pedro Garza García, N. L.).
-Built with **[TanStack Start](https://tanstack.com/start)** (React, file-based routing, SSR via Nitro) and **plain CSS** (no Tailwind).
+Monorepo for Perfect Genlabs, a Mexican brand of *suplementos alimenticios*. A [pnpm workspace](https://pnpm.io/workspaces):
+every app lives in `apps/`, code two apps share goes in `packages/`, and one lockfile at the root covers them all.
 
-```bash
-pnpm install
-pnpm dev         # http://localhost:3000
-pnpm build       # production build → .output/
-pnpm typecheck
-pnpm check:copy  # copy-compliance check of a running server (default http://localhost:3000/)
-```
-
-### Copy compliance (`pnpm check:copy`)
-`scripts/revisar-copy.py` renders a page in headless Chrome (installed Google Chrome; override the path with `CHROME=…`) and
-scans its text, `alt`/`aria-label`/meta description and the strings in its JavaScript (drawers, cart and toast copy) for the
-claims the legal research forbids. It also checks the required items: the leyenda near every price, precautions, IVA, free
-shipping, address, phone (`tel:+528180124362`), WhatsApp number and privacy link. It exits 1 on any error; warnings are
-gray-zone wording to justify. Run it against a dev or preview server:
-
-```bash
-pnpm dev                                   # or: pnpm build && pnpm preview
-pnpm check:copy http://localhost:3000/     # report in .cumplimiento/
-```
-
-## Deploy
-Dokploy (project **Perfect Genlabs**) builds the `Dockerfile` and serves it behind Traefik with Let's Encrypt certificates.
-Each environment's app tracks a branch and redeploys on every push to it:
-
-| Branch | URL | How it moves |
-|---|---|---|
-| `main` | — | PRs merge here; CI (`ci.yml`) typechecks, runs the tests, builds and builds the image |
-| `staging` | https://staging.perfect-genlabs.com | Fast-forwarded to `main` once CI passes (`promote-staging.yml`) |
-| `production` | https://perfect-genlabs.com | Fast-forwarded to `staging` by hand: Actions → **Release staging to production** (`release.yml`) |
-
-Both promotions are fast-forward only: a commit pushed straight to `staging` or `production` makes the next promotion fail
-instead of being overwritten. Dashboards and account IDs for every outside service are in [`docs/tools.md`](docs/tools.md). To roll back, push the previous commit (recorded in the release run's summary) to `production`.
-
-```bash
-docker build -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs   # the image Dokploy runs
-```
-
-## Structure
 | Path | What |
 |---|---|
-| `src/routes/` | File-based routes (`__root.tsx` = document shell, `_tienda.tsx` = the store layout: mounts the cart, drawers and footer once, and its loader shuffles the product order; under it `_tienda/index.tsx` = home and `_tienda/$producto.tsx` = one page per product) |
-| `src/data/` | Single source of truth: `productos.ts` (label data, images), `negocio.ts` (price, shipping, contact), section copy |
-| `src/sections/` | Homepage sections in page order (Header, Tienda, Tablero, Etiqueta, Ingredientes, Preparar, Preguntas/Contacto, Footer); `Marco.tsx` = what every store page shares (cart state, drawers, footer); `producto/` = the product page |
-| `src/drawers/` | Cart and "Ver etiqueta" drawers, toast; `lector/` = the 3D label reader (three.js, loaded on first open) |
-| `src/state/` | Product order, cart (kept in sessionStorage), drawer/toast state |
-| `src/components/` | Shared pieces: product name (PGL Tina), buy button, leyenda, small tub, `ui.module.css` |
-| `public/botes/` | Tub renders: card stills, mini crops, turntable frames, label-reader textures and panels |
-| `scripts/revisar-copy.py` | Copy-compliance checker (`pnpm check:copy`) |
-| `scripts/imagen-compartir.py` | Rebuilds the link-preview image `public/brand/compartir.jpg` from the card renders |
-| `src/lib/seo.ts` | Canonical URL, Open Graph and the schema.org JSON-LD (Organization, WebSite, one Product per tub) |
-| `src/styles/tokens.css` | Design tokens: colours, fonts, leopard layers |
-| `src/styles/base.css` | Reset, base typography, the required legal notice (`.leyenda`) |
-| `*.module.css` | Component styles (CSS Modules), next to the component |
-| `public/fonts/` | PGL Tina, the product-name typeface |
-| `public/brand/` | Logo, leopard pattern and the link-preview image |
-| `docs/decisions.md` | What the design prototype decided, and why |
-| `docs/tools.md` | Outside tools and accounts (GA4, Search Console, Ads, Dokploy, Hostinger…) and what to check in each |
-| `docs/mexico-suplementos-publicidad.md` | Legal research that governs all copy |
-| `docs/productos.md` | Label data for the four products |
-
-## Styling rules
-- Plain CSS only: global tokens and base in `src/styles/`, component styles in co-located `*.module.css`.
-- Use the tokens (`var(--y)`, `var(--font-name)`, …), not raw values.
-- PGL Tina (`--font-name`) is for product names only: `letter-spacing: 0`, size ≥ 20px.
-
-## Prototype
-The design exploration (every homepage round, the PGL Tina font work and the 7 bottle renderings) is kept, read-only, in
-[`prototype/`](prototype/README.md). The homepage above was ported from `prototype/round3/c.html`. The app ignores the folder
-(TypeScript, Vite, Nitro).
+| [`apps/web/`](apps/web/README.md) | The website and store, perfect-genlabs.com |
 
 ```bash
-pnpm prototype   # http://localhost:4321/
+pnpm install                                  # the whole workspace
+pnpm dev                                      # the website
+pnpm typecheck && pnpm test && pnpm build     # every app that has the script
+pnpm --filter @perfect-genlabs/web <script>   # one app's script; or run it inside the app's folder
 ```
 
-See `docs/decisions.md` for what it decided.
+## Adding an app
+1. `apps/<name>/` with a `package.json` named `@perfect-genlabs/<name>`, then `pnpm install` at the root.
+2. If it deploys: a `Dockerfile` built from the repo root (`docker build -f apps/<name>/Dockerfile .`) plus a
+   `Dockerfile.dockerignore` that lets in only the root workspace files and its own folder. `apps/web` has both.
+3. A job of its own in `.github/workflows/ci.yml`, with `working-directory: apps/<name>`.
+4. One Dokploy app per environment in project **Perfect Genlabs**, tracking the branches below, with watch paths
+   `apps/<name>/**` and the root `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`.
+
+## Deploy
+Dokploy builds each app's `Dockerfile`. Each environment's app tracks a branch and redeploys on every push to it that
+touches its watch paths:
+
+| Branch | How it moves |
+|---|---|
+| `main` | PRs merge here; CI (`ci.yml`) typechecks, tests and builds each app and its image |
+| `staging` | Fast-forwarded to `main` once CI passes (`promote-staging.yml`) |
+| `production` | Fast-forwarded to `staging` by hand: Actions → **Release staging to production** (`release.yml`) |
+
+The branches are the repo's, so a release ships every app that changed since the last one. Both promotions are
+fast-forward only: a commit pushed straight to `staging` or `production` makes the next promotion fail instead of being
+overwritten. To roll back, push the previous commit (recorded in the release run's summary) to `production`.

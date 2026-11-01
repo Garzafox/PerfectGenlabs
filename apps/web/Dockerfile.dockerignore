@@ -1,0 +1,23 @@
+# The build context is the repo root (see the Dockerfile). Only the workspace
+# files and this app go in, so a change in another app never busts this cache.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/web
+
+apps/web/node_modules
+apps/web/.env
+apps/web/.env.*
+!apps/web/.env.example
+apps/web/.output
+apps/web/.nitro
+apps/web/.tanstack
+apps/web/.cumplimiento
+apps/web/dist
+apps/web/**/*.local
+apps/web/docs
+apps/web/prototype
+apps/web/scripts
+apps/web/README.md
+apps/web/CONTEXT.md
