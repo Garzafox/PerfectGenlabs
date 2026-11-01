@@ -1,21 +1,28 @@
 # syntax=docker/dockerfile:1
 
+# Built from the repo root so the workspace's lockfile is in the context:
+#   docker build -f apps/web/Dockerfile .
+# Dockerfile.dockerignore next to this file keeps the other apps out of it.
+
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
 FROM node:24-alpine AS build
 WORKDIR /app
 
-# pnpm, pinned to the `packageManager` field in package.json so the image and
-# the developer machine resolve the lockfile with the same version.
+# pnpm, pinned to the `packageManager` field in the root package.json so the
+# image and the developer machine resolve the lockfile with the same version.
 RUN corepack enable && corepack prepare pnpm@10.25.0 --activate
 
 # Dependencies before the code, for the layer cache: changing a .tsx does not
 # reinstall node_modules. The lockfile rules: never a bare `pnpm install`.
+# --filter installs this app's dependencies only, not the whole workspace's.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY apps/web/package.json apps/web/
+RUN pnpm install --frozen-lockfile --filter @perfect-genlabs/web
 
-COPY . .
+COPY apps/web apps/web
+WORKDIR /app/apps/web
 RUN pnpm run build
 
 # ---------------------------------------------------------------------------
@@ -28,7 +35,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-COPY --from=build --chown=node:node /app/.output ./.output
+COPY --from=build --chown=node:node /app/apps/web/.output ./.output
 
 # Every build's hashed /assets/ outlive the deploy that shipped them, for Clarity replays (src/server/archivo.ts). Mount a
 # persistent volume here; a named volume takes this folder's node ownership the first time.
