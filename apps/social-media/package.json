@@ -1,0 +1,11 @@
+{
+  "name": "@perfect-genlabs/social-media",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "open:instagram": "node scripts/open-instagram.mjs"
+  },
+  "devDependencies": {
+    "patchright": "^1.64.2"
+  }
+}

@@ -19,3 +19,6 @@ __pycache__/
 
 # prototype: generated compliance reports
 apps/web/prototype/round3/_cumplimiento/_reportes/
+
+# social-media: the patchright Chrome profile (Instagram session)
+apps/social-media/.chrome-profile/

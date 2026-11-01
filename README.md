@@ -6,12 +6,30 @@ every app lives in `apps/`, code two apps share goes in `packages/`, and one loc
 | Path | What |
 |---|---|
 | [`apps/web/`](apps/web/README.md) | The website and store, perfect-genlabs.com |
+| [`apps/social-media/`](apps/social-media/README.md) | AI-generated Instagram creators; a viability test, no code or deploy yet |
 
 ```bash
 pnpm install                                  # the whole workspace
 pnpm dev                                      # the website
 pnpm typecheck && pnpm test && pnpm build     # every app that has the script
 pnpm --filter @perfect-genlabs/web <script>   # one app's script; or run it inside the app's folder
+```
+
+## Secrets
+[sops](https://github.com/getsops/sops) with one [age](https://age-encryption.org) key for every app, separate from other
+clients' keys ([`.sops.yaml`](.sops.yaml)). Encrypted files are committed and named `*.sops.env`, `*.sops.yaml` or
+`*.sops.json`; plain `.env` files stay gitignored.
+
+```bash
+sops apps/<name>/secrets.sops.env          # create or edit (opens $EDITOR, saves encrypted)
+sops decrypt apps/<name>/secrets.sops.env  # print the plain values
+```
+
+The private key is in `~/.config/sops/age/keys.txt` (the `perfect-genlabs` entry; `SOPS_AGE_KEY_FILE` points there). Its
+passphrase-encrypted backup, `perfect-genlabs-age-key.age`, is in Google Drive. To restore it on a new machine:
+
+```bash
+age -d perfect-genlabs-age-key.age >> ~/.config/sops/age/keys.txt
 ```
 
 ## Adding an app
