@@ -32,10 +32,11 @@ The server only receives mail. It does not send mail.
 | Port 25 | Open only because of the "Accept TCP 25" rule in the Hostinger VPS firewall `available-ports` |
 | Secrets | [`secrets.sops.env`](secrets.sops.env): `STALWART_API_KEY` (for scripts) and `STALWART_PASSWORD` (for the `inbox` mailbox) |
 
-Scripts read the inbox through the JMAP API with the API key. To check that the key works:
+Scripts read the inbox through the JMAP API with the API key. [`scripts/inbox.mjs`](scripts/inbox.mjs) shows the inbox:
 
 ```bash
-sops exec-env apps/social-media/secrets.sops.env 'curl -s -H "Authorization: Bearer $STALWART_API_KEY" https://mail.perfect-genlabs.com/jmap/session'
+pnpm --filter @perfect-genlabs/social-media inbox      # the 20 newest emails, numbered
+pnpm --filter @perfect-genlabs/social-media inbox 3    # the text of email number 3
 ```
 
 Things to know about the server:
