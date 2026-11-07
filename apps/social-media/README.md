@@ -19,6 +19,31 @@ any Meta app, API integration or deploy.
 - A persona sheet: face references, style, settings, voice.
 - A log per post: time spent, cost, reach, saves, shares, new followers.
 
+## Mail
+Each persona uses its own address at `creators.perfect-genlabs.com`, for example `ana@creators.perfect-genlabs.com`.
+You do not create these addresses. A catch-all sends all of them to one mailbox, `inbox@creators.perfect-genlabs.com`.
+The server only receives mail. It does not send mail.
+
+| Part | Where |
+|---|---|
+| Server | [Stalwart](https://stalw.art) 1.0.1, Dokploy project **Perfect Genlabs** → `production` → compose service `mail` |
+| Admin panel | https://mail.perfect-genlabs.com/admin/ (account `admin@creators.perfect-genlabs.com`) |
+| DNS (Hostinger) | A `mail` → `2.24.208.169`; MX `creators` → `mail.perfect-genlabs.com`, priority 10 |
+| Port 25 | Open only because of the "Accept TCP 25" rule in the Hostinger VPS firewall `available-ports` |
+| Secrets | [`secrets.sops.env`](secrets.sops.env): `STALWART_API_KEY` (for scripts) and `STALWART_PASSWORD` (for the `inbox` mailbox) |
+
+Scripts read the inbox through the JMAP API with the API key. To check that the key works:
+
+```bash
+sops exec-env apps/social-media/secrets.sops.env 'curl -s -H "Authorization: Bearer $STALWART_API_KEY" https://mail.perfect-genlabs.com/jmap/session'
+```
+
+Things to know about the server:
+- Traefik ends HTTPS, so the compose file sets `STALWART_PUBLIC_URL` and `STALWART_HOSTNAME`. Without them, the admin sign-in fails.
+- After you change a domain setting, such as the catch-all, restart the service. Stalwart keeps domains in a cache.
+- A Dokploy deploy with an unchanged compose file does not restart the container. Use stop and start.
+- An account makes its own API keys: sign in as that account and open **Account**. The admin cannot set them.
+
 ## Rules either way
 - Meta labels photorealistic AI content ("AI info"); disclose rather than hide it.
 - Personas never like, comment on or follow each other to inflate numbers (coordinated inauthentic behaviour).
