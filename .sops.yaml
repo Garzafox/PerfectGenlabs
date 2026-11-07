@@ -1,0 +1,6 @@
+# One age key for every app in this monorepo, separate from other clients' keys.
+# Private key: ~/.config/sops/age/keys.txt (SOPS_AGE_KEY_FILE); passphrase-encrypted backup in Google Drive.
+# Encrypted files are committed and named *.sops.env / *.sops.yaml / *.sops.json; plain .env files stay gitignored.
+creation_rules:
+  - path_regex: \.sops\.(env|ya?ml|json)$
+    age: age10cwp9yw8ffy65epk04paj6cjn87ypcnu3q572fue0krza3w2rcmsdd6xnw # perfect-genlabs
