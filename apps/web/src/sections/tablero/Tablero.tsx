@@ -18,8 +18,8 @@ export function Tablero() {
             </h2>
           </div>
           <p>
-            Lo que dice cada etiqueta, en una sola tabla. Pasa el cursor o usa las flechas: el panel explica qué significa cada dato
-            y cómo aparece impreso en el bote.
+            Lo que dice cada etiqueta, en una sola tabla. Pasa el cursor o usa las flechas: el panel explica qué significa cada dato y cómo
+            aparece impreso en el bote.
           </p>
         </div>
         <Board />

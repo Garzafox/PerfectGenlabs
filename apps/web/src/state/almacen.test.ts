@@ -32,7 +32,12 @@ describe('almacen del carrito', () => {
   })
 
   it('restores the stored lines once, without writing them back', () => {
-    const { a, s, alCambiar } = almacen(sesion([{ id: 'colageno', cantidad: 2 }, { id: 'creatina', cantidad: 1 }]))
+    const { a, s, alCambiar } = almacen(
+      sesion([
+        { id: 'colageno', cantidad: 2 },
+        { id: 'creatina', cantidad: 1 },
+      ]),
+    )
     const oyente = vi.fn()
     a.suscribir(oyente)
     a.restaurar()

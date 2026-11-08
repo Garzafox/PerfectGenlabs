@@ -27,9 +27,7 @@ const IDS = PRODUCTOS.map((p) => p.id)
 const SIN_LINEAS: readonly Linea[] = []
 
 export function CarritoProvider({ children }: { children: ReactNode }) {
-  const [almacen] = useState(() =>
-    crearAlmacen({ ids: IDS, almacenamiento: () => sessionStorage, alCambiar: alCambiarCarrito }),
-  )
+  const [almacen] = useState(() => crearAlmacen({ ids: IDS, almacenamiento: () => sessionStorage, alCambiar: alCambiarCarrito }))
   const lineas = useSyncExternalStore(almacen.suscribir, almacen.lineas, () => SIN_LINEAS)
   useEffect(() => almacen.restaurar(), [almacen])
 

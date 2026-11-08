@@ -286,7 +286,7 @@ export function crearCamara(o: OpcionesCamara) {
       const w = wpp(C.zoom)
       const dYaw = ((-dx * w) / LR) * (C.zoom < 1.2 ? 1.15 : 1)
       C.yaw += dYaw
-      C.vx = C.vx * 0.6 + ((dYaw / ms) * 1000) * 0.4
+      C.vx = C.vx * 0.6 + (dYaw / ms) * 1000 * 0.4
       if (cerca(C.zoom)) {
         C.panT += dy * w
         C.pan = C.panT

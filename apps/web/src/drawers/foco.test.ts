@@ -114,7 +114,11 @@ describe('atraparFoco', () => {
   it('focuses the first control once the drawer starts sliding in', () => {
     const x = boton('×')
     const { d } = cajon([x])
-    atraparFoco(d, () => x, () => {})
+    atraparFoco(
+      d,
+      () => x,
+      () => {},
+    )
     expect(x.focus).not.toHaveBeenCalled()
     vi.advanceTimersByTime(30)
     expect(x.focus).toHaveBeenCalled()
@@ -138,7 +142,11 @@ describe('atraparFoco', () => {
   it('moves focus to the first button when the focused control disappears', () => {
     const [x, menos] = [boton('×'), boton('Menos')]
     const { d, doc, enfocar, mutar } = cajon([x, menos])
-    atraparFoco(d, () => x, () => {})
+    atraparFoco(
+      d,
+      () => x,
+      () => {},
+    )
     enfocar(menos)
     mutar()
     expect(x.focus).not.toHaveBeenCalled()
@@ -151,7 +159,11 @@ describe('atraparFoco', () => {
   it('stops listening once cleaned up', () => {
     const x = boton('×')
     const { d, activo } = cajon([x])
-    const soltar = atraparFoco(d, () => x, () => {})
+    const soltar = atraparFoco(
+      d,
+      () => x,
+      () => {},
+    )
     soltar()
     vi.advanceTimersByTime(30)
     expect(x.focus).not.toHaveBeenCalled()
