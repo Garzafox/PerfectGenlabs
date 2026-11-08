@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "open:instagram": "node scripts/open-instagram.mjs",
-    "graph:spike": "node scripts/graph-api-spike.mjs"
+    "graph:spike": "node scripts/graph-api-spike.mjs",
+    "graph:connect": "node scripts/graph-connect.mjs"
   },
   "devDependencies": {
     "patchright": "^1.64.2"

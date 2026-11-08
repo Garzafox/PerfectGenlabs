@@ -232,7 +232,7 @@ If a format fails, record the exact API error. Then decide on a browser adapter 
 
 ## Checklist
 
-Time: about 30 minutes. A person must do all steps. Do not paste the token in chat or in a plain file.
+Time: about 30 minutes. A person does sections A to C and signs in at D. The scripts do the rest. Nobody copies a token.
 
 Before you start:
 
@@ -272,36 +272,52 @@ Before you start:
 
 Meta pages do not list the paths in this section. Check them on screen.
 
-### D. Generate the token
+### D. Connect the Channel with Instagram business login
 
-1. Open **Instagram > API setup with Instagram business login** in the app.
-2. In section 1 (**Generate access tokens**), find the Channel. Click **Add account** if it is not in the list.
-3. Click **Generate token** next to the Channel. Sign in to Instagram if asked.
-4. Accept the permissions. They must include `instagram_business_basic`,
-   `instagram_business_content_publish` and `instagram_business_manage_insights`.
-5. Copy the token. It lasts 60 days. [S3]
-6. Copy the Instagram user ID from the same page. It is the number next to the Channel.
-   If you cannot see it, run step E.3 and read `user_id` in the report.
+Decision on 2026-11-08: nobody copies a token by hand. The spike uses the same sign-in flow as the portal's
+"Connect Instagram" button. The script `graph:connect` runs it. [S7]
 
-### E. Store the secrets with sops and run the spike
+1. In the app, open **Instagram > API setup with Instagram login > 3. Set up Instagram business login >
+   Business login settings**.
+2. Add `http://localhost:8765/instagram/callback` to **OAuth redirect URIs**. Save.
+   If the dashboard does not accept an `http` URI, add `https://localhost:8765/instagram/callback`.
+   Then add `--redirect-uri https://localhost:8765/instagram/callback` to the command in step 3.
+3. In a terminal, in the repository root, run:
 
-1. In the repository root, run `sops apps/social-media/secrets.sops.env`. The editor opens.
-2. Add two lines. Keep the existing lines. Do not use quotes.
-
-   ```
-   INSTAGRAM_ACCESS_TOKEN=<the token>
-   INSTAGRAM_USER_ID=<the Instagram user ID>
+   ```bash
+   pnpm --filter @perfect-genlabs/social-media graph:connect
    ```
 
-3. Save and close the editor. Run the first check:
+4. The first time, the script asks for the Instagram app ID and the app secret.
+   They are on the same **Business login settings** page. The script stores them with sops. It does not show the secret.
+5. The browser opens the Instagram sign-in page. Sign in as the Channel. Accept the three permissions.
+6. The script catches the redirect. With the `https` URI, the browser shows an error page.
+   Copy the full address from the address bar and paste it in the terminal.
+7. The script exchanges the code for a 60-day token. It stores `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID` and
+   `INSTAGRAM_TOKEN_EXPIRES_AT` in `secrets.sops.env`. It prints no token.
+8. After 24 hours, test the refresh: `pnpm --filter @perfect-genlabs/social-media graph:connect -- --refresh`.
+
+Flow, from [S7]:
+
+1. `GET https://www.instagram.com/oauth/authorize` with `client_id` (the Instagram app ID), `redirect_uri`,
+   `response_type=code`, `scope`, `state`. Optional: `force_reauth`, `enable_fb_login=false`.
+2. The redirect has `code` and `state`. A `#_` at the end is not part of the code. The code is valid for 1 hour, for one use.
+3. `POST https://api.instagram.com/oauth/access_token` with `client_id`, `client_secret`,
+   `grant_type=authorization_code`, `redirect_uri`, `code`. The answer has `access_token` (1 hour), `user_id`, `permissions`.
+4. `GET https://graph.instagram.com/access_token?grant_type=ig_exchange_token` gives the 60-day token. Server only.
+5. The redirect URI must match one URI in the dashboard exactly. [S7] does not say whether `http://localhost` is allowed.
+
+### E. Run the spike
+
+1. Run the first check:
 
    ```bash
    sops exec-env apps/social-media/secrets.sops.env 'pnpm --filter @perfect-genlabs/social-media graph:spike -- --dry-run'
    ```
 
-4. Upload test media to a public URL. Use a JPEG for the image, a JPEG for each carousel item,
+2. Upload test media to a public URL. Use a JPEG for the image, a JPEG for each carousel item,
    an MP4 for the reel and a JPEG for the story. A URL that needs a login does not work.
-5. Run the full spike. This publishes real Posts to the Channel.
+3. Run the full spike. This publishes real Posts to the Channel.
 
    ```bash
    sops exec-env apps/social-media/secrets.sops.env 'pnpm --filter @perfect-genlabs/social-media graph:spike -- \
@@ -311,8 +327,8 @@ Meta pages do not list the paths in this section. Check them on screen.
      --story-url https://example.com/e.jpg'
    ```
 
-6. Send the printed report to the team. The report has no token in it.
-7. Delete the test Posts in the Instagram app if you do not want them.
+4. Send the printed report to the team. The report has no token in it.
+5. Delete the test Posts in the Instagram app if you do not want them.
 
 ## Sources
 
