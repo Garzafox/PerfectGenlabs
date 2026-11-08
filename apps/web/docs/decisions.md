@@ -4,6 +4,7 @@ The redesign was explored as a throwaway prototype. All variants, briefs, tools 
 [`prototype/`](../prototype/README.md), the primary source. Run `pnpm prototype` and open http://localhost:4321/.
 
 ## Verdict
+
 - **Homepage: round-3 C "Tablero"** (`prototype/round3/c.html`).
   - **Order:** Tienda (4 product cards) → Tablero (comparison table) → Etiqueta (how to read a label, desktop) → Ingredientes
     (glossary, desktop) → Cómo prepararlo → Preguntas + Contacto → compact footer.
@@ -21,6 +22,7 @@ The redesign was explored as a throwaway prototype. All variants, briefs, tools 
   - Price placeholder: $1,000 MXN per product, IVA incluido (`PRECIO` in `src/data/negocio.ts`).
 
 ## Product facts
+
 - All four tubs are physically identical: **10.5 cm × 9 cm**. The older, taller Electrolitos tub is being resized.
 - Lettering accents match the printed tubs:
   - Creatina: all white.
@@ -30,8 +32,10 @@ The redesign was explored as a throwaway prototype. All variants, briefs, tools 
 - Label content: [`productos.md`](productos.md).
 
 ## Copy & legal (non-negotiable)
-Products are *suplementos alimenticios*: describe composition, ingredients, preparation, storage, price and shipping, never effects
+
+Products are _suplementos alimenticios_: describe composition, ingredients, preparation, storage, price and shipping, never effects
 on the body. See [`mexico-suplementos-publicidad.md`](mexico-suplementos-publicidad.md).
+
 - **Leyenda under every price/CTA:** full size (≈16px), bold, uppercase, never fine print. It also appears in the cart on every
   device and in the footer. Use the `.leyenda` class.
 - **Address**, as printed on the labels: Porfirio Díaz No. 1000, Local 2, Centro, San Pedro Garza García, Nuevo León, C.P. 66230.
@@ -43,5 +47,6 @@ on the body. See [`mexico-suplementos-publicidad.md`](mexico-suplementos-publici
   on the homepage and every página de producto of a production build.
 
 ## Not chosen
+
 Round-3 A (Etiqueta) and B (Ingredientes); round 2; bottle variants A, C, D, F and G (G showed that the existing photos can't be used as
 product shots; a photo-shoot guide is in `prototype/botes/g/sesion-de-fotos.md`).

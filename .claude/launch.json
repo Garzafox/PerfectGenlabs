@@ -1,6 +1,11 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dev", "runtimeExecutable": "pnpm", "runtimeArgs": ["--dir", "apps/web", "exec", "vite", "dev", "--port", "3100", "--strictPort"], "port": 3100 }
+    {
+      "name": "dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "apps/web", "exec", "vite", "dev", "--port", "3100", "--strictPort"],
+      "port": 3100
+    }
   ]
 }

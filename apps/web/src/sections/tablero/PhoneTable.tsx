@@ -30,11 +30,7 @@ export function PhoneTable() {
               </th>
               {orden.map((p) => (
                 <th scope="col" key={p.id}>
-                  <button
-                    type="button"
-                    className={s.prod}
-                    onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}
-                  >
+                  <button type="button" className={s.prod} onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}>
                     <MiniTub id={p.id} className={s.mt} />
                     <b>{p.nombre.replace('Electrolitos', 'Electro­litos')}</b>
                     <i className={cx(p.saborRojo && s.red)}>{saborCorto(p)}</i>

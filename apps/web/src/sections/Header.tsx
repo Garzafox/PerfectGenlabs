@@ -50,7 +50,8 @@ export function Header() {
     if (navEl.scrollWidth > navEl.clientWidth + 2) {
       const l = on.offsetLeft - navEl.offsetLeft
       const r = l + on.offsetWidth
-      if (l < navEl.scrollLeft + 8 || r > navEl.scrollLeft + navEl.clientWidth - 8) navEl.scrollTo({ left: Math.max(0, l - 24), behavior: 'auto' })
+      if (l < navEl.scrollLeft + 8 || r > navEl.scrollLeft + navEl.clientWidth - 8)
+        navEl.scrollTo({ left: Math.max(0, l - 24), behavior: 'auto' })
     }
   }, [])
   useEffect(() => {

@@ -262,7 +262,22 @@ export const PRODUCTOS: readonly Producto[] = [
     tabla: {
       filas: zip(
         ['4.50 g', '0.00 g', '0.00 g', '0.00 mg', '5 g', '1 g', '300 mg', '50 mg', '15 mg', '15 mg', '2 mg', '1 000 µg', '300 µg', '10 µg'],
-        ['67.19 g', '0.00 g', '0.00 g', '0.00 mg', '77.4 g', '14.9 g', '4.5 g', '746.5 mg', '224 mg', '224 mg', '29.9 mg', '14.9 mg', '4.5 mg', '149.3 µg'],
+        [
+          '67.19 g',
+          '0.00 g',
+          '0.00 g',
+          '0.00 mg',
+          '77.4 g',
+          '14.9 g',
+          '4.5 g',
+          '746.5 mg',
+          '224 mg',
+          '224 mg',
+          '29.9 mg',
+          '14.9 mg',
+          '4.5 mg',
+          '149.3 µg',
+        ],
       ),
       separador: 5,
     },
@@ -287,8 +302,38 @@ export const PRODUCTOS: readonly Producto[] = [
     nota: 'Sabor Berry, endulzado con stevia y sucralosa. Lleva lecitina de soya y colorantes (rojo 6, rojo 5 y amarillo 5).',
     tabla: {
       filas: zip(
-        ['4.50 g', '0.00 g', '1.20 g', '10.55 mg', '5 g', '1 g', '300 mg', '50 mg', '15 mg', '15 mg', '2 mg', '1 000 µg', '300 µg', '10 µg'],
-        ['45.00 g', '0.00 g', '12.00 g', '105.50 mg', '50 g', '10 g', '3 g', '500 mg', '150 mg', '150 mg', '20 mg', '10 mg', '3 mg', '100 µg'],
+        [
+          '4.50 g',
+          '0.00 g',
+          '1.20 g',
+          '10.55 mg',
+          '5 g',
+          '1 g',
+          '300 mg',
+          '50 mg',
+          '15 mg',
+          '15 mg',
+          '2 mg',
+          '1 000 µg',
+          '300 µg',
+          '10 µg',
+        ],
+        [
+          '45.00 g',
+          '0.00 g',
+          '12.00 g',
+          '105.50 mg',
+          '50 g',
+          '10 g',
+          '3 g',
+          '500 mg',
+          '150 mg',
+          '150 mg',
+          '20 mg',
+          '10 mg',
+          '3 mg',
+          '100 µg',
+        ],
       ),
       separador: 5,
     },
@@ -312,9 +357,10 @@ export const PRODUCTOS: readonly Producto[] = [
 export const notaPreparar = (p: Producto): Advertencia & { aviso: boolean } =>
   p.advertencia ? { ...p.advertencia, aviso: true } : { titulo: 'Ten en cuenta', texto: p.nota, aviso: false }
 
-export const PRODUCTO: Readonly<Record<ProductoId, Producto>> = Object.fromEntries(
-  PRODUCTOS.map((p) => [p.id, p]),
-) as Record<ProductoId, Producto>
+export const PRODUCTO: Readonly<Record<ProductoId, Producto>> = Object.fromEntries(PRODUCTOS.map((p) => [p.id, p])) as Record<
+  ProductoId,
+  Producto
+>
 
 /** What else the facility processes (allergen statement). */
 const PROCESA = 'ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo'

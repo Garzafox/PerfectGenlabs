@@ -21,7 +21,7 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       /* the pages set their own title, so this one only shows on the 404 (the router marks the match that renders it) */
-      { title: matches.some((m) => m._notFound) ?'Página no encontrada · Perfect Genlabs' : 'Perfect Genlabs · Suplementos alimenticios' },
+      { title: matches.some((m) => m._notFound) ? 'Página no encontrada · Perfect Genlabs' : 'Perfect Genlabs · Suplementos alimenticios' },
       { name: 'theme-color', content: '#0a0a09' },
     ],
     links: [

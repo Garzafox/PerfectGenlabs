@@ -90,8 +90,7 @@ export function PaginaProducto({ id }: { id: ProductoId }) {
               <a href={waLink(MENSAJE_PREGUNTA)} target="_blank" rel="noopener">
                 WhatsApp
               </a>
-              , llama al <a href={TEL_HREF}>{TELEFONO}</a> o escribe a <a href={`mailto:${CORREO}`}>{CORREO}</a>. Estamos en{' '}
-              {DOMICILIO}.
+              , llama al <a href={TEL_HREF}>{TELEFONO}</a> o escribe a <a href={`mailto:${CORREO}`}>{CORREO}</a>. Estamos en {DOMICILIO}.
             </p>
           </section>
           <section className={s.seccion} aria-labelledby="h-otros">

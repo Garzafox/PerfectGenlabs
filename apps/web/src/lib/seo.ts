@@ -100,7 +100,6 @@ const envioUnBote = (p: Producto) => ({
   shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'MX' },
 })
 
-
 /** A product page's `head()`: its own title, description and preview image, and a graph with the Product (Google requires
     it to match what the page shows, so it comes from the same data) and the breadcrumb the page shows. */
 export function cabezaProducto(p: Producto) {

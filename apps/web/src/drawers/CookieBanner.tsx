@@ -46,10 +46,9 @@ function Banner({ reabierto }: { reabierto: boolean }) {
           <>Elige qué cookies aceptas; puedes cambiarlo cuando quieras. Más detalles en el {aviso}.</>
         ) : (
           <>
-            Usamos cookies de Google para medir las visitas al sitio y nuestros anuncios, y de Microsoft Clarity para ver cómo se
-            navega (mapas de calor y grabaciones de la sesión). No guardamos ninguna hasta que aceptes; mientras tanto, solo
-            enviamos a Google avisos de visita sin cookies ni identificadores, y contamos las visitas en nuestro propio
-            servidor, también sin cookies. Puedes{' '}
+            Usamos cookies de Google para medir las visitas al sitio y nuestros anuncios, y de Microsoft Clarity para ver cómo se navega
+            (mapas de calor y grabaciones de la sesión). No guardamos ninguna hasta que aceptes; mientras tanto, solo enviamos a Google
+            avisos de visita sin cookies ni identificadores, y contamos las visitas en nuestro propio servidor, también sin cookies. Puedes{' '}
             <button type="button" className={s.enlace} onClick={() => setDetalle(true)}>
               elegir cuáles
             </button>
