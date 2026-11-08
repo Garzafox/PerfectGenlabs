@@ -39,7 +39,7 @@ server function, fulfilled by a webhook server route.**
 
 ## Red flags (read before building)
 
-1. **Supplements policy.** Supplements are not on Stripe's *restricted* (pre-approval) list. They are on the *prohibited* list
+1. **Supplements policy.** Supplements are not on Stripe's _restricted_ (pre-approval) list. They are on the _prohibited_ list
    only when "not safe or make harmful claims". The exact wording is quoted in §6.2. Stripe's onboarding has a "Supplements Or
    Nutraceuticals" industry under "Regulated And Age-Restricted Products"
    ([industry groups](https://support.stripe.com/questions/setting-an-industry-group-when-creating-a-stripe-account)), so expect
@@ -89,19 +89,20 @@ redirected to"), `embedded_page` ("an embedded form on your website"), `form` ("
 Stripe "recommend[s] the Checkout Sessions API for most integrations" over Payment Intents. It calls the full page "Recomendado"
 and the embedded form "Vista previa pública" ([online payments](https://docs.stripe.com/payments/online-payments)).
 
-| | Hosted page (recommended) | Embedded page | Elements with Checkout Sessions |
-|---|---|---|---|
-| Buyer leaves the site | Yes, to `checkout.stripe.com` (or a custom domain) ([session object `url`](https://docs.stripe.com/api/checkout/sessions/object)) | No | No |
-| Client packages | None. The server redirects to `session.url` ([quickstart](https://docs.stripe.com/checkout/quickstart)) | `@stripe/stripe-js` + `@stripe/react-stripe-js` and a `client_secret` ([session object](https://docs.stripe.com/api/checkout/sessions/object)) | Same, plus building the form |
-| `success_url` / `cancel_url` | Yes | Not allowed. Uses `return_url` ([create](https://docs.stripe.com/api/checkout/sessions/create)) | Not allowed. Uses `return_url` |
-| `custom_text`, `custom_fields`, `submit_type` | Yes | Yes | Not allowed in `elements` ([create](https://docs.stripe.com/api/checkout/sessions/create)) |
-| OXXO | ✓ "Full page (Recommended)" | ✓ "Embedded form" | ✓ "Payment Element" ([OXXO](https://docs.stripe.com/payments/oxxo)) |
-| CSP to maintain | Only if we add a CSP; Checkout needs `checkout.stripe.com` ([security guide](https://docs.stripe.com/security/guide)) | Stripe.js directives (`js.stripe.com`, `*.js.stripe.com`, `hooks.stripe.com`…) | Same as embedded |
-| Look | Logo/colours from Dashboard branding ([quickstart](https://docs.stripe.com/checkout/quickstart)) | Same | Fully ours |
+|                                               | Hosted page (recommended)                                                                                                         | Embedded page                                                                                                                                  | Elements with Checkout Sessions                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Buyer leaves the site                         | Yes, to `checkout.stripe.com` (or a custom domain) ([session object `url`](https://docs.stripe.com/api/checkout/sessions/object)) | No                                                                                                                                             | No                                                                                         |
+| Client packages                               | None. The server redirects to `session.url` ([quickstart](https://docs.stripe.com/checkout/quickstart))                           | `@stripe/stripe-js` + `@stripe/react-stripe-js` and a `client_secret` ([session object](https://docs.stripe.com/api/checkout/sessions/object)) | Same, plus building the form                                                               |
+| `success_url` / `cancel_url`                  | Yes                                                                                                                               | Not allowed. Uses `return_url` ([create](https://docs.stripe.com/api/checkout/sessions/create))                                                | Not allowed. Uses `return_url`                                                             |
+| `custom_text`, `custom_fields`, `submit_type` | Yes                                                                                                                               | Yes                                                                                                                                            | Not allowed in `elements` ([create](https://docs.stripe.com/api/checkout/sessions/create)) |
+| OXXO                                          | ✓ "Full page (Recommended)"                                                                                                       | ✓ "Embedded form"                                                                                                                              | ✓ "Payment Element" ([OXXO](https://docs.stripe.com/payments/oxxo))                        |
+| CSP to maintain                               | Only if we add a CSP; Checkout needs `checkout.stripe.com` ([security guide](https://docs.stripe.com/security/guide))             | Stripe.js directives (`js.stripe.com`, `*.js.stripe.com`, `hooks.stripe.com`…)                                                                 | Same as embedded                                                                           |
+| Look                                          | Logo/colours from Dashboard branding ([quickstart](https://docs.stripe.com/checkout/quickstart))                                  | Same                                                                                                                                           | Fully ours                                                                                 |
 
 **Why hosted for this store.** There are 4 products and one price, and the site is in Spanish with a fixed visual identity. The
 work that matters here is payments that settle later (OXXO, SPEI), so what we need is the least code and the smallest compliance
 surface, not a custom form. Hosted Checkout:
+
 - needs one server call and a redirect;
 - keeps card data off our pages (SAQ A, §6.1);
 - shows OXXO vouchers and MSI plans without any extra UI. The installment option "solo aparece después de que el usuario
@@ -116,6 +117,7 @@ and `return_url` would change.
 ## 2. Mexico specifics
 
 ### 2.1 Availability and currency
+
 - Stripe lists **México** as a supported country with no "preview" tag ([stripe.com/global](https://stripe.com/global)).
 - MXN is a two-decimal currency, so `unit_amount` is in centavos: $1,000.00 → `100000`
   ([currencies](https://docs.stripe.com/currencies)). The minimum charge is **MXN 10** (same page).
@@ -126,12 +128,12 @@ and `return_url` would change.
 
 ### 2.2 Payment methods for an MX account
 
-| Method | Confirmation | Limits / notes | Fee (excl. IVA) |
-|---|---|---|---|
-| Cards (+ Apple Pay / Google Pay / Link) | Immediate | Standard | 3.6% + MXN 3.00 domestic cards ([MX pricing](https://stripe.com/mx/pricing)) |
-| **Meses sin intereses** | Immediate (bank carries the installments) | MX-issued consumer credit cards only. Default minimums: 3 m ≥ MXN 300, 6 m ≥ 600, 9 m ≥ 900, 12 m ≥ 1,200, 18 m ≥ 1,800, 24 m ≥ 2,400 ([MSI](https://docs.stripe.com/payments/mx-installments)) | +5% (3 m) … +22.5% (24 m) on top of the card fee (same page) |
-| **OXXO** | **Delayed**: "confirmation by the next business day" ([OXXO](https://docs.stripe.com/payments/oxxo)) | MXN 10 – 10,000. Voucher valid 1–7 days (default 5). **No refunds, no disputes** | 4% + MXN 3.00 ([MX local methods](https://stripe.com/mx/pricing/local-payment-methods)) |
-| **Bank transfer (SPEI)**, `customer_balance` | **Delayed** | Checkout needs a `customer` on the session to offer it. Over/under-payments sit in the customer's cash balance and are auto-returned after 75 days ([bank transfers](https://docs.stripe.com/payments/bank-transfers)) | MXN 7.00 + IVA per transaction ([MX local methods](https://stripe.com/mx/pricing/local-payment-methods)) |
+| Method                                       | Confirmation                                                                                         | Limits / notes                                                                                                                                                                                                         | Fee (excl. IVA)                                                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Cards (+ Apple Pay / Google Pay / Link)      | Immediate                                                                                            | Standard                                                                                                                                                                                                               | 3.6% + MXN 3.00 domestic cards ([MX pricing](https://stripe.com/mx/pricing))                             |
+| **Meses sin intereses**                      | Immediate (bank carries the installments)                                                            | MX-issued consumer credit cards only. Default minimums: 3 m ≥ MXN 300, 6 m ≥ 600, 9 m ≥ 900, 12 m ≥ 1,200, 18 m ≥ 1,800, 24 m ≥ 2,400 ([MSI](https://docs.stripe.com/payments/mx-installments))                        | +5% (3 m) … +22.5% (24 m) on top of the card fee (same page)                                             |
+| **OXXO**                                     | **Delayed**: "confirmation by the next business day" ([OXXO](https://docs.stripe.com/payments/oxxo)) | MXN 10 – 10,000. Voucher valid 1–7 days (default 5). **No refunds, no disputes**                                                                                                                                       | 4% + MXN 3.00 ([MX local methods](https://stripe.com/mx/pricing/local-payment-methods))                  |
+| **Bank transfer (SPEI)**, `customer_balance` | **Delayed**                                                                                          | Checkout needs a `customer` on the session to offer it. Over/under-payments sit in the customer's cash balance and are auto-returned after 75 days ([bank transfers](https://docs.stripe.com/payments/bank-transfers)) | MXN 7.00 + IVA per transaction ([MX local methods](https://stripe.com/mx/pricing/local-payment-methods)) |
 
 Disputes on cards cost MXN 150.00 each ([MX pricing](https://stripe.com/mx/pricing)). All Stripe fees are quoted "excluyen el
 IVA" (same page).
@@ -147,6 +149,7 @@ removed `payment_method_types` from session-create params
 ([create](https://docs.stripe.com/api/checkout/sessions/create)).
 
 ### 2.3 How OXXO and transfers change the order flow
+
 From the OXXO Checkout guide ([source](https://docs.stripe.com/payments/oxxo/accept-a-payment?payment-ui=checkout)):
 
 1. The buyer picks OXXO and pays. Checkout redirects them to the Stripe-hosted voucher page (`hosted_voucher_url`, also on
@@ -174,15 +177,16 @@ Stripe's guidance: "Mantén siempre en tu servidor los datos confidenciales de t
 disponibilidad, para evitar que el cliente los manipule". Define the line items "ya sea mediante ID de precios predefinidos o de
 forma dinámica con `price_data`" ([Checkout quickstart](https://docs.stripe.com/checkout/quickstart)).
 
-| | `price_data` inline (recommended now) | Stripe Products + Prices |
-|---|---|---|
-| Source of truth | `src/data/negocio.ts` + `productos.ts`, the same data the page renders | Stripe Dashboard, so the repo must be kept in sync (or look prices up by `lookup_key`) |
-| Price change | Edit `PRECIO`, deploy | Change it in Stripe and in the repo (the site still renders prices from the repo) |
-| Dashboard reporting by product | Weaker (ad-hoc prices). Can pass `price_data.product` to attach to a pre-made Product ([tax behavior doc example](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior)) | Native |
-| Fits "single source of truth" in README | Yes | No |
+|                                         | `price_data` inline (recommended now)                                                                                                                                                  | Stripe Products + Prices                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Source of truth                         | `src/data/negocio.ts` + `productos.ts`, the same data the page renders                                                                                                                 | Stripe Dashboard, so the repo must be kept in sync (or look prices up by `lookup_key`) |
+| Price change                            | Edit `PRECIO`, deploy                                                                                                                                                                  | Change it in Stripe and in the repo (the site still renders prices from the repo)      |
+| Dashboard reporting by product          | Weaker (ad-hoc prices). Can pass `price_data.product` to attach to a pre-made Product ([tax behavior doc example](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior)) | Native                                                                                 |
+| Fits "single source of truth" in README | Yes                                                                                                                                                                                    | No                                                                                     |
 
 **Recommendation:** use `price_data` with `product_data.name` = `PRODUCTO[id].completo`, `currency: 'mxn'` and
 `unit_amount: PRECIO * 100`. The browser sends `[{ id, cantidad }]` only. The server:
+
 - rejects unknown `ProductoId`s and non-integer or out-of-range quantities (set a sane cap, and keep the total ≤ MXN 10,000 if
   OXXO must stay available);
 - recomputes everything from repo data;
@@ -199,6 +203,7 @@ keeps the price in the repo and the product in Stripe.
 ## 4. Server pieces in TanStack Start
 
 ### 4.1 Creating the session: a server function
+
 TanStack Start server functions are `createServerFn({ method: 'POST' })` with a validator and a handler. They "run on the server but
 can be invoked from client code". Server-only helpers go in `*.server.ts` files, which are imported only by server-function
 handlers ([server functions guide](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions);
@@ -231,10 +236,15 @@ export const crearCheckout = createServerFn({ method: 'POST' })
         price_data: { currency: 'mxn', unit_amount: l.precio * 100, product_data: { name: PRODUCTO[l.id].completo } },
       })),
       shipping_address_collection: { allowed_countries: ['MX'] },
-      shipping_options: [{ shipping_rate_data: {
-        type: 'fixed_amount', display_name: envio ? 'Envío' : 'Envío gratis',
-        fixed_amount: { amount: envio * 100, currency: 'mxn' },
-      } }],
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            display_name: envio ? 'Envío' : 'Envío gratis',
+            fixed_amount: { amount: envio * 100, currency: 'mxn' },
+          },
+        },
+      ],
       phone_number_collection: { enabled: true },
       payment_method_options: { oxxo: { expires_after_days: 3 } },
       metadata: { lineas: JSON.stringify(lineas) }, // for the webhook; Stripe line_items are also retrievable
@@ -250,6 +260,7 @@ answer with `303` to `session.url` ([quickstart](https://docs.stripe.com/checkou
 function and navigating on the client does the same thing.
 
 Notes:
+
 - **CSRF:** with no `src/start.ts`, TanStack Start applies a default CSRF middleware to server-function requests only
   (`filter: (ctx) => ctx.handlerType === 'serverFn'`) (`@tanstack/start-server-core` `createStartHandler.js`). That protects
   `crearCheckout`. If someone later adds a global `createCsrfMiddleware` without that filter, it **will 403 Stripe's webhook**:
@@ -264,6 +275,7 @@ Notes:
   ([create](https://docs.stripe.com/api/checkout/sessions/create)).
 
 ### 4.2 The webhook: a server route, raw body
+
 Server routes are `createFileRoute(path)({ server: { handlers: { POST: async ({ request }) => … } } })`. `request` is a standard
 Web `Request`, and the docs name `request.text()` as a way to read the body. There is no body-parsing middleware involved
 ([server routes guide](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes);
@@ -281,20 +293,33 @@ The TanStack handler has the same shape:
 // src/routes/api/stripe/webhook.ts
 import { createFileRoute } from '@tanstack/react-router'
 export const Route = createFileRoute('/api/stripe/webhook')({
-  server: { handlers: { POST: async ({ request }) => {
-    const { stripe } = await import('#/server/stripe.server')
-    let event
-    try {
-      event = stripe().webhooks.constructEvent(await request.text(), request.headers.get('stripe-signature') ?? '',
-        process.env.STRIPE_WEBHOOK_SECRET!)
-    } catch { return new Response('Bad signature', { status: 400 }) }
-    switch (event.type) {
-      case 'checkout.session.completed':
-      case 'checkout.session.async_payment_succeeded': await cumplirPedido(event.data.object.id); break
-      case 'checkout.session.async_payment_failed': await avisarPagoFallido(event.data.object.id); break
-    }
-    return new Response(null, { status: 200 })
-  } } },
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const { stripe } = await import('#/server/stripe.server')
+        let event
+        try {
+          event = stripe().webhooks.constructEvent(
+            await request.text(),
+            request.headers.get('stripe-signature') ?? '',
+            process.env.STRIPE_WEBHOOK_SECRET!,
+          )
+        } catch {
+          return new Response('Bad signature', { status: 400 })
+        }
+        switch (event.type) {
+          case 'checkout.session.completed':
+          case 'checkout.session.async_payment_succeeded':
+            await cumplirPedido(event.data.object.id)
+            break
+          case 'checkout.session.async_payment_failed':
+            await avisarPagoFallido(event.data.object.id)
+            break
+        }
+        return new Response(null, { status: 200 })
+      },
+    },
+  },
 })
 ```
 
@@ -303,6 +328,7 @@ It should, since it hands handlers a standard `Request`. The first task's accept
 passing verification.
 
 Webhook behaviour to design for ([webhooks](https://docs.stripe.com/webhooks)):
+
 - **Retries:** "durante un máximo de tres días con un retroceso exponencial en modo activo". Test mode retries three times over
   a few hours.
 - **Duplicates:** "Los puntos de conexión de webhooks ocasionalmente pueden recibir el mismo evento más de una vez". Record
@@ -317,6 +343,7 @@ Webhook behaviour to design for ([webhooks](https://docs.stripe.com/webhooks)):
   ([fulfillment](https://docs.stripe.com/checkout/fulfillment?payment-ui=stripe-hosted)).
 
 ### 4.3 Success and cancel pages
+
 - **`/pedido?session_id=…`**: a new route whose loader calls a server function. That function retrieves the session
   (`expand: ['line_items', 'payment_intent']`) and renders by `status` / `payment_status`:
   - `complete` + `paid` → confirmation;
@@ -326,9 +353,11 @@ Webhook behaviour to design for ([webhooks](https://docs.stripe.com/webhooks)):
   Stripe recommends calling the same fulfillment function from this page, because "webhooks can sometimes be delayed"
   ([fulfillment](https://docs.stripe.com/checkout/fulfillment?payment-ui=stripe-hosted)). The page shows prices, so it needs the
   `.leyenda` and has to pass `pnpm check:copy`.
+
 - **Cancel:** `cancel_url` back to `/`. See red flag 4 about the lost cart.
 
 ### 4.4 Environment variables and secrets
+
 - `STRIPE_SECRET_KEY` (`sk_test_…` / `sk_live_…`). Stripe recommends **restricted keys** wherever possible and a secrets vault
   rather than source code ([account setup](https://docs.stripe.com/get-started/account/activate)).
 - `STRIPE_WEBHOOK_SECRET` (`whsec_…`). It is different for the CLI and for the Dashboard endpoint: "Don't verify signatures on
@@ -342,6 +371,7 @@ Webhook behaviour to design for ([webhooks](https://docs.stripe.com/webhooks)):
   `.gitignore` already ignores `.env` and `.env.*` except `.env.example`.
 
 ### 4.5 Packages
+
 `stripe@23.0.0` (latest, 2026-10-01, Node ≥ 20) is the only package hosted Checkout needs. `@stripe/stripe-js@10.0.0` and
 `@stripe/react-stripe-js@7.0.0` are only for embedded/elements ([npm registry](https://registry.npmjs.org/)). The 23.0.0 release
 pins API version `2026-09-30.endive`
@@ -349,9 +379,10 @@ pins API version `2026-09-30.endive`
 list before copying older snippets ([CHANGELOG](https://github.com/stripe/stripe-node/blob/master/CHANGELOG.md)).
 
 ### 4.6 Deployment (webhooks need a public HTTPS server)
+
 - Registered webhook endpoints "deben ser URL HTTPS de acceso público" ([webhooks](https://docs.stripe.com/webhooks)). Payment
   pages need TLS 1.2+ ([security guide](https://docs.stripe.com/security/guide)).
-- The build is already a Node server (`node .output/server/index.mjs`, `.output/nitro.json`), so a Dokploy *application*
+- The build is already a Node server (`node .output/server/index.mjs`, `.output/nitro.json`), so a Dokploy _application_
   (Node/Nixpacks or a small Dockerfile) behind Dokploy's HTTPS fits. Create the project and wire env vars; Infisical is
   available if wanted.
 - Static or prerendered hosting would **not** work, because the session-creation function and the webhook need a server.
@@ -361,22 +392,24 @@ list before copying older snippets ([CHANGELOG](https://github.com/stripe/stripe
 ## 5. Fulfillment and data
 
 ### 5.1 Where orders live without a database
+
 Stripe's fulfillment function must "Gestionar correctamente las llamadas múltiples con la mismo ID de la Checkout Session" and
 "Registrar el estado de la gestión logística". It "might be called multiple times, possibly concurrently, for the same Checkout
 Session" ([fulfillment](https://docs.stripe.com/checkout/fulfillment?payment-ui=stripe-hosted)). A fully stateless webhook can't
 guarantee "once". Options:
 
-| Option | What it gives | Cost |
-|---|---|---|
-| **A. Stripe as the order book + manual shipping** | The owner ships from the Dashboard (payments list shows items, address, phone). Stripe calls manual fulfillment fine "for low volume or experimental ventures" (same page) | No code beyond the webhook, but no automatic owner alert or own confirmation email, and no dedupe |
-| **B. A + a tiny store for idempotency** (recommended) | One table `pedidos(session_id PK, estado, evento_ids, notificado_at)` in SQLite on a Dokploy volume, or a Dokploy Postgres (Dokploy offers postgres/mariadb/mysql/redis resources per its project schema). The webhook inserts on `session_id`, and a conflict means already handled. The owner gets one email/WhatsApp per paid order | Small; first persistent state in the app |
-| C. Full order DB | Order history, stock, CFDI linkage | Not needed for 4 SKUs yet |
+| Option                                                | What it gives                                                                                                                                                                                                                                                                                                                          | Cost                                                                                              |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **A. Stripe as the order book + manual shipping**     | The owner ships from the Dashboard (payments list shows items, address, phone). Stripe calls manual fulfillment fine "for low volume or experimental ventures" (same page)                                                                                                                                                             | No code beyond the webhook, but no automatic owner alert or own confirmation email, and no dedupe |
+| **B. A + a tiny store for idempotency** (recommended) | One table `pedidos(session_id PK, estado, evento_ids, notificado_at)` in SQLite on a Dokploy volume, or a Dokploy Postgres (Dokploy offers postgres/mariadb/mysql/redis resources per its project schema). The webhook inserts on `session_id`, and a conflict means already handled. The owner gets one email/WhatsApp per paid order | Small; first persistent state in the app                                                          |
+| C. Full order DB                                      | Order history, stock, CFDI linkage                                                                                                                                                                                                                                                                                                     | Not needed for 4 SKUs yet                                                                         |
 
 Customer data collected by Checkout (email, name, phone, shipping address) stays in Stripe under `customer_details` /
 `collected_information` ([session object](https://docs.stripe.com/api/checkout/sessions/object)). Option B only needs to store
-IDs and status. Storing addresses ourselves extends the *aviso de privacidad* and LFPC 76 Bis-I/II duties (§6.3).
+IDs and status. Storing addresses ourselves extends the _aviso de privacidad_ and LFPC 76 Bis-I/II duties (§6.3).
 
 ### 5.2 Order confirmation emails
+
 - **Stripe receipts:** turn on "Pagos correctos" in Dashboard → Correos electrónicos de clientes. Receipts are sent only when the
   payment succeeds ([receipts](https://docs.stripe.com/receipts)), so an OXXO buyer gets one after paying at the store.
   - Receipts must show legal name, support address, support email and privacy-policy URL (same page). These are the same data as
@@ -389,6 +422,7 @@ IDs and status. Storing addresses ourselves extends the *aviso de privacidad* an
 - **Own email** ("recibimos tu pedido / tu pedido va en camino") requires an email provider. Not researched here (Open question 3).
 
 ### 5.3 Shipping
+
 - `shipping_address_collection.allowed_countries: ['MX']`. Up to 5 `shipping_options`, created inline with `shipping_rate_data`
   ([create](https://docs.stripe.com/api/checkout/sessions/create); [shipping](https://docs.stripe.com/payments/during-payment/charge-shipping?payment-ui=stripe-hosted)).
 - "Las tarifas de envío solo admiten valores de monto fijo para todo el pedido. No puedes ajustar la tarifa de envío en función
@@ -401,6 +435,7 @@ IDs and status. Storing addresses ourselves extends the *aviso de privacidad* an
   ([create](https://docs.stripe.com/api/checkout/sessions/create)).
 
 ### 5.4 IVA
+
 - IVA is 16% (LIVA Art. 1o, [LIVA](https://www.diputados.gob.mx/LeyesBiblio/pdf/LIVA.pdf), última reforma DOF 12-11-2021).
   Supplements **do not** get the 0% food rate. SAT criterion **11/IVA/N**: "para efectos de los artículos 2o.-A, fracción I,
   inciso b) y 25, fracción III de la Ley del IVA, los suplementos alimenticios no se consideran como productos destinados a la
@@ -418,12 +453,14 @@ IDs and status. Storing addresses ourselves extends the *aviso de privacidad* an
   setting "can't change … after it's been set" ([tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior)).
 
 ### 5.5 Refunds and returns
+
 - Cards and MSI: full and partial refunds are supported ([MSI](https://docs.stripe.com/payments/mx-installments)).
 - SPEI: refunds go to the customer's bank account. Stripe emails them for bank details if needed
   ([bank transfers](https://docs.stripe.com/payments/bank-transfers)).
 - **OXXO:** no refunds through Stripe ([OXXO](https://docs.stripe.com/payments/oxxo)).
 
 ### 5.6 CFDI / factura
+
 - Anyone whose tax law requires a comprobante must issue it as a CFDI through SAT's system. Buyers "deberán solicitar el
   comprobante fiscal digital por Internet respectivo" (CFF Art. 29, [CFF](https://www.diputados.gob.mx/LeyesBiblio/pdf/CFF.pdf),
   última reforma DOF 09-04-2026).
@@ -434,13 +471,14 @@ IDs and status. Storing addresses ourselves extends the *aviso de privacidad* an
   None of the Stripe receipt, invoice or tax pages describe issuing CFDI to your customers.
 - **So Perfect Genlabs needs a PAC / invoicing service:**
   - a CFDI 4.0 for each buyer who asks for a factura;
-  - a periodic *factura global* for the rest.
+  - a periodic _factura global_ for the rest.
 
   A Stripe App Marketplace listing for **Facturapi** exists ([marketplace](https://marketplace.stripe.com/apps/facturapi)). I
   could not read its contents (the page didn't render), so treat it as a lead, not a recommendation.
+
 - **Collecting factura data:**
   - Checkout's `tax_id_collection` supports `mx_rfc`, but it collects "business tax IDs only", checks only the format
-    ([tax IDs](https://docs.stripe.com/tax/checkout/tax-ids)), and gathers no *régimen fiscal*, *uso CFDI* or fiscal *C.P.*
+    ([tax IDs](https://docs.stripe.com/tax/checkout/tax-ids)), and gathers no _régimen fiscal_, _uso CFDI_ or fiscal _C.P._
   - `custom_fields` allows only 3 fields ([create](https://docs.stripe.com/api/checkout/sessions/create)).
   - Most practical: a "¿Necesitas factura?" link on the success page and in the confirmation email, leading to the PAC's
     self-invoicing portal or a short form.
@@ -450,12 +488,14 @@ IDs and status. Storing addresses ourselves extends the *aviso de privacidad* an
 ## 6. Compliance
 
 ### 6.1 PCI
+
 With Checkout or Elements the merchant fills **SAQ A**, because card fields live "dentro de un iframe cargado desde el dominio de
 Stripe (no el tuyo)" ([Stripe PCI guide](https://stripe.com/guides/pci-compliance)). Merchants must still "dar fe de ello
 anualmente". Requirements are listed in Dashboard → compliance documents
 ([security guide](https://docs.stripe.com/security/guide)).
 
 ### 6.2 Selling supplements on Stripe: exact policy text
+
 The definitive Mexican version of the list is the Spanish one ("the definitive version of this page is the one in Spanish") at
 [stripe.com/mx/legal/restricted-businesses](https://stripe.com/mx/legal/restricted-businesses). stripe.com/legal/restricted-businesses
 redirects there from Mexico. Read 2026-10-03:
@@ -479,15 +519,17 @@ redirects there from Mexico. Read 2026-10-03:
   unavailable.
 
 **What this means here:**
+
 - Creatina, electrolitos + taurina and colágeno are a supported category as long as the products are lawful and the marketing
   makes no unsafe or misleading health claims. The bar is the same as `docs/mexico-suplementos-publicidad.md`: no effect, cure,
-  performance or body-change claims; leyendas; COFEPRIS *aviso de funcionamiento* and advertising permit.
+  performance or body-change claims; leyendas; COFEPRIS _aviso de funcionamiento_ and advertising permit.
 - Expect review at activation. Have the COFEPRIS paperwork, the label PDFs and the live site ready.
 - Product names sent to Checkout must be the plain names (`PRODUCTO[id].completo`), with no claims.
 - Checkout's `custom_text` can put the leyenda near the pay button ([create](https://docs.stripe.com/api/checkout/sessions/create)).
   That keeps the "leyenda under every price/CTA" rule from `docs/decisions.md`. The character limit was not checked.
 
 ### 6.3 PROFECO / LFPC for online sales
+
 All quotes from [LFPC](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf), última reforma DOF 12-12-2025. Several are also in
 `docs/mexico-suplementos-publicidad.md` §10.
 
@@ -497,21 +539,23 @@ All quotes from [LFPC](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf), �
   - Add terms of sale, shipping times and a returns/refunds page, linked from the cart and the Checkout page (Dashboard public
     details / `custom_text`).
 - **Data:** keep buyer data confidential and secure, and explain the security measures beforehand (76 Bis-I, II). Mention Stripe as
-  the payment processor in the *aviso de privacidad*.
+  the payment processor in the _aviso de privacidad_.
 - **Respect quantity/quality chosen** (76 Bis-VI). This is another reason not to upsell inside Checkout.
 - **Total price incl. taxes** shown "de forma notoria y visible" (Art. 7 Bis). Prices "in pesos", info in Spanish (Art. 34, per the
   legal doc).
-- **Distance sales (Arts. 51–56):** online sales are arguably *ventas "mediatas o indirectas"* (Art. 51). *That reading is mine,
-  not PROFECO's text.* If they are:
+- **Distance sales (Arts. 51–56):** online sales are arguably _ventas "mediatas o indirectas"_ (Art. 51). _That reading is mine,
+  not PROFECO's text._ If they are:
   - the provider must inform "el precio, fecha aproximada de entrega, costos de seguro y flete" beforehand;
   - the provider must allow "reclamaciones y devoluciones por medios similares a los utilizados para la venta" (Art. 53);
   - the buyer may revoke within **5 business days** of delivery "sin responsabilidad alguna", with the price refunded and
     "los costos de flete y seguro correrán a cargo del consumidor" (Art. 56).
-  The returns policy should cover this, including the OXXO manual-refund path.
+    The returns policy should cover this, including the OXXO manual-refund path.
 - The e-commerce NMX (NMX-COE-001-SCFI-2018, referenced by Art. 76 Bis 1) was **not read**, as in the legal doc.
 
 ### 6.4 Stripe's website requirements for activation
+
 The site must show the business name and goods, and be reachable without a password. "Before selling" it must also show:
+
 - customer-service contact;
 - "Return policy and process (if physical goods are sold)";
 - "Refund and dispute policy";
@@ -525,6 +569,7 @@ The returns/refund page is therefore a go-live blocker on two counts: Stripe and
 ## 7. Testing and go-live
 
 **Test mode**
+
 - **Local webhooks:** `stripe listen --forward-to localhost:3000/api/stripe/webhook` prints a `whsec_` for that session.
   `STRIPE_WEBHOOK_SECRET=$(stripe listen --print-secret)` wires it in ([fulfillment](https://docs.stripe.com/checkout/fulfillment?payment-ui=stripe-hosted);
   [quickstart](https://docs.stripe.com/checkout/quickstart)). With the CLI, Checkout redirects to `success_url` immediately (no 10 s
@@ -539,23 +584,25 @@ The returns/refund page is therefore a go-live blocker on two counts: Stripe and
   - `4242…`: no plans.
 - **OXXO** (by email on the Checkout form) ([OXXO Checkout guide](https://docs.stripe.com/payments/oxxo/accept-a-payment?payment-ui=checkout)):
 
-  | Email | Simulates |
-  |---|---|
-  | `any@test.com` | Voucher paid after 3 min |
-  | `succeed_immediately@…` | Voucher paid immediately |
-  | `expire_immediately@…` | Voucher expires immediately |
-  | `expire_with_delay@…` | Voucher expires after 3 min |
-  | `fill_never@…` | Fails after 1 business day + 2 calendar days |
+  | Email                   | Simulates                                    |
+  | ----------------------- | -------------------------------------------- |
+  | `any@test.com`          | Voucher paid after 3 min                     |
+  | `succeed_immediately@…` | Voucher paid immediately                     |
+  | `expire_immediately@…`  | Voucher expires immediately                  |
+  | `expire_with_delay@…`   | Voucher expires after 3 min                  |
+  | `fill_never@…`          | Fails after 1 business day + 2 calendar days |
 
   These test the pending → paid / failed paths, including `async_payment_succeeded` / `async_payment_failed`.
+
 - **Not checked:** the SPEI bank-transfer test simulation for MX.
 
 **Go-live checklist**
+
 1. Activate the account. Do KYC in Dashboard → onboarding ([account setup](https://docs.stripe.com/get-started/account/activate)).
    - Choose the business country carefully; it is permanent.
    - Pick industry "Supplements Or Nutraceuticals".
    - The exact Mexican KYC list (RFC, representative, CLABE…) is shown in the Dashboard and was not enumerated here.
-2. Upload the *Constancia de Situación Fiscal* so Stripe can issue CFDI for its fees
+2. Upload the _Constancia de Situación Fiscal_ so Stripe can issue CFDI for its fees
    ([Stripe fee invoices MX](https://support.stripe.com/questions/accessing-tax-invoices-on-stripe-fees-for-accounts-based-in-mexico)).
 3. Publish the returns/refund, terms and contact pages (§6.3–6.4).
 4. Enable cards, OXXO, MSI (choose plans/minimums) and, optionally, bank transfers in Dashboard → payment methods.
@@ -573,7 +620,7 @@ The returns/refund page is therefore a go-live blocker on two counts: Stripe and
 Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for the code only, not Stripe review or legal.
 
 1. **[S] Stripe account (test) and Dashboard setup.** Create the account, enable cards, OXXO and MSI in test mode, set branding and
-   `es-419`. Pick the "Supplements Or Nutraceuticals" industry. *Owner + dev.*
+   `es-419`. Pick the "Supplements Or Nutraceuticals" industry. _Owner + dev._
 2. **[S] Server scaffolding.**
    - Add `stripe@^23`.
    - Create `src/server/stripe.server.ts` (client factory reading env per request).
@@ -582,7 +629,7 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
 3. **[M] Webhook server route `src/routes/api/stripe/webhook.ts`.**
    - Verify the signature against `request.text()` and handle the three `checkout.session.*` events.
    - Return 2xx fast.
-   - *Acceptance:* `stripe listen` events verify, and a tampered body gets 400.
+   - _Acceptance:_ `stripe listen` events verify, and a tampered body gets 400.
 4. **[M] `crearCheckout` server function.**
    - Validate `[{id, cantidad}]` against `ProductoId`, with a quantity cap.
    - Build `price_data` line items from `negocio.ts` / `productos.ts`, plus the shipping option, all from `pedido()` in `src/data/pedido.ts`.
@@ -610,13 +657,13 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
    choose the provider) and, optionally, our own customer email.
 10. **[M] Legal pages.** Términos de venta, envíos and devoluciones/reembolsos, including the OXXO manual refund and the LFPC Art. 56
     5-day revocation. Update the aviso de privacidad to name Stripe. Link them from the cart, footer and Checkout `custom_text`.
-    *Owner/lawyer for content, dev for pages.*
+    _Owner/lawyer for content, dev for pages._
 11. **[M] Deploy to Dokploy.**
     - Create a project/app from this repo (Node server, `node .output/server/index.mjs`) with HTTPS on the domain.
     - Add env vars (via Infisical if wanted) and a volume if using SQLite.
     - Register the live webhook endpoint.
 12. **[L, outside the app] CFDI.** Choose a PAC or invoicing app. Set up the self-invoicing portal or form and the periodic factura
-    global. Optionally automate it from the webhook later. *Owner + accountant.*
+    global. Optionally automate it from the webhook later. _Owner + accountant._
 13. **[S] Test plan run.** Cards (success, 3DS, decline), MSI, the five OXXO scenarios, duplicate webhook delivery, the cancel
     path, mobile. Then the go-live checklist (§7).
 14. **[Later, optional]** Bank transfers (needs `customer` on the session), Stripe Products for reporting, embedded Checkout,
@@ -641,7 +688,7 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
    factura global issued?
 8. **Returns policy:** terms for unopened/opened tubs, who pays return shipping, and how OXXO buyers get refunds (SPEI to their
    CLABE?).
-9. **COFEPRIS status:** is the *aviso de funcionamiento* filed, and the advertising permit? Stripe's review and the "harmful
+9. **COFEPRIS status:** is the _aviso de funcionamiento_ filed, and the advertising permit? Stripe's review and the "harmful
    claims" clause make this relevant to the payments account, not just ads.
 10. **Legal entity on Stripe:** confirm the account is opened by **Perfect Genlabs de México S.A. de C.V.** (matching the RFC and
     CLABE), since the country can't change later.
@@ -672,6 +719,7 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
 ## Sources
 
 **Stripe (docs, API reference, legal, pricing, support)**
+
 - Online payments / integration choice: https://docs.stripe.com/payments/online-payments
 - Checkout quickstart (hosted): https://docs.stripe.com/checkout/quickstart
 - Create a Checkout Session (API): https://docs.stripe.com/api/checkout/sessions/create
@@ -706,6 +754,7 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
 - Global availability: https://stripe.com/global
 
 **Stripe packages**
+
 - stripe-node CHANGELOG (23.0.0, 2026-09-30): https://github.com/stripe/stripe-node/blob/master/CHANGELOG.md
 - stripe-node README (webhook signing, raw body): https://github.com/stripe/stripe-node/blob/master/README.md
 - stripe-node pinned API version: https://github.com/stripe/stripe-node/blob/master/src/apiVersion.ts
@@ -713,6 +762,7 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
 - npm: https://registry.npmjs.org/stripe/latest, https://registry.npmjs.org/@stripe/stripe-js/latest, https://registry.npmjs.org/@stripe/react-stripe-js/latest
 
 **TanStack Start**
+
 - Server routes: https://tanstack.com/start/latest/docs/framework/react/guide/server-routes (source: https://github.com/TanStack/router/blob/main/docs/start/framework/react/guide/server-routes.md)
 - Server functions: https://tanstack.com/start/latest/docs/framework/react/guide/server-functions (source: https://github.com/TanStack/router/blob/main/docs/start/framework/react/guide/server-functions.md)
 - Environment variables: https://github.com/TanStack/router/blob/main/docs/start/framework/react/guide/environment-variables.md
@@ -720,6 +770,7 @@ Ordered. Sizes: S ≈ ≤ ½ day, M ≈ 1–2 days, L ≈ 3+ days. Sizes are for
   `@tanstack+start-server-core@1.169.39/.../createStartHandler.js`
 
 **Mexican law**
+
 - Ley Federal de Protección al Consumidor (última reforma DOF 12-12-2025), Arts. 7 Bis, 51–56, 76 Bis: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf
 - Código Fiscal de la Federación (última reforma DOF 09-04-2026), Arts. 29, 29-A: https://www.diputados.gob.mx/LeyesBiblio/pdf/CFF.pdf
 - Ley del IVA (última reforma DOF 12-11-2021), Arts. 1o, 2o-A: https://www.diputados.gob.mx/LeyesBiblio/pdf/LIVA.pdf

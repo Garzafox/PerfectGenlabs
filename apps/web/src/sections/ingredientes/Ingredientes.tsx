@@ -96,8 +96,8 @@ export function Ingredientes() {
             </h2>
           </div>
           <p>
-            Toca un ingrediente: te decimos qué es, de qué fuente viene y cuánto trae cada bote. El orden en la lista de ingredientes va
-            de mayor a menor cantidad.
+            Toca un ingrediente: te decimos qué es, de qué fuente viene y cuánto trae cada bote. El orden en la lista de ingredientes va de
+            mayor a menor cantidad.
           </p>
         </div>
         <div className={cx(s.map, s.sel, filtro && s.pf)} ref={mapa}>

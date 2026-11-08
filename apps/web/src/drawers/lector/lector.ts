@@ -78,11 +78,22 @@ function bodyGeometry() {
     const a = -Math.PI / 2 + (i / 10) * (Math.PI / 2)
     p.push(new Vector2(M.R - M.baseCorner + Math.cos(a) * M.baseCorner, M.baseCorner + Math.sin(a) * M.baseCorner))
   }
-  p.push(new Vector2(M.R, M.shoulder - 0.05), new Vector2(M.R - 0.05, M.shoulder), new Vector2(M.ringR, M.shoulder), new Vector2(M.ringR, M.ringY1), new Vector2(0, M.ringY1))
+  p.push(
+    new Vector2(M.R, M.shoulder - 0.05),
+    new Vector2(M.R - 0.05, M.shoulder),
+    new Vector2(M.ringR, M.shoulder),
+    new Vector2(M.ringR, M.ringY1),
+    new Vector2(0, M.ringY1),
+  )
   return new LatheGeometry(p, 160, -Math.PI, Math.PI * 2)
 }
 function lidGeometry() {
-  const p = [new Vector2(M.ringR, M.ringY1), new Vector2(M.lidR - 0.03, M.ringY1), new Vector2(M.lidR, M.ringY1 + 0.04), new Vector2(M.lidR, M.lidTop - M.lidCorner)]
+  const p = [
+    new Vector2(M.ringR, M.ringY1),
+    new Vector2(M.lidR - 0.03, M.ringY1),
+    new Vector2(M.lidR, M.ringY1 + 0.04),
+    new Vector2(M.lidR, M.lidTop - M.lidCorner),
+  ]
   for (let i = 1; i <= 10; i++) {
     const a = (i / 10) * (Math.PI / 2)
     p.push(new Vector2(M.lidR - M.lidCorner + Math.cos(a) * M.lidCorner, M.lidTop - M.lidCorner + Math.sin(a) * M.lidCorner))
@@ -242,7 +253,9 @@ async function scaled(url: string, w: number): Promise<HTMLImageElement | HTMLCa
 /* ---------- shared look: studio environment built in code (dark room + softboxes, no HDR download) ---------- */
 function studioScene() {
   const s = new Scene()
-  s.add(new Mesh(new SphereGeometry(60, 32, 16), new MeshBasicMaterial({ color: new Color(0x2a2926).multiplyScalar(0.55), side: BackSide })))
+  s.add(
+    new Mesh(new SphereGeometry(60, 32, 16), new MeshBasicMaterial({ color: new Color(0x2a2926).multiplyScalar(0.55), side: BackSide })),
+  )
   const box = (w: number, hh: number, pos: [number, number, number], k: number, col = 0xfffaf0) => {
     const m = new Mesh(new PlaneGeometry(w, hh), new MeshBasicMaterial({ color: new Color(col).multiplyScalar(k), side: DoubleSide }))
     m.position.set(...pos)
@@ -253,7 +266,10 @@ function studioScene() {
   box(9, 46, [-34, 6, 16], 3.4)
   box(7, 40, [33, 4, -4], 2.0, 0xf4f7ff)
   box(30, 9, [-6, 12, 44], 1.6)
-  const fl = new Mesh(new PlaneGeometry(120, 120), new MeshBasicMaterial({ color: new Color(0xd9d6cc).multiplyScalar(0.35), side: DoubleSide }))
+  const fl = new Mesh(
+    new PlaneGeometry(120, 120),
+    new MeshBasicMaterial({ color: new Color(0xd9d6cc).multiplyScalar(0.35), side: DoubleSide }),
+  )
   fl.rotation.x = -Math.PI / 2
   fl.position.y = -18
   s.add(fl)
@@ -283,7 +299,17 @@ function shadowTexture() {
   c.width = c.height = n
   const x = c.getContext('2d')!
   const g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2)
-  for (const [o, a] of [[0, 0.62], [0.56, 0.6], [0.6, 0.5], [0.64, 0.3], [0.7, 0.17], [0.8, 0.07], [0.9, 0.02], [1, 0]]) g.addColorStop(o, `rgba(0,0,0,${a})`)
+  for (const [o, a] of [
+    [0, 0.62],
+    [0.56, 0.6],
+    [0.6, 0.5],
+    [0.64, 0.3],
+    [0.7, 0.17],
+    [0.8, 0.07],
+    [0.9, 0.02],
+    [1, 0],
+  ])
+    g.addColorStop(o, `rgba(0,0,0,${a})`)
   x.fillStyle = g
   x.fillRect(0, 0, n, n)
   const t = new CanvasTexture(c)
@@ -342,7 +368,11 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   pm.dispose()
   soltarMallas(studio)
   scene.add(new AmbientLight(0xffffff, 0.18))
-  for (const [p, k] of [[[-7, 11, 13], 1.55], [[9, 4, 7], 0.45], [[2, 9, -14], 1.1]] as Array<[[number, number, number], number]>) {
+  for (const [p, k] of [
+    [[-7, 11, 13], 1.55],
+    [[9, 4, 7], 0.45],
+    [[2, 9, -14], 1.1],
+  ] as Array<[[number, number, number], number]>) {
     const l = new DirectionalLight(0xffffff, k)
     l.position.set(...p)
     scene.add(l)
@@ -507,7 +537,10 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
         r.repeat.set((b[2] - b[0]) / 4096, (b[3] - b[1]) / 1144)
         r.offset.set(b[0] / 4096, 1 - b[3] / 1144)
         r.needsUpdate = true
-        const mesh = new Mesh(patchGeometry(b), labelMaterial(map, r, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))
+        const mesh = new Mesh(
+          patchGeometry(b),
+          labelMaterial(map, r, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+        )
         mesh.renderOrder = 1
         patchGroup.add(mesh)
         return { k, map, rim: r, mesh }
@@ -546,41 +579,49 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   const ray = new Raycaster()
   const ac = new AbortController()
   const on = { signal: ac.signal }
-  stage.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || C.paused) return
-    stage.setPointerCapture(e.pointerId)
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    cam.agarrar()
-    moved = 0
-    lastMove = performance.now()
-    stage.setAttribute('data-dragging', '')
-    if (pts.size === 2) {
-      const [a, b] = [...pts.values()]
-      pinchD = Math.hypot(a.x - b.x, a.y - b.y)
-      cam.empezarPellizco()
-    }
-    inv()
-  }, on)
-  stage.addEventListener('pointermove', (e) => {
-    const p = pts.get(e.pointerId)
-    if (!p) return
-    const dx = e.clientX - p.x
-    const dy = e.clientY - p.y
-    p.x = e.clientX
-    p.y = e.clientY
-    moved += Math.abs(dx) + Math.abs(dy)
-    if (pts.size >= 2 && pinchD) {
-      const [a, b] = [...pts.values()]
-      cam.pellizcar(Math.hypot(a.x - b.x, a.y - b.y) / pinchD)
+  stage.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0 || C.paused) return
+      stage.setPointerCapture(e.pointerId)
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      cam.agarrar()
+      moved = 0
+      lastMove = performance.now()
+      stage.setAttribute('data-dragging', '')
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()]
+        pinchD = Math.hypot(a.x - b.x, a.y - b.y)
+        cam.empezarPellizco()
+      }
       inv()
-      return
-    }
-    const now = performance.now()
-    const dtm = Math.max(1, now - lastMove)
-    lastMove = now
-    cam.arrastrar(dx, dy, dtm)
-    inv()
-  }, on)
+    },
+    on,
+  )
+  stage.addEventListener(
+    'pointermove',
+    (e) => {
+      const p = pts.get(e.pointerId)
+      if (!p) return
+      const dx = e.clientX - p.x
+      const dy = e.clientY - p.y
+      p.x = e.clientX
+      p.y = e.clientY
+      moved += Math.abs(dx) + Math.abs(dy)
+      if (pts.size >= 2 && pinchD) {
+        const [a, b] = [...pts.values()]
+        cam.pellizcar(Math.hypot(a.x - b.x, a.y - b.y) / pinchD)
+        inv()
+        return
+      }
+      const now = performance.now()
+      const dtm = Math.max(1, now - lastMove)
+      lastMove = now
+      cam.arrastrar(dx, dy, dtm)
+      inv()
+    },
+    on,
+  )
   const up = (e: PointerEvent) => {
     if (!pts.has(e.pointerId)) return
     pts.delete(e.pointerId)
@@ -618,11 +659,15 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     },
     { passive: false, signal: ac.signal },
   )
-  stage.addEventListener('keydown', (e) => {
-    if (!cam.tecla(e.key)) return
-    e.preventDefault()
-    inv()
-  }, on)
+  stage.addEventListener(
+    'keydown',
+    (e) => {
+      if (!cam.tecla(e.key)) return
+      e.preventDefault()
+      inv()
+    },
+    on,
+  )
 
   /* ---------- public controller ---------- */
   const api: Lector = {

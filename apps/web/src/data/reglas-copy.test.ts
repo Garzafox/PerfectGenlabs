@@ -12,7 +12,11 @@ import REGLAS from './reglas-copy.json'
 import { DATOS } from './tablero'
 
 /** Lower-case, accents stripped: what the rules are written against. */
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '')
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
 
 /** Every string under a value, with the path that leads to it. */
 function textos(v: unknown, ruta: string, out: Array<[string, string]> = []) {
@@ -53,7 +57,13 @@ describe('reglas de copy', () => {
 
   it('has the leyenda and the precautions the pages must show', () => {
     const todo = norm(COPY.map(([, t]) => t).join('\n'))
-    const enDatos = ['este producto no es un medicamento', 'responsabilidad de quien', 'no se deje al alcance', 'contiene sodio', 'porfirio diaz']
+    const enDatos = [
+      'este producto no es un medicamento',
+      'responsabilidad de quien',
+      'no se deje al alcance',
+      'contiene sodio',
+      'porfirio diaz',
+    ]
     for (const r of REGLAS.requeridos.filter((r) => enDatos.some((x) => r.rx.startsWith(x)))) {
       expect(todo, r.por).toMatch(new RegExp(r.rx))
     }

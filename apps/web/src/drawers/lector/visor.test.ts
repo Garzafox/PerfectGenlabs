@@ -31,7 +31,8 @@ const dependencias = (o: Partial<Dependencias> = {}): Dependencias => ({
 })
 
 /* stage of 0 × 0: the still is not placed, which is all the DOM these tests need */
-const elementos = () => ({ stage: { clientWidth: 0, clientHeight: 0 }, host: {}, poster: {}, flat: { scrollTo: vi.fn() } }) as unknown as ElementosVisor
+const elementos = () =>
+  ({ stage: { clientWidth: 0, clientHeight: 0 }, host: {}, poster: {}, flat: { scrollTo: vi.fn() } }) as unknown as ElementosVisor
 
 const pasar = () => new Promise((r) => setTimeout(r, 0))
 

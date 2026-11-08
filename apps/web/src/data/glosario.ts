@@ -12,8 +12,7 @@ export interface Ingrediente {
 }
 
 /** "2.º de 11", "10.º y 11.º de 11": places in the product's ingredient list. */
-const lugar = (p: Producto, items: readonly ItemLista[]) =>
-  `${unirY(items.map((x) => `${p.lista.indexOf(x) + 1}.º`))} de ${p.lista.length}`
+const lugar = (p: Producto, items: readonly ItemLista[]) => `${unirY(items.map((x) => `${p.lista.indexOf(x) + 1}.º`))} de ${p.lista.length}`
 /** Every product whose ingredient list has `item`: [amount, place]. */
 const en = (item: ItemLista, cantidad: (p: Producto) => string): Ingrediente['en'] =>
   Object.fromEntries(PRODUCTOS.filter((p) => p.lista.includes(item)).map((p) => [p.id, [cantidad(p), lugar(p, [item])] as const]))
@@ -48,7 +47,8 @@ export const INGREDIENTES: Readonly<Record<IngredienteId, Ingrediente>> = {
     nombre: 'Colágeno hidrolizado',
     forma: 'bovino, tipo 1',
     clase: 'Proteína',
-    definicion: 'Proteína de origen bovino, fragmentada (hidrolizada) para disolverse en agua. «Tipo 1» es su clasificación según su estructura.',
+    definicion:
+      'Proteína de origen bovino, fragmentada (hidrolizada) para disolverse en agua. «Tipo 1» es su clasificación según su estructura.',
     en: en('colágeno hidrolizado bovino (tipo 1)', deTabla('Colágeno hidrolizado')),
   },
   taurina: {
@@ -139,14 +139,16 @@ export const INGREDIENTES: Readonly<Record<IngredienteId, Ingrediente>> = {
     nombre: 'Sucralosa y stevia',
     forma: 'edulcorantes',
     clase: 'Edulcorantes',
-    definicion: 'Edulcorantes. La stevia se obtiene de las hojas de la planta Stevia rebaudiana; la sucralosa se elabora a partir del azúcar (sacarosa).',
+    definicion:
+      'Edulcorantes. La stevia se obtiene de las hojas de la planta Stevia rebaudiana; la sucralosa se elabora a partir del azúcar (sacarosa).',
     en: endulzantesEn(),
   },
   malto: {
     nombre: 'Maltodextrina',
     forma: 'carbohidrato del almidón',
     clase: 'Carbohidrato',
-    definicion: 'Un carbohidrato que se obtiene del almidón. La etiqueta no la declara por separado: cuenta dentro de los carbohidratos de la porción.',
+    definicion:
+      'Un carbohidrato que se obtiene del almidón. La etiqueta no la declara por separado: cuenta dentro de los carbohidratos de la porción.',
     en: en('maltodextrina', (p) => `${porPorcion(p, 'Carbohidratos')} de carbohidratos por porción`),
   },
   lecitina: {

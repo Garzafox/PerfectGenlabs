@@ -102,9 +102,7 @@ export function Etiqueta() {
             </div>
             <Ann actual={actual} elegir={elegir} id="porcion" className={s.serv}>
               <b>Tamaño de porción</b>
-              <span>
-                {p.porcionG} g (1 scoop)
-              </span>
+              <span>{p.porcionG} g (1 scoop)</span>
             </Ann>
             <Ann actual={actual} elegir={elegir} id="porciones" className={s.serv}>
               <b>Porciones por envase</b>

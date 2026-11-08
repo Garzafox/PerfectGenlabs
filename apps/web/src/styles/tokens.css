@@ -45,7 +45,16 @@
 
   /* leopard layers: /brand/leopard-spots.svg and /brand/leopard-wrap.svg are written out in each rule, not kept here,
      because Clarity's replay doesn't fix up url() inside custom properties and showed only the foil */
-  --foil: repeating-linear-gradient(115deg, #1b2f8f 0px, #2f6bff 70px, #8fe6ff 110px, #3a54e8 150px, #7a5cff 210px, #2a8fd8 260px, #1b2f8f 320px);
+  --foil: repeating-linear-gradient(
+    115deg,
+    #1b2f8f 0px,
+    #2f6bff 70px,
+    #8fe6ff 110px,
+    #3a54e8 150px,
+    #7a5cff 210px,
+    #2a8fd8 260px,
+    #1b2f8f 320px
+  );
 }
 
 @media (max-width: 760px) {

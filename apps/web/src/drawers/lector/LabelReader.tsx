@@ -66,7 +66,7 @@ export function LabelReader({ id, abierto }: { id: ProductoId; abierto: boolean 
               : `Bote de ${p.completo} en 3D. Arrastra para girarlo; flechas para girar, + y − para acercar.`
           }
         >
-          <img ref={poster} className={s.poster} src={fija(id, (nogl || !vivo) ? v : 'frente', formato)} alt="" decoding="async" />
+          <img ref={poster} className={s.poster} src={fija(id, nogl || !vivo ? v : 'frente', formato)} alt="" decoding="async" />
           <div ref={host} className={s.gl} />
           <div ref={flat} className={s.flat}>
             {nogl && zoomed && (

@@ -19,7 +19,10 @@ describe('glosario', () => {
       vita: { colageno: ['1 000 µg', '8.º de 11'], 'colageno-berry': ['1 000 µg', '8.º de 20'] },
       vitd: { colageno: ['10 µg', '10.º de 11'], 'colageno-berry': ['10 µg', '10.º de 20'] },
       biotina: { colageno: ['300 µg', '9.º de 11'], 'colageno-berry': ['300 µg', '9.º de 20'] },
-      endulz: { electrolitos: ['210 mg y 80 mg por 100 g', '10.º y 11.º de 11'], 'colageno-berry': ['180 mg y 180 mg por 100 g', '18.º y 19.º de 20'] },
+      endulz: {
+        electrolitos: ['210 mg y 80 mg por 100 g', '10.º y 11.º de 11'],
+        'colageno-berry': ['180 mg y 180 mg por 100 g', '18.º y 19.º de 20'],
+      },
       malto: {
         electrolitos: ['3.10 g de carbohidratos por porción', '5.º de 11'],
         'colageno-berry': ['1.20 g de carbohidratos por porción', '12.º de 20'],

@@ -1,6 +1,6 @@
 # Perfect Genlabs storefront
 
-A shop for four powdered *suplementos alimenticios*: one homepage with all four, and a page per product. The visitor builds a cart and closes the order over WhatsApp.
+A shop for four powdered _suplementos alimenticios_: one homepage with all four, and a page per product. The visitor builds a cart and closes the order over WhatsApp.
 Online payment (Stripe) comes later.
 
 ## Language
@@ -9,7 +9,7 @@ Online payment (Stripe) comes later.
 
 **Producto**:
 One of the four tubs (Creatina, Electrolitos Citrus Punch, Colágeno sin sabor, Colágeno Berry), with its printed label facts.
-_Avoid_: item, SKU, bote (for the product itself; a *bote* is the physical tub)
+_Avoid_: item, SKU, bote (for the product itself; a _bote_ is the physical tub)
 
 **Etiqueta**:
 A product's printed label: nutrition table, ingredients in order, precautions and preparation. It is the source of every
@@ -66,7 +66,7 @@ _Avoid_: viewer, 3D model
 ### Measurement
 
 **Consentimiento**:
-The visitor's choice of which cookie purposes they accept: *medición* (analytics) and *publicidad* (ads), each on its own.
+The visitor's choice of which cookie purposes they accept: _medición_ (analytics) and _publicidad_ (ads), each on its own.
 _Avoid_: cookie settings, permissions
 
 **Medición**:

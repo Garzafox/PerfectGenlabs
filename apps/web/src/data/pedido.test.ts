@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { ENVIO, ENVIO_GRATIS_DESDE, MAXIMO_POR_PRODUCTO, PRECIO } from './negocio'
-import { agregarProducto, avanceEnvio, cabeOtro, fraseEnvio, lineasValidas, pedido, precioDe, ranurasEnvio, sumarLinea, textoPedido } from './pedido'
+import {
+  agregarProducto,
+  avanceEnvio,
+  cabeOtro,
+  fraseEnvio,
+  lineasValidas,
+  pedido,
+  precioDe,
+  ranurasEnvio,
+  sumarLinea,
+  textoPedido,
+} from './pedido'
 import type { Linea } from './pedido'
 
 const lineas = (...l: Array<[Linea['id'], number]>): Linea[] => l.map(([id, cantidad]) => ({ id, cantidad }))
@@ -34,12 +45,21 @@ describe('lineasValidas', () => {
   it('drops unknown products, bad quantities and anything that is not a list', () => {
     expect(lineasValidas('basura', ids)).toEqual([])
     expect(lineasValidas(null, ids)).toEqual([])
-    const datos = [{ id: 'proteina', cantidad: 1 }, { id: 'creatina', cantidad: 0 }, { id: 'creatina', cantidad: 1.5 }, null, { id: 'colageno', cantidad: '2' }]
+    const datos = [
+      { id: 'proteina', cantidad: 1 },
+      { id: 'creatina', cantidad: 0 },
+      { id: 'creatina', cantidad: 1.5 },
+      null,
+      { id: 'colageno', cantidad: '2' },
+    ]
     expect(lineasValidas(datos, ids)).toEqual([])
   })
 
   it('merges repeats and caps quantities', () => {
-    const datos = [{ id: 'creatina', cantidad: 2 }, { id: 'creatina', cantidad: 99 }]
+    const datos = [
+      { id: 'creatina', cantidad: 2 },
+      { id: 'creatina', cantidad: 99 },
+    ]
     expect(lineasValidas(datos, ids)).toEqual(lineas(['creatina', MAXIMO_POR_PRODUCTO]))
   })
 })
