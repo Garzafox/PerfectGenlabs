@@ -1,0 +1,145 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "import",
+    "typescript"
+  ],
+  "jsPlugins": [
+    "eslint-plugin-sonarjs"
+  ],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.output/**",
+    "**/dist/**",
+    "**/routeTree.gen.ts",
+    "**/_generated/**",
+    "**/prototype/**"
+  ],
+  "rules": {
+    "complexity": [
+      "error",
+      {
+        "max": 10
+      }
+    ],
+    "max-depth": [
+      "error",
+      {
+        "max": 4
+      }
+    ],
+    "max-params": [
+      "error",
+      {
+        "max": 4
+      }
+    ],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 80,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "max-nested-callbacks": [
+      "error",
+      {
+        "max": 3
+      }
+    ],
+    "import/no-cycle": "error",
+    "sonarjs/cognitive-complexity": [
+      "error",
+      15
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.tsx"
+      ],
+      "rules": {
+        "max-lines-per-function": [
+          "error",
+          {
+            "max": 120,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-nested-callbacks": "off"
+      }
+    },
+    // Time-limited exceptions for apps/web (issue #73). Each entry turns off only the rules that file fails today.
+    // Fix a file, then remove its entry. The list must be empty before the social-media portal goes to production.
+    {
+      "files": [
+        "apps/web/src/data/pedido.ts",
+        "apps/web/src/drawers/lector/LabelReader.tsx"
+      ],
+      "rules": {
+        "complexity": "off",
+        "sonarjs/cognitive-complexity": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/drawers/CartDrawer.tsx",
+        "apps/web/src/drawers/lector/visor.ts",
+        "apps/web/src/routes/aviso-privacidad.tsx",
+        "apps/web/src/sections/etiqueta/Etiqueta.tsx",
+        "apps/web/src/sections/preparar/Preparar.tsx",
+        "apps/web/src/sections/tablero/Board.tsx"
+      ],
+      "rules": {
+        "max-lines-per-function": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/drawers/lector/camara.ts"
+      ],
+      "rules": {
+        "complexity": "off",
+        "max-lines-per-function": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/drawers/lector/lector.ts"
+      ],
+      "rules": {
+        "complexity": "off",
+        "max-lines-per-function": "off",
+        "max-params": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/sections/ingredientes/Ingredientes.tsx"
+      ],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-params": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/sections/tienda/giro.ts"
+      ],
+      "rules": {
+        "complexity": "off"
+      }
+    }
+  ]
+}

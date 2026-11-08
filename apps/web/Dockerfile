@@ -17,7 +17,7 @@ RUN corepack enable && corepack prepare pnpm@10.25.0 --activate
 # Dependencies before the code, for the layer cache: changing a .tsx does not
 # reinstall node_modules. The lockfile rules: never a bare `pnpm install`.
 # --filter installs this app's dependencies only, not the whole workspace's.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter @perfect-genlabs/web
 
