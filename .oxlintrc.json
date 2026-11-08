@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["import", "typescript"],
+  "jsPlugins": ["eslint-plugin-sonarjs"],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.output/**",
+    "**/dist/**",
+    "**/routeTree.gen.ts",
+    "**/_generated/**",
+    "apps/web/prototype/**",
+    "spike/**"
+  ],
+  "rules": {
+    "complexity": ["error", { "max": 10 }],
+    "max-depth": ["error", { "max": 4 }],
+    "max-params": ["error", { "max": 4 }],
+    "max-lines-per-function": [
+      "error",
+      { "max": 80, "skipBlankLines": true, "skipComments": true }
+    ],
+    "max-nested-callbacks": ["error", { "max": 3 }],
+    "import/no-cycle": "error",
+    "sonarjs/cognitive-complexity": ["error", 15]
+  }
+}
