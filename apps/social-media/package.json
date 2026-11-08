@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "open:instagram": "node scripts/open-instagram.mjs"
+    "open:instagram": "node scripts/open-instagram.mjs",
+    "graph:spike": "node scripts/graph-api-spike.mjs"
   },
   "devDependencies": {
     "patchright": "^1.64.2"
