@@ -6,6 +6,28 @@ on:
   pull_request:
 
 jobs:
+  # Lint and format for the whole repo. The config is at the root and is the same for every app.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Type-aware rules read the types of each app, so this job needs the full install.
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm format:check
+
   # The website, apps/web. Another app gets a job of its own next to this one.
   verify:
     runs-on: ubuntu-latest

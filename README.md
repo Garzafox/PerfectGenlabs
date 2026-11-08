@@ -13,7 +13,22 @@ pnpm install                                  # the whole workspace
 pnpm dev                                      # the website
 pnpm typecheck && pnpm test && pnpm build     # every app that has the script
 pnpm --filter @perfect-genlabs/web <script>   # one app's script; or run it inside the app's folder
+pnpm lint && pnpm format:check                # the whole repo, from the root
 ```
+
+## Tooling
+
+All apps use one standard. The config is at the repo root, and no app has its own copy.
+
+| File                     | What                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `.oxlintrc.json`         | oxlint with type-aware rules. Complexity and size limits are errors.                        |
+| `.oxfmtrc.json`          | oxfmt: width 140, no semicolons, single quotes. `pnpm format` writes the changes.           |
+| `tsconfig.base.json`     | The shared TypeScript 7 checks. Each app's `tsconfig.json` extends it.                      |
+| `.git-blame-ignore-revs` | Formatting-only commits. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once. |
+
+The end of `.oxlintrc.json` has a time-limited exception list for old `apps/web` files. Do not add new code to it. When
+you fix a file, remove its entry. The list must be empty before the social-media portal goes to production.
 
 ## Secrets
 
@@ -36,11 +51,14 @@ age -d perfect-genlabs-age-key.age >> ~/.config/sops/age/keys.txt
 ## Adding an app
 
 1. `apps/<name>/` with a `package.json` named `@perfect-genlabs/<name>`, then `pnpm install` at the root.
-2. If it deploys: a `Dockerfile` built from the repo root (`docker build -f apps/<name>/Dockerfile .`) plus a
-   `Dockerfile.dockerignore` that lets in only the root workspace files and its own folder. `apps/web` has both.
-3. A job of its own in `.github/workflows/ci.yml`, with `working-directory: apps/<name>`.
-4. One Dokploy app per environment in project **Perfect Genlabs**, tracking the branches below, with watch paths
-   `apps/<name>/**` and the root `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`.
+2. If it has TypeScript: a `tsconfig.json` that extends `../../tsconfig.base.json`, and `typescript` at the root's exact
+   version.
+3. If it deploys: a `Dockerfile` built from the repo root (`docker build -f apps/<name>/Dockerfile .`) plus a
+   `Dockerfile.dockerignore` that lets in only the root workspace files, `tsconfig.base.json` and its own folder.
+   `apps/web` has both.
+4. A job of its own in `.github/workflows/ci.yml`, with `working-directory: apps/<name>`. The `lint` job covers every app.
+5. One Dokploy app per environment in project **Perfect Genlabs**, tracking the branches below, with watch paths
+   `apps/<name>/**` and the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` and `tsconfig.base.json`.
 
 ## Deploy
 

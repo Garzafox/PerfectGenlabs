@@ -1,0 +1,6 @@
+# Formatting-only commits. git blame skips them with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub reads this file by itself.
+
+# Format the repo with oxfmt (issue #73)
+c41d7adf1a99a7c769289e8927323b53c9356528
