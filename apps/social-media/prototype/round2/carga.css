@@ -1,0 +1,159 @@
+/* PROTOTYPE (issue #61): leopard-spot skeleton shimmer for style A. Only carga-a.html loads this file.
+   The real components stay in the DOM. In the loading state their data parts become "bones": the text is
+   transparent, the children are hidden, and the bone paints the variant's background. */
+
+.sk-root { --bone: #2b2b26; --spot-size: 150px; display: contents; }
+.sk-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.panel-body.flush { padding: 0; }
+
+/* ---------- variants: one set of custom properties each ---------- */
+.sk-root[data-variant="ventanas"] {
+  --sk-img: linear-gradient(100deg, transparent 34%, rgb(252 239 0 / .14) 44%, rgb(252 239 0 / .55) 50%, rgb(252 239 0 / .14) 56%, transparent 66%), var(--leopard), linear-gradient(var(--bone), var(--bone));
+  --sk-size: 100vw 100vh, var(--spot-size), auto;
+  --sk-repeat: no-repeat, repeat, repeat;
+  --sk-attach: fixed;
+  --sk-anim: sk-sweep 1.9s cubic-bezier(.45, 0, .25, 1) infinite;
+  --sk-still: var(--leopard), linear-gradient(var(--bone), var(--bone));
+  --sk-still-size: var(--spot-size), auto;
+}
+.sk-root[data-variant="deriva"] {
+  --sk-img: var(--leopard), linear-gradient(var(--bone), var(--bone));
+  --sk-size: var(--spot-size), auto;
+  --sk-repeat: repeat;
+  --sk-attach: scroll;
+  --sk-anim: sk-drift 7s linear infinite, sk-breathe 1.8s ease-in-out infinite alternate;
+  --sk-still: var(--leopard), linear-gradient(var(--bone), var(--bone));
+  --sk-still-size: var(--spot-size), auto;
+}
+.sk-root[data-variant="foil"] {
+  --sk-img: var(--leopard), var(--foil);
+  --sk-size: var(--spot-size), 640px 100%;
+  --sk-repeat: repeat;
+  --sk-attach: fixed;
+  --sk-blend: multiply;
+  --sk-anim: sk-foil 3.2s linear infinite;
+  --sk-still: var(--leopard), var(--foil);
+  --sk-still-size: var(--spot-size), 640px 100%;
+}
+.sk-root[data-variant="plano"] {
+  --sk-img: linear-gradient(100deg, var(--bone) 30%, #3a3a34 50%, var(--bone) 70%);
+  --sk-size: 200% 100%;
+  --sk-repeat: repeat;
+  --sk-attach: scroll;
+  --sk-anim: shimmer 1.6s linear infinite;
+  --sk-still: linear-gradient(var(--bone), var(--bone));
+  --sk-still-size: auto;
+}
+
+/* mezcla: the ventanas variables on the root, the foil variables on media bones only */
+.sk-root[data-variant="mezcla"] {
+  --sk-img: linear-gradient(100deg, transparent 34%, rgb(252 239 0 / .14) 44%, rgb(252 239 0 / .55) 50%, rgb(252 239 0 / .14) 56%, transparent 66%), var(--leopard), linear-gradient(var(--bone), var(--bone));
+  --sk-size: 100vw 100vh, var(--spot-size), auto;
+  --sk-repeat: no-repeat, repeat, repeat;
+  --sk-attach: fixed;
+  --sk-anim: sk-sweep 1.9s cubic-bezier(.45, 0, .25, 1) infinite;
+  --sk-still: var(--leopard), linear-gradient(var(--bone), var(--bone));
+  --sk-still-size: var(--spot-size), auto;
+}
+.sk-root[data-variant^="mezcla"] :is(.card .c-ph, .pcard-ph, .queue .thumb) {
+  --sk-img: var(--leopard), var(--foil);
+  --sk-size: var(--spot-size), 640px 100%;
+  --sk-repeat: repeat;
+  --sk-blend: multiply;
+  --sk-anim: sk-foil 3.2s linear infinite;
+  --sk-still: var(--leopard), var(--foil);
+  --sk-still-size: var(--spot-size), 640px 100%;
+}
+
+/* manchas: the light band shows only through the spots. The top layer is the bone colour with spot-shaped holes;
+   under it the band moves over a dark spot colour. mezcla-manchas: the same for data bones, foil for media bones. */
+.sk-root:is([data-variant="manchas"], [data-variant="mezcla-manchas"]) {
+  --sk-img: url("assets/fonts/leopard-holes.svg"), linear-gradient(100deg, transparent 30%, rgb(252 239 0 / .35) 42%, #fcef00 50%, rgb(252 239 0 / .35) 58%, transparent 70%), linear-gradient(#141412, #141412);
+  --sk-size: var(--spot-size), 100vw 100vh, auto;
+  --sk-repeat: repeat, no-repeat, repeat;
+  --sk-attach: fixed;
+  --sk-anim: sk-sweep-spots 2.2s cubic-bezier(.45, 0, .25, 1) infinite;
+  --sk-still: url("assets/fonts/leopard-holes.svg"), linear-gradient(#141412, #141412);
+  --sk-still-size: var(--spot-size), auto;
+}
+@keyframes sk-sweep-spots { from { background-position: 0 0, -110vw 0, 0 0; } to { background-position: 0 0, 110vw 0, 0 0; } }
+
+@keyframes sk-sweep { from { background-position: -110vw 0, 0 0, 0 0; } to { background-position: 110vw 0, 0 0, 0 0; } }
+@keyframes sk-drift { to { background-position: var(--spot-size) calc(var(--spot-size) / 2), 0 0; } }
+@keyframes sk-breathe { from { filter: brightness(.85); } to { filter: brightness(1.15); } }
+@keyframes sk-foil { to { background-position: 0 0, 640px 0; } }
+@keyframes sk-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------- bones ---------- */
+.sk-root[data-state="loading"] :is(
+  .stat b, .stat small, .stat em,
+  .panel-head .chip,
+  .queue .thumb, .queue .q-main b, .queue .q-main small, .queue .chip, .queue .btn,
+  .job .j-i, .job .j-m b, .job .j-m small, .job .bar, .job .j-s > *, .job > .btn,
+  .fn-n, .fn-l, .fn-bar, .fn-t, .fn-flag, .funnel-panel .note,
+  .card .c-ph, .card h3, .card .c-who, .card .c-foot > *, .card .c-err, .card .c-run,
+  .tbl tbody td,
+  .tbl-foot > span, .pager .btn,
+  .pcard-ph, .pbio, .canales li, .pstats > div, .pcard-b .spark
+) {
+  color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: var(--sk-img-now, var(--sk-img)) !important;
+  background-color: var(--bone) !important;
+  background-size: var(--sk-size-now, var(--sk-size)) !important;
+  background-repeat: var(--sk-repeat-now, var(--sk-repeat, repeat)) !important;
+  background-attachment: var(--sk-attach) !important;
+  background-blend-mode: var(--sk-blend, normal) !important;
+  animation: var(--sk-anim-now, var(--sk-anim)) !important;
+  border-radius: 0 !important;
+  pointer-events: none;
+}
+.sk-root[data-state="loading"] :is(
+  .stat b, .stat small, .stat em, .panel-head .chip, .queue .thumb, .queue .q-main b, .queue .q-main small, .queue .chip, .queue .btn,
+  .job .j-i, .job .j-m b, .job .j-m small, .job .bar, .job .j-s > *, .job > .btn,
+  .fn-n, .fn-l, .fn-bar, .fn-t, .fn-flag, .funnel-panel .note, .card .c-ph, .card h3, .card .c-who, .card .c-foot > *, .card .c-err, .card .c-run,
+  .tbl tbody td, .tbl-foot > span, .pager .btn, .pcard-ph, .pbio, .canales li, .pstats > div, .pcard-b .spark
+) * { visibility: hidden; }
+.sk-root[data-state="loading"] .fn-l::before, .sk-root[data-state="loading"] .pcard-ph::after { display: none; }
+.sk-root[data-state="loading"] .tbl tbody td { background-clip: content-box !important; }
+.sk-root[data-state="loading"] :is(.fn.slow, .job.running, .job.failed, .card.failed, .card.blocked) { background: none; box-shadow: none; border-color: var(--line); }
+.sk-root[data-state="loading"] .stat b { display: inline-block; min-width: 2.2ch; }
+.sk-root[data-state="loading"] :is(.card, .pcard):hover { transform: none; }
+
+/* loaded: content comes in with a short rise */
+.sk-root[data-state="ready"] :is(.stat, .panel-body, .pcard) { animation: sk-in .45s var(--ease) both; }
+
+/* reduced motion: no movement. The bones keep the still spots; ventanas loses the light band. */
+@media (prefers-reduced-motion: reduce) {
+  .sk-root[data-variant] { --sk-anim-now: none; --sk-img-now: var(--sk-still); --sk-size-now: var(--sk-still-size); --sk-repeat-now: repeat; }
+  .sk-root[data-state="ready"] :is(.stat, .panel-body, .pcard) { animation: none; }
+}
+html.rm .sk-root[data-variant] { --sk-anim-now: none; --sk-img-now: var(--sk-still); --sk-size-now: var(--sk-still-size); --sk-repeat-now: repeat; }
+html.rm .sk-root[data-state="ready"] :is(.stat, .panel-body, .pcard) { animation: none; }
+
+/* ---------- prototype switcher (not part of the design) ---------- */
+.pbar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 6px; padding: 6px; background: #fff; color: #000; border-radius: 999px; box-shadow: 0 10px 30px rgb(0 0 0 / .5); font: 600 13px/1 system-ui, sans-serif; max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
+.pbar button { all: unset; cursor: pointer; padding: 7px 12px; border-radius: 999px; background: #eee; }
+.pbar button:hover { background: #ddd; } .pbar button[aria-pressed="true"] { background: #000; color: #fff; }
+.pbar button:focus-visible { outline: 2px solid #2f6bff; }
+.pbar-l { padding: 0 8px; min-width: 200px; text-align: center; }
+.pbar-sep { width: 1px; height: 20px; background: #ccc; }
+body { padding-bottom: 80px; }
+
+@media (max-width: 1100px) { .sk-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .sk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sk-root { --spot-size: 110px; }
+  .pbar { left: 8px; right: 8px; transform: none; bottom: 72px; border-radius: 12px; gap: 4px; padding: 4px; font-size: 12px; }
+  .pbar button { padding: 6px 9px; }
+  .pbar-sep { display: none; }
+  .pbar-l { min-width: 0; flex: 1; padding: 0 4px; font-size: 11px; line-height: 1.2; }
+}
+
+/* mezcla + reduced motion: media bones resolve their own still foil (a var() resolves where it is declared) */
+html.rm .sk-root[data-variant^="mezcla"] :is(.card .c-ph, .pcard-ph, .queue .thumb) { --sk-img-now: var(--sk-still); --sk-size-now: var(--sk-still-size); }
+@media (prefers-reduced-motion: reduce) {
+  .sk-root[data-variant^="mezcla"] :is(.card .c-ph, .pcard-ph, .queue .thumb) { --sk-img-now: var(--sk-still); --sk-size-now: var(--sk-still-size); }
+}

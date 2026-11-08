@@ -1,0 +1,165 @@
+/* Style A tokens for the social-media portal (issue #61).
+   The scaffold copies this file to the app's CSS entry. Components use only these custom properties.
+   Source: apps/web brand (label yellow on near-black) and round 2 of the style prototype (a.css).
+
+   Breakpoints (custom properties cannot be used in media queries, so use these numbers):
+     phone   <= 760px  (tab bar at the bottom, one column)
+     tablet  761–1100px (icon rail)
+     desktop  > 1100px (full side bar)
+   Assets that the scaffold must copy: leopard-spots.svg, leopard-holes.svg, and the fonts PGL Tina, Big Shoulders Display,
+   Sofia Sans. leopard-holes.svg has the skeleton bone colour (#2b2b26) written in it: change both together. */
+
+@font-face { font-family: "PGL Tina"; src: url("/fonts/tina.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Big Shoulders Display"; src: url("/fonts/big-shoulders-display-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Sofia Sans"; src: url("/fonts/sofia-sans-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- colour: surfaces and text ---------- */
+  --color-bg: #0a0a09;
+  --color-bg-deep: #050505;          /* side bar, media stage */
+  --color-surface: #131312;          /* panels */
+  --color-surface-raised: #1f1f1c;   /* hover, secondary buttons */
+  --color-surface-inset: #0c0c0b;    /* inputs, board columns, tracks */
+  --color-text: #ffffff;
+  --color-text-muted: #a4a49b;
+  --color-text-dim: #6f6f66;
+  --color-line: #2b2b28;
+  --color-line-strong: #3d3d37;
+
+  /* ---------- colour: brand ---------- */
+  --color-accent: #fcef00;           /* label yellow */
+  --color-accent-ink: #0b0b0a;       /* text on yellow */
+  --color-accent-2: #2f6bff;         /* foil blue: offset shadows, second stat edge */
+
+  /* ---------- colour: status ---------- */
+  --color-ok: #7ddc5a;
+  --color-warn: #ffb020;
+  --color-bad: #ff4d5e;
+  --color-info: #5aa2ff;
+
+  /* ---------- colour: Steps (board columns, funnel, chips) ---------- */
+  --color-step-idea: #a4a49b;
+  --color-step-generate: #5aa2ff;
+  --color-step-edit: #b58cff;
+  --color-step-review: #ff8a1f;
+  --color-step-schedule: #2fd4d4;
+  --color-step-published: #7ddc5a;
+
+  /* ---------- colour: charts (categorical, in this order) ---------- */
+  --color-chart-1: #fcef00;
+  --color-chart-2: #a4a49b;
+  --color-chart-3: #5aa2ff;
+  --color-chart-4: #7ddc5a;
+  --color-chart-5: #ff4d5e;
+
+  /* ---------- type ---------- */
+  --font-body: "Sofia Sans", system-ui, sans-serif;
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;  /* headings, buttons, chips, table heads; uppercase */
+  --font-persona: "PGL Tina", var(--font-display);                     /* Persona names only */
+
+  --text-xs: 0.8125rem;    /* 13px: small, chips, captions */
+  --text-sm: 0.875rem;     /* 14px: table heads, small buttons */
+  --text-md: 0.96875rem;   /* 15.5px: body */
+  --text-lg: 1.3125rem;    /* 21px: panel headings */
+  --text-xl: 1.875rem;     /* 30px: section headings */
+  --text-2xl: 2.5rem;      /* 40px: stat numbers */
+  --text-3xl: 2.875rem;    /* 46px: funnel numbers, phone h1 */
+  --text-4xl: 3.25rem;     /* 52px: page h1 */
+  --leading-body: 1.45;
+  --leading-tight: 1.05;
+  --weight-body: 400;
+  --weight-strong: 650;
+  --weight-display: 800;
+  --tracking-display: 0.03em;
+  --tracking-label: 0.05em;   /* buttons, chips, table heads */
+
+  /* ---------- space ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;   /* grid gap */
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --side-width: 232px;
+
+  /* ---------- radius: style A is almost square ---------- */
+  --radius-chip: 2px;
+  --radius-control: 2px;
+  --radius-panel: 4px;
+  --radius-frame: 3px;   /* foil frames */
+  --skew-chip: -8deg;    /* chips and flags lean; their content skews back */
+  --skew-mark: -14deg;   /* heading plates, brand mark */
+
+  /* ---------- shadow: hard offset, no blur ---------- */
+  --shadow-panel: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 30px -18px #000;
+  --shadow-offset-sm: 3px 3px 0 var(--color-accent-2);
+  --shadow-offset-md: 5px 5px 0 var(--color-accent-2);
+  --shadow-pop: 6px 6px 0 var(--color-accent);          /* dialogs, menus, list boxes */
+  --shadow-hover: 4px 4px 0 var(--color-accent);        /* cards on hover */
+  --shadow-frame: 6px 6px 0 #000, 6px 6px 0 1px var(--color-line-strong);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
+
+  /* ---------- patterns ---------- */
+  --pattern-leopard: url("/patterns/leopard-spots.svg");
+  --pattern-leopard-size: 150px;
+  --pattern-foil: repeating-linear-gradient(115deg, #1b2f8f 0, #2f6bff 70px, #8fe6ff 110px, #3a54e8 150px, #7a5cff 210px, #2a8fd8 260px, #1b2f8f 320px);
+  --pattern-hazard: repeating-linear-gradient(-45deg, var(--color-accent) 0 8px, #0b0b0a 8px 16px);        /* running jobs, progress */
+  --pattern-hazard-review: repeating-linear-gradient(-45deg, rgb(255 138 31 / 0.14) 0 10px, rgb(255 138 31 / 0.05) 10px 20px); /* bottleneck */
+  --pattern-hazard-bad: repeating-linear-gradient(-45deg, rgb(255 77 94 / 0.12) 0 8px, transparent 8px 16px);  /* failed */
+
+  /* ---------- motion ---------- */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-sweep: cubic-bezier(0.45, 0, 0.25, 1);
+  --duration-fast: 150ms;    /* hover, press */
+  --duration-base: 300ms;    /* cards, panels */
+  --duration-enter: 450ms;   /* content after loading */
+  --duration-hazard: 700ms;  /* one stripe step */
+  --duration-sweep: 2200ms;  /* skeleton light band */
+  --duration-drift: 20s;     /* leopard behind primary buttons */
+
+  /* ---------- skeleton: variant F "Manchas", chosen in issue #61 ---------- */
+  --skeleton-bone: #2b2b26;   /* also written in leopard-holes.svg */
+  --skeleton-spot: #141412;   /* spot colour when the light band is not on it */
+  --skeleton-holes: url("/patterns/leopard-holes.svg");
+  --skeleton-band: linear-gradient(100deg, transparent 30%, rgb(252 239 0 / 0.35) 42%, #fcef00 50%, rgb(252 239 0 / 0.35) 58%, transparent 70%);
+
+  /* ---------- layers ---------- */
+  --z-side: 5;
+  --z-sticky: 10;
+  --z-popover: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+}
+
+@media (max-width: 760px) {
+  :root { --pattern-leopard-size: 110px; }
+}
+
+/* Skeleton bone (variant F "Manchas"): the bone colour with spot-shaped holes is on top; under it one yellow band
+   crosses the viewport over the dark spot colour. The band shows only through the spots, and all bones light up
+   together because the layers are fixed to the viewport. Add the class to the placeholder shapes of a loading component. */
+.skeleton {
+  color: transparent;
+  border-radius: 0;
+  background-color: var(--skeleton-spot);
+  background-image: var(--skeleton-holes), var(--skeleton-band);
+  background-size: var(--pattern-leopard-size), 100vw 100vh;
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed;
+  animation: skeleton-sweep var(--duration-sweep) var(--ease-sweep) infinite;
+}
+@keyframes skeleton-sweep {
+  from { background-position: 0 0, -110vw 0; }
+  to { background-position: 0 0, 110vw 0; }
+}
+@keyframes hazard-move { to { background-position: 22.6px 0; } }
+@keyframes leopard-drift { to { background-position: 120px 60px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; --duration-base: 0ms; --duration-enter: 0ms; }
+  .skeleton { animation: none; background-image: var(--skeleton-holes); background-size: var(--pattern-leopard-size); background-repeat: repeat; }
+  *, *::before, *::after { animation-iteration-count: 1 !important; animation-duration: 0ms !important; }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototipo de estilo · Estudio de personas</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f4f4f2; --card: #fff; --text: #111; --muted: #666; --line: #ddd; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #111; --card: #1b1b1b; --text: #eee; --muted: #999; --line: #333; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(880px, 100% - 32px); margin: 48px auto; }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    p { color: var(--muted); margin: 0 0 28px; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    a { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; text-decoration: none; }
+    a:hover { border-color: currentColor; }
+    .sw { width: 56px; height: 56px; border-radius: 10px; }
+    .a { background: #fcef00; box-shadow: inset 0 0 0 6px #0a0a09; }
+    .b { background: linear-gradient(160deg, #5ac8fa, #007aff); }
+    .c { background: repeating-linear-gradient(145deg, rgb(255 255 255 / .08) 0 1px, transparent 1px 4px), #000; box-shadow: inset 0 0 0 1px #ff9800; }
+    h2 { font-size: 15px; margin: 30px 0 12px; }
+    .pages { margin: 14px 0 0; font-size: 14px; }
+    .inl { display: inline; padding: 0; border: 0; background: none; text-decoration: underline; }
+    strong { display: block; }
+    span { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Prototipo de estilo del portal</h1>
+    <p>Este prototipo es desechable. La ronda 2 muestra cinco pantallas en tres estilos. La ronda 1 muestra un solo tablero.</p>
+    <h2>Ronda 2 · cinco pantallas, tres estilos</h2>
+    <ul>
+<li><a href="round2/inicio-a.html"><i class="sw a"></i><div><strong>A · Sitio</strong><span>Amarillo de etiqueta sobre negro, tipografía condensada, marcos de foil y leopardo, sombras duras y rayas de peligro.</span></div></a></li>
+<li><a href="round2/inicio-b.html"><i class="sw b"></i><div><strong>B · Apple</strong><span>Fuente del sistema, vidrio translúcido sobre fondo suave, sombras en capas, modo claro y oscuro automático.</span></div></a></li>
+<li><a href="round2/inicio-c.html"><i class="sw c"></i><div><strong>C · HUD</strong><span>Negro puro, Orbitron, etiquetas en mayúsculas, secciones numeradas, esquinas cortadas, trama y brillo naranja.</span></div></a></li>
+    </ul>
+    <p class="pages">Pantallas: <a class="inl" href="round2/inicio-a.html">Inicio</a> · <a class="inl" href="round2/contenido-a.html">Contenido</a> · <a class="inl" href="round2/estudio-a.html">Estudio</a> · <a class="inl" href="round2/revision-a.html">Revisión</a> · <a class="inl" href="round2/componentes-a.html">Componentes</a> · <a class="inl" href="round2/carga-a.html">Carga (esqueleto de leopardo, solo estilo A)</a>. Cambia de pantalla y de estilo con la barra superior de cada página.</p>
+    <h2>Ronda 1 · un tablero</h2>
+    <ul>
+<li><a href="round1/a.html"><i class="sw a"></i><div><strong>A · Sitio</strong><span>Tablero de la ronda 1.</span></div></a></li>
+<li><a href="round1/b.html"><i class="sw b"></i><div><strong>B · Apple</strong><span>Tablero de la ronda 1.</span></div></a></li>
+<li><a href="round1/c.html"><i class="sw c"></i><div><strong>C · Omnira</strong><span>Tablero de la ronda 1.</span></div></a></li>
+    </ul>
+  </main>
+</body>
+</html>
