@@ -3,10 +3,10 @@
 Monorepo for Perfect Genlabs, a Mexican brand of _suplementos alimenticios_. A [pnpm workspace](https://pnpm.io/workspaces):
 every app lives in `apps/`, code two apps share goes in `packages/`, and one lockfile at the root covers them all.
 
-| Path                                                | What                                                                     |
-| --------------------------------------------------- | ------------------------------------------------------------------------ |
-| [`apps/web/`](apps/web/README.md)                   | The website and store, perfect-genlabs.com                               |
-| [`apps/social-media/`](apps/social-media/README.md) | AI-generated Instagram creators; a viability test, no code or deploy yet |
+| Path                                                | What                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`apps/web/`](apps/web/README.md)                   | The website and store, perfect-genlabs.com                                      |
+| [`apps/social-media/`](apps/social-media/README.md) | The portal for the AI-generated Personas, studio.perfect-genlabs.com (scaffold) |
 
 ```bash
 pnpm install                                  # the whole workspace
@@ -59,6 +59,11 @@ age -d perfect-genlabs-age-key.age >> ~/.config/sops/age/keys.txt
 4. A job of its own in `.github/workflows/ci.yml`, with `working-directory: apps/<name>`. The `lint` job covers every app.
 5. One Dokploy app per environment in project **Perfect Genlabs**, tracking the branches below, with watch paths
    `apps/<name>/**` and the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` and `tsconfig.base.json`.
+6. If it has a Convex backend: one Convex project with a `staging` deployment next to `production`, and one dev
+   deployment for each developer. Put each deploy key in the app's `secrets.sops.env` and in a GitHub Actions secret
+   (`CONVEX_DEPLOY_KEY_STAGING`, `CONVEX_DEPLOY_KEY_PRODUCTION`). Add an `npx convex deploy` step to
+   `promote-staging.yml` and `release.yml`, before the step that moves the branch. `apps/social-media` has all of this,
+   and its `scripts/setup-convex.sh` does the setup.
 
 ## Deploy
 
@@ -70,6 +75,11 @@ touches its watch paths:
 | `main`       | PRs merge here; CI (`ci.yml`) typechecks, tests and builds each app and its image                |
 | `staging`    | Fast-forwarded to `main` once CI passes (`promote-staging.yml`)                                  |
 | `production` | Fast-forwarded to `staging` by hand: Actions → **Release staging to production** (`release.yml`) |
+
+Before a promotion moves `staging` or `production`, it deploys the Convex backend of `apps/social-media` to that
+environment. If the Convex deploy fails, the branch does not move, so Dokploy builds nothing. Each backend change must
+work with the previous frontend: for example, add a field as optional first, and remove an old field only in a later
+release.
 
 The branches are the repo's, so a release ships every app that changed since the last one. Both promotions are
 fast-forward only: a commit pushed straight to `staging` or `production` makes the next promotion fail instead of being
