@@ -28,7 +28,7 @@ jobs:
       - name: Format
         run: pnpm format:check
 
-  # The website, apps/web. Another app gets a job of its own next to this one.
+  # The website, apps/web. Each app has a job of its own.
   verify:
     runs-on: ubuntu-latest
     defaults:
@@ -84,3 +84,47 @@ jobs:
       - name: Docker build
         working-directory: .
         run: docker build -f apps/web/Dockerfile --target runtime -t perfect-genlabs:ci .
+
+  # The social-media portal, apps/social-media. CI talks to no Convex deployment: the build gets placeholder URLs.
+  social-media:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/social-media
+    env:
+      VITE_CONVEX_URL: https://ci-placeholder.convex.cloud
+      VITE_CONVEX_SITE_URL: https://ci-placeholder.convex.site
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The app and the Convex functions, each with its own tsconfig. The script compiles the Paraglide messages first.
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      # Includes the check that the Convex import rules in .oxlintrc.json match the context folders.
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Build leaves the server entry the container runs
+        run: |
+          test -f .output/server/index.mjs
+          test -d .output/public
+
+      - name: Docker build
+        working-directory: .
+        run: >-
+          docker build -f apps/social-media/Dockerfile --target runtime
+          --build-arg VITE_CONVEX_URL --build-arg VITE_CONVEX_SITE_URL
+          -t perfect-genlabs-social-media:ci .

@@ -1,0 +1,14 @@
+{
+  /* Convex typechecks the functions with this file. It keeps the shared checks and adds the settings that Convex needs. */
+  "extends": "../../../tsconfig.base.json",
+  "include": ["./**/*"],
+  "exclude": ["./_generated", "./betterAuth/_generated"],
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "forceConsistentCasingInFileNames": true,
+    "allowSyntheticDefaultImports": true,
+    "isolatedModules": true
+  }
+}

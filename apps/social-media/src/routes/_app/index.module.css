@@ -1,0 +1,37 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.grid > :first-child {
+  grid-column: span 7;
+}
+
+.grid > :last-child {
+  grid-column: span 5;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1.5px dashed var(--color-line-strong);
+  border-radius: var(--radius-panel);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.next {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .grid > :first-child,
+  .grid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
