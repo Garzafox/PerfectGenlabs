@@ -1,0 +1,96 @@
+import { customAction, customMutation, customQuery } from 'convex-helpers/server/customFunctions'
+import type {
+  GenericActionCtx,
+  GenericDataModel,
+  GenericDatabaseReader,
+  GenericDatabaseWriter,
+  GenericQueryCtx,
+  TableNamesInDataModel,
+} from 'convex/server'
+
+import type { DataModel } from '../_generated/dataModel'
+import { action, internalAction, internalMutation, internalQuery, mutation, query } from '../_generated/server'
+import { authComponent } from '../auth'
+import { appError } from './errors'
+import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
+import { hasRole, mainRole, type Role } from './roles'
+
+/* The only file that imports _generated/server (issue #66). Each context calls makeBuilders once, in
+   <context>/builders.ts, with the names of its own tables. */
+
+export type TableName = TableNamesInDataModel<DataModel>
+
+/* The db of one context: it knows only the tables of that context. */
+export type ContextReader<DM extends GenericDataModel, Tables extends TableNamesInDataModel<DM>> = GenericDatabaseReader<Pick<DM, Tables>>
+export type ContextWriter<DM extends GenericDataModel, Tables extends TableNamesInDataModel<DM>> = GenericDatabaseWriter<Pick<DM, Tables>>
+
+/* The signed-in user that a public builder puts on ctx.user. */
+export type CurrentUser = {
+  id: string
+  name: string
+  email: string
+  role: Role
+  locale: Locale
+}
+
+/* The options of a public builder. `role` permits only users that have this role. */
+export type AccessOptions = { role?: Role }
+
+/* Reads the user from the Better Auth session. This read is fresh, so a changed role or a ban has an effect at once. */
+export async function requireUser(
+  ctx: GenericQueryCtx<DataModel> | GenericActionCtx<DataModel>,
+  options: AccessOptions,
+): Promise<CurrentUser> {
+  const authUser = await authComponent.safeGetAuthUser(ctx)
+  if (!authUser) {
+    throw appError('UNAUTHENTICATED', 'Sign in first.')
+  }
+  if (options.role && !hasRole(authUser.role, options.role)) {
+    throw appError('FORBIDDEN', `This function needs the role "${options.role}".`)
+  }
+  return {
+    id: authUser._id,
+    name: authUser.name,
+    email: authUser.email,
+    role: mainRole(authUser.role),
+    locale: isLocale(authUser.locale) ? authUser.locale : DEFAULT_LOCALE,
+  }
+}
+
+/* The builders of one context. ctx.db knows only the tables in `Tables`, so a query on the table of another context
+   fails the typecheck. Public builders always need a signed-in user. Internal builders do no auth check. There is no
+   builder for signed-out users. */
+export function makeBuilders<Tables extends TableName>() {
+  type Reader = ContextReader<DataModel, Tables>
+  type Writer = ContextWriter<DataModel, Tables>
+
+  return {
+    query: customQuery(query, {
+      args: {},
+      input: async (ctx, _args, options: AccessOptions) => ({
+        ctx: { db: ctx.db as unknown as Reader, user: await requireUser(ctx, options) },
+        args: {},
+      }),
+    }),
+    mutation: customMutation(mutation, {
+      args: {},
+      input: async (ctx, _args, options: AccessOptions) => ({
+        ctx: { db: ctx.db as unknown as Writer, user: await requireUser(ctx, options) },
+        args: {},
+      }),
+    }),
+    action: customAction(action, {
+      args: {},
+      input: async (ctx, _args, options: AccessOptions) => ({ ctx: { user: await requireUser(ctx, options) }, args: {} }),
+    }),
+    internalQuery: customQuery(internalQuery, {
+      args: {},
+      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Reader }, args: {} }),
+    }),
+    internalMutation: customMutation(internalMutation, {
+      args: {},
+      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Writer }, args: {} }),
+    }),
+    internalAction,
+  }
+}

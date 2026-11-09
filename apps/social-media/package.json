@@ -2,11 +2,50 @@
   "name": "@perfect-genlabs/social-media",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./src/*",
+    "#convex/*": "./convex/*"
+  },
   "scripts": {
+    "dev": "vite dev --port 3200",
+    "convex:dev": "convex dev",
+    "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --silent",
+    "generate-routes": "tsr generate",
+    "boundaries": "node scripts/convex-boundaries.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "pnpm run i18n && tsc --noEmit && tsc --noEmit -p convex",
+    "test": "pnpm run i18n && vitest run",
     "open:instagram": "node scripts/open-instagram.mjs",
     "inbox": "node scripts/inbox.mjs"
   },
+  "dependencies": {
+    "@convex-dev/better-auth": "0.13.0",
+    "@convex-dev/react-query": "0.1.0",
+    "@tanstack/react-query": "5.107.1",
+    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-router-ssr-query": "1.167.3",
+    "@tanstack/react-start": "1.168.60",
+    "better-auth": "1.7.18",
+    "convex": "1.49.0",
+    "convex-helpers": "0.1.134",
+    "nitro": "3.0.260610-beta",
+    "react": "^19.2.0",
+    "react-aria-components": "1.22.1",
+    "react-dom": "^19.2.0"
+  },
   "devDependencies": {
-    "patchright": "^1.64.2"
+    "@edge-runtime/vm": "5.0.0",
+    "@inlang/paraglide-js": "3.2.1",
+    "@tanstack/router-cli": "^1.132.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "convex-test": "0.0.67",
+    "patchright": "^1.64.2",
+    "typescript": "7.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^5.0.3"
   }
 }

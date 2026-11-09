@@ -6,6 +6,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--dir", "apps/web", "exec", "vite", "dev", "--port", "3100", "--strictPort"],
       "port": 3100
+    },
+    {
+      "name": "social-media",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "apps/social-media", "exec", "vite", "dev", "--port", "3200", "--strictPort"],
+      "port": 3200
     }
   ]
 }
