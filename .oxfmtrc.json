@@ -3,5 +3,13 @@
   "printWidth": 140,
   "semi": false,
   "singleQuote": true,
-  "ignorePatterns": ["**/prototype/**", "**/.output/**", "**/routeTree.gen.ts", "**/_generated/**", "pnpm-lock.yaml"]
+  "ignorePatterns": [
+    "**/prototype/**",
+    "**/.output/**",
+    "**/routeTree.gen.ts",
+    "**/_generated/**",
+    "**/.agents/skills/**",
+    "**/.claude/skills/**",
+    "pnpm-lock.yaml"
+  ]
 }

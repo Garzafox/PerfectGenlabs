@@ -28,3 +28,6 @@ apps/social-media/.env.local
 apps/social-media/.convex/
 apps/social-media/src/paraglide/
 apps/social-media/project.inlang/cache/
+# social-media: a Convex skill that uploads session transcripts to Convex. `npx convex ai-files update` adds it again.
+apps/social-media/.agents/skills/convex-improve-convex-plugin/
+apps/social-media/.claude/skills/convex-improve-convex-plugin/
