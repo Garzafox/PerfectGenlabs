@@ -127,13 +127,6 @@
       "computedHash": "e12915e724da729a086ea459125fd3a2223446e55dc22c6d0c89396a2854bff6",
       "installMode": "copy"
     },
-    "convex-improve-convex-plugin": {
-      "source": "convex/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/convex-improve-convex-plugin/SKILL.md",
-      "computedHash": "5933b9b20f3ea687418a5761f2905fccf669402f41d676c104a8804d696231b3",
-      "installMode": "copy"
-    },
     "convex-insights": {
       "source": "convex/agent-skills",
       "sourceType": "github",
