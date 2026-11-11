@@ -6,7 +6,7 @@
 #   bash scripts/setup-convex.sh 3     # start at step 3, for example after a failed step
 #
 # It makes these, and prints no secret:
-#   1. The Convex project with your cloud dev deployment (.env.local).
+#   1. The link from this folder to the Convex project perfect-genlabs, with your cloud dev deployment (.env.local).
 #   2. The "staging" deployment, next to the default production deployment.
 #   3. SITE_URL and BETTER_AUTH_SECRET on dev, staging and production.
 #   4. Deploy keys for staging and production in secrets.sops.env and in the GitHub Actions secrets.
@@ -34,14 +34,15 @@ DEV_URL=http://localhost:3200
 json_stdin() { python3 -c 'import json, sys; print(json.dumps(sys.stdin.read().strip()))'; }
 
 if run_step 1; then
-  step "1. Sign in to Convex and make the project (choose the team; name the project perfect-genlabs-studio)"
+  step "1. Sign in to Convex and link this folder to the project perfect-genlabs (choose the team)"
   # A local anonymous backend in .env.local makes Convex ask to link it to the account. Put it aside instead.
   if grep -q '^CONVEX_DEPLOYMENT=anonymous' .env.local 2> /dev/null; then
     mv .env.local .env.local.anonymous
     echo "Moved the local anonymous backend settings to .env.local.anonymous."
   fi
   npx convex login
-  npx convex dev --once --configure new --dev-deployment cloud
+  # Use "existing", not "new". "--configure new" makes one more project each time it runs.
+  npx convex dev --once --configure existing --project perfect-genlabs --dev-deployment cloud
 fi
 
 if run_step 2; then

@@ -94,9 +94,10 @@ Each context is a plain folder in `convex/` (issue [#66](https://github.com/Garz
 | Production  | https://studio.perfect-genlabs.com         | `production` | `production`      |
 | Staging     | https://studio-staging.perfect-genlabs.com | `staging`    | `staging`         |
 
-To set up the Convex project the first time, run `bash scripts/setup-convex.sh` in `apps/social-media`. It signs in
-to Convex, makes the `staging` deployment, sets `SITE_URL` and `BETTER_AUTH_SECRET` on each deployment, puts the deploy
-keys into sops and GitHub, deploys, and makes the first admin of each environment. It prints no secret.
+The Convex project is `perfect-genlabs`. To set it up the first time, run `bash scripts/setup-convex.sh` in
+`apps/social-media`. It signs in to Convex, links the folder to the project, makes the `staging` deployment, sets
+`SITE_URL` and `BETTER_AUTH_SECRET` on each deployment, puts the deploy keys into sops and GitHub, deploys, and makes
+the first admin of each environment. It prints no secret.
 
 ## Mail
 
