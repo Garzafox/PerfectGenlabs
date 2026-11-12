@@ -6,7 +6,9 @@ Personas on Instagram. It runs on `studio.perfect-genlabs.com` and shares nothin
 
 **Status: scaffold.** The shell, sign-in, the users page and the Convex setup exist. The first vertical slice (one image
 Post from idea to published) is next. The design decisions are in the map
-[Social-media portal](https://github.com/Garzafox/PerfectGenlabs/issues/52).
+[Social-media portal](https://github.com/Garzafox/PerfectGenlabs/issues/52). The decisions that are hard to reverse
+are in [`docs/adr/`](docs/adr/). Read them before you work on Instagram or Channel setup. Where an issue comment and an
+ADR do not agree, the ADR is correct.
 
 ## Stack
 

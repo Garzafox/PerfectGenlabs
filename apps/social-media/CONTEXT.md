@@ -21,6 +21,15 @@ _Avoid_: control (the purpose, not the kind), human persona, real account
 The approved images that define a persona's face. Each image generation of the persona sends some of them.
 _Avoid_: face set, training set, dataset
 
+**Home city**:
+The city where a persona lives, for example Monterrey. Its names, places and slang fit this city.
+_Avoid_: location (a recurring place), city of origin
+
+**Origin**:
+The nationality or background of a persona, for example Mexican, or Korean and living in Mexico. Its name fits its
+origin.
+_Avoid_: nationality (too narrow), ethnicity
+
 **Location**:
 A recurring place where a persona appears, for example her apartment or her gym.
 _Avoid_: setting, scene, place (for the recurring concept)
