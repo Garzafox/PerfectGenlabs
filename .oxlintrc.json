@@ -113,7 +113,10 @@
                 "group": ["**/_generated/server"],
                 "message": "Use the builders of the context (<context>/builders.ts). Only shared/builders.ts imports _generated/server."
               },
-              { "group": ["**/users", "**/users/**"], "message": "shared/ is one-way: contexts import it, and it imports no context." }
+              {
+                "group": ["**/personas", "**/personas/**", "**/users", "**/users/**"],
+                "message": "shared/ is one-way: contexts import it, and it imports no context."
+              }
             ]
           }
         ]
@@ -126,7 +129,77 @@
           "error",
           {
             "patterns": [
-              { "group": ["**/users", "**/users/**"], "message": "shared/ is one-way: contexts import it, and it imports no context." }
+              {
+                "group": ["**/personas", "**/personas/**", "**/users", "**/users/**"],
+                "message": "shared/ is one-way: contexts import it, and it imports no context."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/social-media/convex/personas/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/_generated/server"],
+                "message": "Use the builders of the context (<context>/builders.ts). Only shared/builders.ts imports _generated/server."
+              },
+              { "group": ["**/adapters", "**/adapters/**"], "message": "Only action files (*Actions.ts) import adapters." },
+              {
+                "group": ["**/users", "**/users/**", "!**/users/facade"],
+                "message": "Use users/facade.ts from a query or a mutation, or internal.users.internal from an action."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/social-media/convex/personas/**/*Actions.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/_generated/server"],
+                "message": "Use the builders of the context (<context>/builders.ts). Only shared/builders.ts imports _generated/server."
+              },
+              {
+                "group": ["**/users", "**/users/**", "!**/users/facade"],
+                "message": "Use users/facade.ts from a query or a mutation, or internal.users.internal from an action."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/social-media/convex/personas/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/_generated/server"],
+                "message": "Use the builders of the context (<context>/builders.ts). Only shared/builders.ts imports _generated/server."
+              },
+              { "group": ["**/adapters", "**/adapters/**"], "message": "Only action files (*Actions.ts) import adapters." },
+              { "group": ["convex", "convex/**", "**/_generated/**"], "message": "domain/ holds pure rules. It does not use Convex." },
+              {
+                "group": ["**/model", "**/model/**"],
+                "message": "domain/ holds pure rules. It does not use model/ helpers, which take ctx."
+              },
+              {
+                "group": ["**/users", "**/users/**", "!**/users/facade"],
+                "message": "Use users/facade.ts from a query or a mutation, or internal.users.internal from an action."
+              }
             ]
           }
         ]
@@ -143,7 +216,11 @@
                 "group": ["**/_generated/server"],
                 "message": "Use the builders of the context (<context>/builders.ts). Only shared/builders.ts imports _generated/server."
               },
-              { "group": ["**/adapters", "**/adapters/**"], "message": "Only action files (*Actions.ts) import adapters." }
+              { "group": ["**/adapters", "**/adapters/**"], "message": "Only action files (*Actions.ts) import adapters." },
+              {
+                "group": ["**/personas", "**/personas/**", "!**/personas/facade"],
+                "message": "Use personas/facade.ts from a query or a mutation, or internal.personas.internal from an action."
+              }
             ]
           }
         ]
@@ -159,6 +236,10 @@
               {
                 "group": ["**/_generated/server"],
                 "message": "Use the builders of the context (<context>/builders.ts). Only shared/builders.ts imports _generated/server."
+              },
+              {
+                "group": ["**/personas", "**/personas/**", "!**/personas/facade"],
+                "message": "Use personas/facade.ts from a query or a mutation, or internal.personas.internal from an action."
               }
             ]
           }
@@ -181,6 +262,10 @@
               {
                 "group": ["**/model", "**/model/**"],
                 "message": "domain/ holds pure rules. It does not use model/ helpers, which take ctx."
+              },
+              {
+                "group": ["**/personas", "**/personas/**", "!**/personas/facade"],
+                "message": "Use personas/facade.ts from a query or a mutation, or internal.personas.internal from an action."
               }
             ]
           }

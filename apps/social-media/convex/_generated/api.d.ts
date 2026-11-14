@@ -10,6 +10,13 @@
 
 import type * as auth from "../auth.js";
 import type * as http from "../http.js";
+import type * as personas_adapters_openRouter from "../personas/adapters/openRouter.js";
+import type * as personas_builders from "../personas/builders.js";
+import type * as personas_domain_handle from "../personas/domain/handle.js";
+import type * as personas_domain_suggestions from "../personas/domain/suggestions.js";
+import type * as personas_nameActions from "../personas/nameActions.js";
+import type * as personas_personas from "../personas/personas.js";
+import type * as personas_tables from "../personas/tables.js";
 import type * as shared_auth from "../shared/auth.js";
 import type * as shared_builders from "../shared/builders.js";
 import type * as shared_composeTables from "../shared/composeTables.js";
@@ -30,6 +37,13 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   http: typeof http;
+  "personas/adapters/openRouter": typeof personas_adapters_openRouter;
+  "personas/builders": typeof personas_builders;
+  "personas/domain/handle": typeof personas_domain_handle;
+  "personas/domain/suggestions": typeof personas_domain_suggestions;
+  "personas/nameActions": typeof personas_nameActions;
+  "personas/personas": typeof personas_personas;
+  "personas/tables": typeof personas_tables;
   "shared/auth": typeof shared_auth;
   "shared/builders": typeof shared_builders;
   "shared/composeTables": typeof shared_composeTables;

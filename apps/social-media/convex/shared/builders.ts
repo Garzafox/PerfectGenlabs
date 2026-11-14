@@ -9,7 +9,7 @@ import type {
 } from 'convex/server'
 
 import type { DataModel } from '../_generated/dataModel'
-import { action, internalAction, internalMutation, internalQuery, mutation, query } from '../_generated/server'
+import { action, env, internalAction, internalMutation, internalQuery, mutation, query } from '../_generated/server'
 import { authComponent } from '../auth'
 import { appError } from './errors'
 import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
@@ -93,4 +93,19 @@ export function makeBuilders<Tables extends TableName>() {
     }),
     internalAction,
   }
+}
+
+/* The settings of the deployment, from the env variables in convex.config.ts. Each getter fails with a clear message
+   when its variable is missing, so a missing key shows where it is used. Set a key with `npx convex env set <NAME>`. */
+export const config = {
+  get openRouterApiKey(): string {
+    return required('OPENROUTER_API_KEY', env.OPENROUTER_API_KEY)
+  },
+}
+
+function required(name: string, value: string | undefined): string {
+  if (!value) {
+    throw appError('NOT_CONFIGURED', `The env variable ${name} is not set on this deployment.`)
+  }
+  return value
 }

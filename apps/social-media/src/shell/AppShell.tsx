@@ -9,11 +9,14 @@ import { PopoverPanel } from '#/ui/Menu'
 import { AccountPanel } from './AccountPanel'
 import styles from './AppShell.module.css'
 
-type NavItem = { to: '/' | '/settings/users'; label: string; icon: IconName }
+type NavItem = { to: '/' | '/personas' | '/settings/users'; label: string; icon: IconName }
 
 /* The nav shows only areas that exist (issue #69). Users is for admins. */
 function navItems(user: Me): NavItem[] {
-  const items: NavItem[] = [{ to: '/', label: m.nav_home(), icon: 'home' }]
+  const items: NavItem[] = [
+    { to: '/', label: m.nav_home(), icon: 'home' },
+    { to: '/personas', label: m.nav_personas(), icon: 'persona' },
+  ]
   if (user.role === 'admin') {
     items.push({ to: '/settings/users', label: m.nav_users(), icon: 'users' })
   }
