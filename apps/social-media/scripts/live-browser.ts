@@ -156,7 +156,10 @@ function readSignUpPage(): { form: SignUpForm | null; hasCodeInput: boolean } {
   // The confirmation code step has one input, named "Confirmation code" (or "Código de confirmación").
   const describe = (input: HTMLInputElement) =>
     [input.getAttribute('aria-label'), input.placeholder, input.name, input.autocomplete, input.closest('label')?.innerText].join(' ')
-  const hasCodeInput = all<HTMLInputElement>('input').some((input) => /code|código|codigo/i.test(describe(input)))
+  // The input attributes do not always name the code, so the visible page title ("Enter the confirmation code") also counts.
+  const hasCodeInput =
+    all<HTMLInputElement>('input').some((input) => /code|código|codigo/i.test(describe(input))) ||
+    /confirmation code|c[óo]digo de confirmaci[óo]n/i.test(document.body.innerText)
   const password = all<HTMLInputElement>('input[type=password]')[0]
   if (!password) return { form: null, hasCodeInput }
   const texts = all<HTMLInputElement>('input[type=text]')
