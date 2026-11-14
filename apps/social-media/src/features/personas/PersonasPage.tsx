@@ -1,22 +1,32 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { meQuery } from '#/lib/me'
 import { m } from '#/paraglide/messages'
 import { Page } from '#/shell/PageHeader'
 import { Button } from '#/ui/Button'
-import { Chip } from '#/ui/Chip'
 import { Icon } from '#/ui/Icon'
+import { ActionMenu, type MenuAction } from '#/ui/Menu'
 import { Panel } from '#/ui/Panel'
 import { Skeleton } from '#/ui/Skeleton'
 import { Cell, Column, Row, Table, TableBody, TableHeader } from '#/ui/Table'
 
+import { ChannelStatusChip } from './ChannelStatusChip'
 import { NewPersonaDialog } from './NewPersonaDialog'
+import { PersonaActionDialog, type PersonaAction } from './PersonaActionDialog'
 import styles from './Personas.module.css'
-import { personasQuery } from './personas-api'
+import { personasQuery, type PersonaRow } from './personas-api'
 
 export function PersonasPage() {
   const personas = useQuery(personasQuery)
   const [isCreating, setCreating] = useState(false)
+  const [open, setOpen] = useState<{ action: PersonaAction; persona: PersonaRow } | null>(null)
+  const me = useQuery(meQuery)
+  const actions: MenuAction[] = [
+    { id: 'edit', label: m.personas_edit() },
+    ...(me.data?.role === 'admin' ? [{ id: 'password', label: m.personas_password_show() }] : []),
+    { id: 'delete', label: m.personas_delete(), tone: 'danger' },
+  ]
 
   return (
     <Page
@@ -47,6 +57,9 @@ export function PersonasPage() {
               <Column isRowHeader>{m.personas_col_persona()}</Column>
               <Column>{m.personas_col_channel()}</Column>
               <Column>{m.personas_col_status()}</Column>
+              <Column>
+                <span className="visually-hidden">{m.personas_col_actions()}</span>
+              </Column>
             </TableHeader>
             <TableBody items={personas.data} emptyText={m.personas_empty()}>
               {(persona) => (
@@ -67,12 +80,13 @@ export function PersonasPage() {
                       </span>
                     )}
                   </Cell>
+                  <Cell>{persona.channel && <ChannelStatusChip status={persona.channel.status} />}</Cell>
                   <Cell>
-                    {persona.channel && (
-                      <Chip tone="neutral" dot>
-                        {m.personas_status_setup()}
-                      </Chip>
-                    )}
+                    <ActionMenu
+                      label={m.personas_actions_for({ name: persona.name })}
+                      actions={actions}
+                      onAction={(id) => setOpen({ action: id as PersonaAction, persona })}
+                    />
                   </Cell>
                 </Row>
               )}
@@ -81,6 +95,7 @@ export function PersonasPage() {
         )}
       </Panel>
       <NewPersonaDialog isOpen={isCreating} onOpenChange={setCreating} />
+      {open && <PersonaActionDialog action={open.action} persona={open.persona} onClose={() => setOpen(null)} />}
     </Page>
   )
 }

@@ -12,21 +12,26 @@ export type SelectProps = {
   onChange: (value: string) => void
   name?: string
   isDisabled?: boolean
+  isRequired?: boolean
+  /* The text before a choice. An empty `value` means no choice. */
+  placeholder?: string
 }
 
 /* A single choice from a short list, for example a role or a language. */
-export function Select({ label, options, value, onChange, name, isDisabled }: SelectProps) {
+export function Select({ label, options, value, onChange, name, isDisabled, isRequired, placeholder }: SelectProps) {
   return (
     <AriaSelect
       className={styles.field}
       name={name}
-      value={value}
+      value={value === '' ? null : value}
       onChange={(key: Key | null) => key !== null && onChange(String(key))}
       isDisabled={isDisabled}
+      isRequired={isRequired}
+      placeholder={placeholder}
     >
       <Label className={styles.label}>{label}</Label>
       <Button className={`${styles.control} ${styles.select}`}>
-        <SelectValue />
+        <SelectValue className={styles.value} />
         <Icon name="down" />
       </Button>
       <Popover className={styles.popover} offset={6}>
