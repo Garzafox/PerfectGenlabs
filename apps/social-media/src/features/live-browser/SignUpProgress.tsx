@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useInstagramCode, useMarkAccountCreated, useSetSentHandle, type PersonaRow } from '#/features/personas/personas-api'
 import { m } from '#/paraglide/messages'
 import { Button } from '#/ui/Button'
 
+import { formatCountdown, msLeft } from './code-timer'
 import styles from './LiveBrowser.module.css'
 import type { SignUpState, StudioMessage } from './protocol'
 import { changedHandle } from './signup-check'
@@ -34,9 +35,40 @@ export function useSignUpSync(persona: PersonaRow, signUp: SignUpState) {
   return { setHandle, markCreated }
 }
 
+const TICK_MS = 1000
+
+/* Epoch milliseconds, updated every second while `isActive`. */
+function useNow(isActive: boolean): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!isActive) return
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), TICK_MS)
+    return () => clearInterval(timer)
+  }, [isActive])
+  return now
+}
+
+/* The time left to use the code. Both times are epoch milliseconds, so the viewer's time zone does not change it. */
+function CodeTimer({ receivedAt }: { receivedAt: string }) {
+  const left = msLeft(receivedAt, useNow(true))
+  if (left === 0)
+    return (
+      <p className={styles.codeExpired} role="alert">
+        {m.live_code_expired()}
+      </p>
+    )
+  return (
+    <p className={styles.help}>
+      {m.live_code_expires_in()} <span className={styles.countdown}>{formatCountdown(left)}</span>
+    </p>
+  )
+}
+
 /* The Instagram code from the Persona inbox, while Instagram asks for it. */
 function CodeBox({ persona, onCopy, isCopied }: { persona: PersonaRow; onCopy: (code: string) => void; isCopied: boolean }) {
   const code = useInstagramCode(persona.id, true)
+  // The viewer's local time, only for reading. The countdown does not use it.
   const time = code.data ? new Date(code.data.receivedAt).toLocaleTimeString() : null
   return (
     <div className={styles.codeBox} role="status">
@@ -54,6 +86,7 @@ function CodeBox({ persona, onCopy, isCopied }: { persona: PersonaRow; onCopy: (
         </p>
       )}
       {time && <p className={styles.help}>{m.live_code_received({ time })}</p>}
+      {code.data && <CodeTimer receivedAt={code.data.receivedAt} />}
     </div>
   )
 }

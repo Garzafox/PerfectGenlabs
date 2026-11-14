@@ -148,5 +148,7 @@
   "live_code_title": "Código de Instagram",
   "live_code_waiting": "Esperando el correo con el código en {mail}…",
   "live_code_received": "Recibido a las {time}.",
+  "live_code_expires_in": "Vence en",
+  "live_code_expired": "Este código venció. Haz clic en \"I didn't get the code\" en la vista en vivo para pedir uno nuevo.",
   "live_code_mail_failed": "No se pudo leer la bandeja. Revisa el servidor de correo o la variable STALWART_API_KEY."
 }
