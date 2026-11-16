@@ -2,7 +2,8 @@
   "name": "perfect-genlabs",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @perfect-genlabs/web dev",
+    "web:dev": "pnpm --filter @perfect-genlabs/web dev",
+    "studio:dev": "pnpm --filter @perfect-genlabs/social-media dev",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "build": "pnpm -r run build",

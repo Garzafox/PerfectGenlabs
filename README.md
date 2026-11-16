@@ -10,7 +10,8 @@ every app lives in `apps/`, code two apps share goes in `packages/`, and one loc
 
 ```bash
 pnpm install                                  # the whole workspace
-pnpm dev                                      # the website
+pnpm web:dev                                  # the website, http://localhost:3000
+pnpm studio:dev                               # the portal, http://localhost:3200
 pnpm typecheck && pnpm test && pnpm build     # every app that has the script
 pnpm --filter @perfect-genlabs/web <script>   # one app's script; or run it inside the app's folder
 pnpm lint && pnpm format:check                # the whole repo, from the root

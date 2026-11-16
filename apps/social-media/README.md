@@ -41,14 +41,15 @@ ADR do not agree, the ADR is correct.
 
 Without a Convex account, `CONVEX_AGENT_MODE=anonymous npx convex dev` runs a local backend instead.
 
-| Script                 | What                                                                                         |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| `pnpm dev`             | The frontend on port 3200                                                                    |
-| `pnpm typecheck`       | Compiles the messages, then checks `src/` and `convex/` (each has its own tsconfig)          |
-| `pnpm test`            | Vitest: the app in Node, `convex/` in the edge runtime with `convex-test`                    |
-| `pnpm build`           | The production build in `.output/`                                                           |
-| `pnpm boundaries`      | Writes the Convex import rules into the root `.oxlintrc.json` after you add a context folder |
-| `pnpm generate-routes` | Writes `src/routeTree.gen.ts` without the dev server                                         |
+| Script                 | What                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`             | The frontend on port 3200                                                                                       |
+| `pnpm typecheck`       | Compiles the messages, then checks `src/` and `convex/` (each has its own tsconfig)                             |
+| `pnpm test`            | Vitest: the app in Node, `convex/` in the edge runtime with `convex-test`                                       |
+| `pnpm build`           | The production build in `.output/`                                                                              |
+| `pnpm boundaries`      | Writes the Convex import rules into the root `.oxlintrc.json` after you add a context folder                    |
+| `pnpm generate-routes` | Writes `src/routeTree.gen.ts` without the dev server                                                            |
+| `pnpm live:browser`    | Opens the Instagram sign-up page in patchright on your Mac and sends a live view to the Studio "Navegador" page |
 
 ## Code layout
 

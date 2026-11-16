@@ -1,5 +1,6 @@
 .form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -23,7 +24,9 @@
 }
 
 .facts dd {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
   user-select: all;
 }
 
@@ -57,4 +60,34 @@
   padding: 10px 12px;
   border-left: 3px solid var(--color-bad);
   background: repeating-linear-gradient(-45deg, rgb(255 77 94 / 0.12) 0 8px, transparent 8px 16px);
+}
+
+.birthday {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.birthdayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.groupLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
+}
+
+/* Day is short, month is the longest word, year has four digits. */
+.birthdayParts {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.birthday .help {
+  margin: 0;
 }

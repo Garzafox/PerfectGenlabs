@@ -101,6 +101,14 @@ export const config = {
   get openRouterApiKey(): string {
     return required('OPENROUTER_API_KEY', env.OPENROUTER_API_KEY)
   },
+  /* 32 random bytes in base64. Never change it: the Channel passwords are encrypted with it. */
+  /* The JMAP key of the Persona mailbox. The same key is in secrets.sops.env for `pnpm inbox`. */
+  get mailApiKey(): string {
+    return required('STALWART_API_KEY', env.STALWART_API_KEY)
+  },
+  get channelSecretKey(): string {
+    return required('CHANNEL_SECRET_KEY', env.CHANNEL_SECRET_KEY)
+  },
 }
 
 function required(name: string, value: string | undefined): string {

@@ -8,6 +8,7 @@ import { Icon } from '#/ui/Icon'
 import { Select } from '#/ui/Select'
 import { TextField } from '#/ui/TextField'
 
+import { BirthdayField } from './BirthdayField'
 import styles from './Personas.module.css'
 import { personaErrorText, useCreatePersona, useSuggestNames, type Gender } from './personas-api'
 
@@ -24,6 +25,7 @@ export function NewPersonaDialog({ isOpen, onOpenChange }: { isOpen: boolean; on
   const [origin, setOrigin] = useState(DEFAULTS.origin)
   const [name, setName] = useState('')
   const [handle, setHandle] = useState('')
+  const [birthday, setBirthday] = useState('')
   const [created, setCreated] = useState<Created | null>(null)
 
   const close = (open: boolean) => {
@@ -33,6 +35,7 @@ export function NewPersonaDialog({ isOpen, onOpenChange }: { isOpen: boolean; on
       create.reset()
       setName('')
       setHandle('')
+      setBirthday('')
       setCreated(null)
     }
   }
@@ -41,30 +44,12 @@ export function NewPersonaDialog({ isOpen, onOpenChange }: { isOpen: boolean; on
 
   const submit = () =>
     create.mutate(
-      { name, gender, homeCity, origin, handle },
+      { name, gender, homeCity, origin, birthday, handle },
       { onSuccess: (result) => setCreated({ name: name.trim(), handle: result.handle, mailAddress: result.mailAddress }) },
     )
 
   if (created) {
-    return (
-      <Dialog title={m.personas_new()} isOpen={isOpen} onOpenChange={close}>
-        <div className={styles.form}>
-          <p role="status">{m.personas_done({ name: created.name })}</p>
-          <dl className={styles.facts}>
-            <dt>{m.personas_field_handle()}</dt>
-            <dd className={styles.mono}>@{created.handle}</dd>
-            <dt>{m.personas_field_mail()}</dt>
-            <dd className={styles.mono}>{created.mailAddress}</dd>
-          </dl>
-          <p className={styles.help}>{m.personas_done_next()}</p>
-          <DialogActions>
-            <Button variant="primary" onPress={() => close(false)}>
-              {m.users_close()}
-            </Button>
-          </DialogActions>
-        </div>
-      </Dialog>
-    )
+    return <CreatedDialog created={created} isOpen={isOpen} close={close} />
   }
 
   return (
@@ -115,6 +100,7 @@ export function NewPersonaDialog({ isOpen, onOpenChange }: { isOpen: boolean; on
         )}
         <TextField label={m.personas_field_name()} description={m.personas_field_name_help()} value={name} onChange={setName} isRequired />
         <TextField label={m.personas_field_handle()} value={handle} onChange={setHandle} isRequired />
+        <BirthdayField value={birthday} onChange={setBirthday} />
         {create.error && (
           <p className={styles.alert} role="alert">
             {personaErrorText(create.error)}
@@ -129,6 +115,29 @@ export function NewPersonaDialog({ isOpen, onOpenChange }: { isOpen: boolean; on
           </Button>
         </DialogActions>
       </Form>
+    </Dialog>
+  )
+}
+
+/* The facts of the new Persona. The person creates the Instagram account with them. */
+function CreatedDialog({ created, isOpen, close }: { created: Created; isOpen: boolean; close: (open: boolean) => void }) {
+  return (
+    <Dialog title={m.personas_new()} isOpen={isOpen} onOpenChange={close}>
+      <div className={styles.form}>
+        <p role="status">{m.personas_done({ name: created.name })}</p>
+        <dl className={styles.facts}>
+          <dt>{m.personas_field_handle()}</dt>
+          <dd className={styles.mono}>@{created.handle}</dd>
+          <dt>{m.personas_field_mail()}</dt>
+          <dd className={styles.mono}>{created.mailAddress}</dd>
+        </dl>
+        <p className={styles.help}>{m.personas_done_next()}</p>
+        <DialogActions>
+          <Button variant="primary" onPress={() => close(false)}>
+            {m.users_close()}
+          </Button>
+        </DialogActions>
+      </div>
     </Dialog>
   )
 }

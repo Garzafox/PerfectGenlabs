@@ -8,6 +8,8 @@ import betterAuth from './betterAuth/convex.config'
 const app = defineApp({
   env: {
     OPENROUTER_API_KEY: v.optional(v.string()),
+    CHANNEL_SECRET_KEY: v.optional(v.string()),
+    STALWART_API_KEY: v.optional(v.string()),
   },
 })
 app.use(betterAuth)

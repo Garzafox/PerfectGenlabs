@@ -10,10 +10,16 @@
 
 import type * as auth from "../auth.js";
 import type * as http from "../http.js";
+import type * as personas_adapters_jmap from "../personas/adapters/jmap.js";
 import type * as personas_adapters_openRouter from "../personas/adapters/openRouter.js";
 import type * as personas_builders from "../personas/builders.js";
+import type * as personas_channelSecrets from "../personas/channelSecrets.js";
+import type * as personas_domain_birthday from "../personas/domain/birthday.js";
 import type * as personas_domain_handle from "../personas/domain/handle.js";
+import type * as personas_domain_instagramCode from "../personas/domain/instagramCode.js";
+import type * as personas_domain_secretBox from "../personas/domain/secretBox.js";
 import type * as personas_domain_suggestions from "../personas/domain/suggestions.js";
+import type * as personas_inboxActions from "../personas/inboxActions.js";
 import type * as personas_nameActions from "../personas/nameActions.js";
 import type * as personas_personas from "../personas/personas.js";
 import type * as personas_tables from "../personas/tables.js";
@@ -37,10 +43,16 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   http: typeof http;
+  "personas/adapters/jmap": typeof personas_adapters_jmap;
   "personas/adapters/openRouter": typeof personas_adapters_openRouter;
   "personas/builders": typeof personas_builders;
+  "personas/channelSecrets": typeof personas_channelSecrets;
+  "personas/domain/birthday": typeof personas_domain_birthday;
   "personas/domain/handle": typeof personas_domain_handle;
+  "personas/domain/instagramCode": typeof personas_domain_instagramCode;
+  "personas/domain/secretBox": typeof personas_domain_secretBox;
   "personas/domain/suggestions": typeof personas_domain_suggestions;
+  "personas/inboxActions": typeof personas_inboxActions;
   "personas/nameActions": typeof personas_nameActions;
   "personas/personas": typeof personas_personas;
   "personas/tables": typeof personas_tables;

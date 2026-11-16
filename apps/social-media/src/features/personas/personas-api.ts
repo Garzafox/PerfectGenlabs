@@ -1,5 +1,5 @@
 import { convexQuery, useConvexAction, useConvexMutation } from '@convex-dev/react-query'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type { FunctionReturnType } from 'convex/server'
 import { ConvexError } from 'convex/values'
 
@@ -35,4 +35,38 @@ export function personaErrorText(error: unknown): string {
     default:
       return m.error_generic()
   }
+}
+
+export function useUpdatePersona() {
+  return useMutation({ mutationFn: useConvexMutation(api.personas.personas.update) })
+}
+
+export function useRemovePersona() {
+  return useMutation({ mutationFn: useConvexMutation(api.personas.personas.remove) })
+}
+
+/* An admin-only action: the server decrypts the Channel password and sends it to this browser only. */
+export function useRevealPassword() {
+  return useMutation({ mutationFn: useConvexAction(api.personas.channelSecrets.revealPassword) })
+}
+
+export function useMarkAccountCreated() {
+  return useMutation({ mutationFn: useConvexMutation(api.personas.personas.markAccountCreated) })
+}
+
+export function useSetSentHandle() {
+  return useMutation({ mutationFn: useConvexMutation(api.personas.personas.setSentHandle) })
+}
+
+const CODE_POLL_MS = 5000
+
+/* The newest Instagram code in the Persona inbox. It asks again every 5 seconds while `isActive`. Only for admins. */
+export function useInstagramCode(personaId: PersonaRow['id'], isActive: boolean) {
+  const latest = useConvexAction(api.personas.inboxActions.latestInstagramCode)
+  return useQuery({
+    queryKey: ['instagram-code', personaId],
+    queryFn: () => latest({ personaId }),
+    enabled: isActive,
+    refetchInterval: isActive ? CODE_POLL_MS : false,
+  })
 }

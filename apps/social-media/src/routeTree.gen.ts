@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppBrowserRouteImport } from './routes/_app/browser'
 import { Route as AppPersonasRouteImport } from './routes/_app/personas'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -28,6 +29,11 @@ const SignInRoute = SignInRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBrowserRoute = AppBrowserRouteImport.update({
+  id: '/browser',
+  path: '/browser',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPersonasRoute = AppPersonasRouteImport.update({
@@ -49,12 +55,14 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/sign-in': typeof SignInRoute
+  '/browser': typeof AppBrowserRoute
   '/personas': typeof AppPersonasRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
+  '/browser': typeof AppBrowserRoute
   '/personas': typeof AppPersonasRoute
   '/': typeof AppIndexRoute
   '/settings/users': typeof AppSettingsUsersRoute
@@ -64,6 +72,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/_app/browser': typeof AppBrowserRoute
   '/_app/personas': typeof AppPersonasRoute
   '/_app/': typeof AppIndexRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
@@ -71,13 +80,26 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sign-in' | '/personas' | '/settings/users' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/sign-in'
+    | '/browser'
+    | '/personas'
+    | '/settings/users'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/sign-in' | '/personas' | '/' | '/settings/users' | '/api/auth/$'
+  to:
+    | '/sign-in'
+    | '/browser'
+    | '/personas'
+    | '/'
+    | '/settings/users'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/_app'
     | '/sign-in'
+    | '/_app/browser'
     | '/_app/personas'
     | '/_app/'
     | '/_app/settings/users'
@@ -113,6 +135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/browser': {
+      id: '/_app/browser'
+      path: '/browser'
+      fullPath: '/browser'
+      preLoaderRoute: typeof AppBrowserRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/personas': {
       id: '/_app/personas'
       path: '/personas'
@@ -138,12 +167,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppBrowserRoute: typeof AppBrowserRoute
   AppPersonasRoute: typeof AppPersonasRoute
   AppIndexRoute: typeof AppIndexRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppBrowserRoute: AppBrowserRoute,
   AppPersonasRoute: AppPersonasRoute,
   AppIndexRoute: AppIndexRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
