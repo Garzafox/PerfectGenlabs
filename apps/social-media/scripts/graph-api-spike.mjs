@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Instagram API spike (issue #62).
 // Publish an image, a carousel, a reel and a story to one Channel. Then read the insights.
-// Use the Instagram API with Instagram Login (host graph.instagram.com).
+// Use the Instagram API with Unified login (host graph.facebook.com, system-user token).
+// New Meta apps cannot use Instagram Login (dashboard notice, 2026-11-10).
 //
 // Secrets come from the environment. Start the script with sops:
 //   sops exec-env apps/social-media/secrets.sops.env 'pnpm --filter @perfect-genlabs/social-media graph:spike -- --dry-run'
 //
-// Env: INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID.
+// Env: INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID (the Instagram account ID). graph:connect writes both.
 // Media URLs: flags or env. The URLs must be public.
 //   --image-url / SPIKE_IMAGE_URL            one JPEG
 //   --carousel-urls / SPIKE_CAROUSEL_URLS    2 or 3 JPEG URLs, separated by commas
@@ -17,7 +18,7 @@
 //   --only a,b         run only these steps: image, carousel, reel, story
 //   --no-ai-label      do not send is_ai_generated=true
 //   --api-version v27.0
-//   --host graph.instagram.com
+//   --host graph.facebook.com
 //   --poll-interval 30 --poll-max 10   seconds between checks, and number of checks
 //   --insights-wait 0  seconds to wait before the insights calls
 
@@ -33,7 +34,7 @@ const { values: flags } = parseArgs({
     only: { type: 'string' },
     'no-ai-label': { type: 'boolean', default: false },
     'api-version': { type: 'string', default: 'v27.0' },
-    host: { type: 'string', default: 'graph.instagram.com' },
+    host: { type: 'string', default: 'graph.facebook.com' },
     'poll-interval': { type: 'string', default: '30' },
     'poll-max': { type: 'string', default: '10' },
     'insights-wait': { type: 'string', default: '0' },
@@ -114,35 +115,37 @@ async function api(method, path, params = {}) {
 
 // Step 0: check the token and the permissions.
 async function checkToken() {
-  const me = await api('GET', '/me', { fields: 'user_id,username,account_type,media_count,followers_count' })
-  if (!me.ok) {
-    record('token (/me)', false, me.error)
+  // The token belongs to a system user of the business portfolio. It can cover several Instagram accounts.
+  const assigned = await api('GET', '/me/assigned_instagram_accounts', { fields: 'id,username' })
+  if (!assigned.ok) {
+    record('token (/me/assigned_instagram_accounts)', false, assigned.error)
     return false
   }
-  const { user_id, username, account_type, media_count, followers_count } = me.data
-  record(
-    'token (/me)',
-    true,
-    `user_id=${user_id} username=${username} account_type=${account_type} media_count=${media_count} followers=${followers_count}`,
-  )
-  if (String(user_id) !== String(userId)) {
-    record('user id', false, `INSTAGRAM_USER_ID is ${userId}, but the token belongs to ${user_id}`)
+  const accounts = assigned.data.data ?? []
+  record('token (/me/assigned_instagram_accounts)', true, accounts.map((a) => `${a.id}=${a.username}`).join(', ') || 'none')
+  if (!accounts.some((a) => String(a.id) === String(userId))) {
+    record('user id', false, `INSTAGRAM_USER_ID ${userId} is not in the accounts of this token`)
   }
 
-  // Meta has no permission list call for this token type. Test each permission with one cheap call.
-  const media = await api('GET', `/${userId}/media`, { fields: 'id', limit: 1 })
-  record('permission instagram_business_basic (list media)', media.ok, media.ok ? 'works' : media.error)
+  const user = await api('GET', `/${userId}`, { fields: 'id,username,media_count,followers_count' })
+  record(
+    'permission instagram_basic (account)',
+    user.ok,
+    user.ok
+      ? `username=${user.data.username} media_count=${user.data.media_count} followers=${user.data.followers_count}`
+      : user.error,
+  )
 
   const limit = await api('GET', `/${userId}/content_publishing_limit`, { fields: 'config,quota_usage' })
   record(
-    'permission instagram_business_content_publish (publishing limit)',
+    'permission instagram_content_publish (publishing limit)',
     limit.ok,
     limit.ok ? JSON.stringify(limit.data.data ?? limit.data) : limit.error,
   )
 
   const insights = await api('GET', `/${userId}/insights`, { metric: 'reach', period: 'day', metric_type: 'total_value' })
   record(
-    'permission instagram_business_manage_insights (account reach)',
+    'permission instagram_manage_insights (account reach)',
     insights.ok,
     insights.ok ? 'works' : insights.error,
   )

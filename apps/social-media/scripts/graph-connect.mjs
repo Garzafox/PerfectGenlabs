@@ -1,49 +1,47 @@
 #!/usr/bin/env node
-// Instagram API spike (issue #62): connect one Channel with Instagram business login.
+// Instagram API spike (issue #62): connect one Channel with Unified login (Facebook Login for Business).
 // This is the same flow that the portal's "Connect Instagram" button will run.
+// New Meta apps cannot use Instagram Login. The dashboard says so (2026-11-10).
 //
-// Run it in a terminal on this Mac. It opens the Instagram sign-in page in the browser.
-//   pnpm --filter @perfect-genlabs/social-media graph:connect
-//   pnpm --filter @perfect-genlabs/social-media graph:connect -- --refresh
+// Run it in a terminal on this Mac. It opens the Meta sign-in page in the browser.
+// The person can sign in with Instagram. The person must have a role on the app while it is in Development mode.
+//   pnpm --filter @perfect-genlabs/social-media graph:connect -- --username <instagram user name>
+//   pnpm --filter @perfect-genlabs/social-media graph:connect -- --check
 //
 // The script reads and writes apps/social-media/secrets.sops.env with sops.
-// If the file has no INSTAGRAM_APP_ID or INSTAGRAM_APP_SECRET, the script asks for them one time.
-// It writes INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID and INSTAGRAM_TOKEN_EXPIRES_AT.
+// If the file has no META_APP_ID, META_APP_SECRET or INSTAGRAM_CONFIG_ID, the script asks for them one time.
+// It writes INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID (the Instagram account ID) and INSTAGRAM_USERNAME.
 // It never prints a token, a code or the app secret.
 //
 // Flags:
-//   --redirect-uri <uri>  must match one "OAuth redirect URI" in the app dashboard.
-//                         Default http://localhost:8765/instagram/callback
-//   --refresh             refresh the stored token (it must be at least 24 hours old). No sign-in.
-//   --force-reauth        ask Instagram for the password, also when the browser has a session
+//   --username <name>     the Instagram account to store, if the token covers more than one
+//   --redirect-uri <uri>  must be a redirect URL of the configuration. Meta rejects localhost.
+//                         Default https://staging.perfect-genlabs.com/instagram/callback
+//   --check               check the stored token. No sign-in.
 //   --no-open             print the sign-in URL. Do not open the browser.
 //   --api-version v27.0
 
 import { execFileSync, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { createServer } from 'node:http'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const { values: flags } = parseArgs({
   options: {
-    'redirect-uri': { type: 'string', default: 'http://localhost:8765/instagram/callback' },
-    refresh: { type: 'boolean', default: false },
-    'force-reauth': { type: 'boolean', default: false },
+    username: { type: 'string' },
+    'redirect-uri': { type: 'string', default: 'https://staging.perfect-genlabs.com/instagram/callback' },
+    check: { type: 'boolean', default: false },
     'no-open': { type: 'boolean', default: false },
     'api-version': { type: 'string', default: 'v27.0' },
   },
   allowPositionals: false,
 })
 
-const SCOPES = [
-  'instagram_business_basic',
-  'instagram_business_content_publish',
-  'instagram_business_manage_insights',
-]
+// Unified login needs these for publishing and insights. The configuration sets the scopes, not the URL.
+const NEEDED = ['instagram_basic', 'instagram_content_publish', 'instagram_manage_insights']
 const secretsFile = fileURLToPath(new URL('../secrets.sops.env', import.meta.url))
-const graph = `https://graph.instagram.com/${flags['api-version']}`
+const graph = `https://graph.facebook.com/${flags['api-version']}`
 
 /** Values that must never appear in the output. */
 const hidden = []
@@ -86,7 +84,8 @@ async function ask(question, { secret = false } = {}) {
 }
 
 /** Parse a JSON answer. Throw an error with the API message if the call failed. */
-async function parse(response, what) {
+async function getJson(url, what) {
+  const response = await fetch(url)
   const text = await response.text()
   let data
   try {
@@ -94,176 +93,150 @@ async function parse(response, what) {
   } catch {
     data = { raw: text.slice(0, 300) }
   }
-  if (!response.ok || data.error || data.error_message) {
-    const error = data.error ?? data
-    throw new Error(clean(`${what}: HTTP ${response.status}: ${JSON.stringify(error)}`))
+  if (!response.ok || data.error) {
+    throw new Error(clean(`${what}: HTTP ${response.status}: ${JSON.stringify(data.error ?? data)}`))
   }
   return data
 }
 
-const getJson = async (url, what) => parse(await fetch(url), what)
-const postForm = async (url, fields, what) =>
-  parse(await fetch(url, { method: 'POST', body: new URLSearchParams(fields) }), what)
-
-/** Wait for the redirect. Catch it on localhost, or let the operator paste the address. */
-function waitForCode(redirectUri, state) {
-  const target = new URL(redirectUri)
-  return new Promise((resolve, reject) => {
-    let server
-    let rl
-    const finish = (callback, value) => {
-      server?.close()
-      rl?.close()
-      callback(value)
+/** The operator pastes the address of the page after the sign-in. The page itself can be a 404. */
+async function waitForCode(state) {
+  console.log('After the sign-in, the browser opens the redirect URL. The page can show "not found".')
+  for (;;) {
+    const raw = await ask('Paste the full address from the browser: ')
+    let url
+    try {
+      url = new URL(raw)
+    } catch {
+      console.log('That is not a URL. Copy the full address from the address bar.')
+      continue
     }
-    /** Return a problem text, or null when the URL was handled. */
-    const handle = (raw) => {
-      let url
-      try {
-        url = new URL(raw.trim())
-      } catch {
-        return 'That is not a URL. Paste the full address from the browser.'
-      }
-      const error = url.searchParams.get('error')
-      if (error) {
-        const reason = [url.searchParams.get('error_reason'), url.searchParams.get('error_description')]
-        finish(reject, new Error(`Instagram returned ${error}: ${reason.filter(Boolean).join(', ')}`))
-        return null
-      }
-      const code = url.searchParams.get('code')
-      if (!code) return 'The address has no "code" parameter.'
-      if (url.searchParams.get('state') !== state) {
-        finish(reject, new Error('The "state" parameter does not match. Start the script again.'))
-        return null
-      }
-      finish(resolve, code.replace(/#_$/, ''))
-      return null
+    const error = url.searchParams.get('error') ?? url.searchParams.get('error_code')
+    if (error) {
+      const reason = [url.searchParams.get('error_reason'), url.searchParams.get('error_description'), url.searchParams.get('error_message')]
+      throw new Error(`Meta returned ${error}: ${reason.filter(Boolean).join(', ')}`)
     }
-
-    const local = target.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(target.hostname)
-    if (local) {
-      server = createServer((request, response) => {
-        const url = new URL(request.url ?? '/', redirectUri)
-        if (url.pathname !== target.pathname) {
-          response.writeHead(404).end()
-          return
-        }
-        const problem = handle(url.href)
-        response.writeHead(problem ? 400 : 200, { 'content-type': 'text/plain; charset=utf-8' })
-        response.end(problem ?? 'The Channel is connected. Go back to the terminal.')
-      })
-      server.on('error', (error) => finish(reject, error))
-      server.listen(Number(target.port || 80), target.hostname)
+    const code = url.searchParams.get('code')
+    if (!code) {
+      console.log('The address has no "code" parameter. Copy the address after the sign-in.')
+      continue
     }
-    console.log(
-      local
-        ? 'Waiting for the redirect. If the browser shows an error page, paste its full address here.'
-        : 'After the sign-in, the browser can show an error page. Paste its full address here.',
-    )
-    rl = createInterface({ input: process.stdin, output: process.stdout })
-    rl.on('line', (line) => {
-      if (!line.trim()) return
-      const problem = handle(line)
-      if (problem) console.log(problem)
-    })
-  })
+    if (url.searchParams.get('state') !== state) throw new Error('The "state" parameter does not match. Start again.')
+    return code.replace(/#_$/, '')
+  }
 }
 
-async function appCredentials(secrets) {
-  let appId = secrets.INSTAGRAM_APP_ID
-  let appSecret = secrets.INSTAGRAM_APP_SECRET
-  if (!appId) {
-    console.log('Find the values in the app dashboard: Instagram > API setup with Instagram login >')
-    console.log('3. Set up Instagram business login > Business login settings.')
-    appId = await ask('Instagram app ID: ')
-    writeSecret('INSTAGRAM_APP_ID', appId)
+async function appValues(secrets) {
+  const values = {
+    appId: secrets.META_APP_ID,
+    appSecret: secrets.META_APP_SECRET,
+    configId: secrets.INSTAGRAM_CONFIG_ID,
   }
-  if (!appSecret) {
-    appSecret = await ask('Instagram app secret (not shown): ', { secret: true })
-    writeSecret('INSTAGRAM_APP_SECRET', appSecret)
+  if (!values.appId) {
+    console.log('The Meta app ID is at the top of the app dashboard (developers.facebook.com/apps).')
+    values.appId = await ask('Meta app ID: ')
+    writeSecret('META_APP_ID', values.appId)
   }
-  hidden.push(appSecret)
-  return { appId, appSecret }
+  if (!values.appSecret) {
+    console.log('The app secret is in App settings > Basic > App secret > Show.')
+    values.appSecret = await ask('Meta app secret (not shown): ', { secret: true })
+    writeSecret('META_APP_SECRET', values.appSecret)
+  }
+  if (!values.configId) {
+    console.log('The configuration ID is in Use cases > Instagram API > API setup with Unified login > 1.')
+    values.configId = await ask('Configuration ID: ')
+    writeSecret('INSTAGRAM_CONFIG_ID', values.configId)
+  }
+  hidden.push(values.appSecret)
+  return values
 }
 
-async function checkAndStore(token, expiresIn) {
-  const me = await getJson(
-    `${graph}/me?fields=user_id,username,account_type&access_token=${encodeURIComponent(token)}`,
-    'read /me',
+/** Read the scopes and the expiry of a token. Needs the app token (app ID and app secret). */
+async function inspect(token, { appId, appSecret }) {
+  const appToken = `${appId}|${appSecret}`
+  hidden.push(appToken)
+  const { data } = await getJson(
+    `${graph}/debug_token?input_token=${encodeURIComponent(token)}&access_token=${encodeURIComponent(appToken)}`,
+    'debug_token',
   )
-  record('channel (/me)', true, `user_id=${me.user_id} username=${me.username} account_type=${me.account_type}`)
-  const expiresAt = new Date(Date.now() + Number(expiresIn) * 1000).toISOString()
-  writeSecret('INSTAGRAM_ACCESS_TOKEN', token)
-  writeSecret('INSTAGRAM_USER_ID', me.user_id)
-  writeSecret('INSTAGRAM_TOKEN_EXPIRES_AT', expiresAt)
-  record('stored in sops', true, `INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID, INSTAGRAM_TOKEN_EXPIRES_AT=${expiresAt}`)
+  const scopes = data.scopes ?? []
+  const missing = NEEDED.filter((scope) => !scopes.includes(scope))
+  const expires = data.expires_at ? new Date(data.expires_at * 1000).toISOString() : 'never'
+  record('token', data.is_valid === true, `type=${data.type} valid=${data.is_valid} expires=${expires}`)
+  record('permissions', missing.length === 0, missing.length === 0 ? scopes.join(',') : `missing ${missing.join(',')} (have ${scopes.join(',')})`)
+}
+
+/** Find the Instagram account that the token covers. */
+async function account(token, username) {
+  const { data } = await getJson(
+    `${graph}/me/assigned_instagram_accounts?fields=id,username&access_token=${encodeURIComponent(token)}`,
+    'read /me/assigned_instagram_accounts',
+  )
+  record('accounts', data.length > 0, data.map((a) => `${a.id}=${a.username}`).join(', ') || 'none')
+  if (data.length === 0) throw new Error('The token covers no Instagram account. Is the account in the business portfolio?')
+  if (username) {
+    const match = data.find((a) => a.username?.toLowerCase() === username.toLowerCase())
+    if (!match) throw new Error(`The token does not cover @${username}.`)
+    return match
+  }
+  if (data.length > 1) throw new Error('The token covers more than one account. Start again with --username.')
+  return data[0]
 }
 
 async function connect() {
-  const secrets = readSecrets()
-  const { appId, appSecret } = await appCredentials(secrets)
-  const redirectUri = flags['redirect-uri']
+  const values = await appValues(readSecrets())
   const state = randomBytes(16).toString('hex')
 
-  const authorize = new URL('https://www.instagram.com/oauth/authorize')
-  authorize.searchParams.set('client_id', appId)
-  authorize.searchParams.set('redirect_uri', redirectUri)
-  authorize.searchParams.set('response_type', 'code')
-  authorize.searchParams.set('scope', SCOPES.join(','))
-  authorize.searchParams.set('state', state)
-  authorize.searchParams.set('enable_fb_login', 'false')
-  if (flags['force-reauth']) authorize.searchParams.set('force_reauth', 'true')
+  const dialog = new URL(`https://www.facebook.com/${flags['api-version']}/dialog/oauth`)
+  dialog.searchParams.set('client_id', values.appId)
+  dialog.searchParams.set('config_id', values.configId)
+  dialog.searchParams.set('redirect_uri', flags['redirect-uri'])
+  dialog.searchParams.set('response_type', 'code')
+  dialog.searchParams.set('override_default_response_type', 'true')
+  dialog.searchParams.set('state', state)
+  dialog.searchParams.set('prompt', 'login')
 
-  console.log(`\nRedirect URI: ${redirectUri}`)
-  console.log('This URI must be in the app dashboard under "OAuth redirect URIs".')
-  console.log(`Sign in as the Channel on this page:\n${authorize.href}\n`)
+  console.log(`\nRedirect URL: ${flags['redirect-uri']}`)
+  console.log('This URL must be a redirect URL of the configuration in the app dashboard.')
+  console.log(`Sign in on this page. Choose "Continue with Instagram" and sign in as the Channel:\n${dialog.href}\n`)
   if (!flags['no-open'] && process.platform === 'darwin') {
-    spawn('open', [authorize.href], { stdio: 'ignore', detached: true }).unref()
+    spawn('open', [dialog.href], { stdio: 'ignore', detached: true }).unref()
   }
 
-  const code = await waitForCode(redirectUri, state)
+  const code = await waitForCode(state)
   hidden.push(code)
   record('sign-in redirect', true, 'code received')
 
-  // The code is valid for 1 hour and for one use only.
-  const exchanged = await postForm(
-    'https://api.instagram.com/oauth/access_token',
-    { client_id: appId, client_secret: appSecret, grant_type: 'authorization_code', redirect_uri: redirectUri, code },
+  // The code is valid for one use only. Use the Meta app ID and secret, not an Instagram app ID.
+  const exchanged = await getJson(
+    `${graph}/oauth/access_token?client_id=${encodeURIComponent(values.appId)}&client_secret=${encodeURIComponent(values.appSecret)}&redirect_uri=${encodeURIComponent(flags['redirect-uri'])}&code=${encodeURIComponent(code)}`,
     'exchange the code',
   )
-  const short = exchanged.data?.[0] ?? exchanged
-  hidden.push(short.access_token)
-  const granted = Array.isArray(short.permissions) ? short.permissions : String(short.permissions ?? '').split(',')
-  const missing = SCOPES.filter((scope) => !granted.includes(scope))
-  record('short-lived token', true, `user_id=${short.user_id} permissions=${granted.join(',')}`)
-  record('permissions', missing.length === 0, missing.length === 0 ? 'all 3 granted' : `missing ${missing.join(',')}`)
+  const token = exchanged.access_token
+  hidden.push(token)
+  record('code exchange', true, `token received, expires_in=${exchanged.expires_in ?? 'not given'}`)
 
-  const long = await getJson(
-    `https://graph.instagram.com/access_token?grant_type=ig_exchange_token&client_secret=${encodeURIComponent(appSecret)}&access_token=${encodeURIComponent(short.access_token)}`,
-    'exchange for a long-lived token',
-  )
-  hidden.push(long.access_token)
-  record('long-lived token', true, `expires_in=${long.expires_in} seconds (${Math.round(long.expires_in / 86400)} days)`)
-  await checkAndStore(long.access_token, long.expires_in)
+  await inspect(token, values)
+  const chosen = await account(token, flags.username)
+  writeSecret('INSTAGRAM_ACCESS_TOKEN', token)
+  writeSecret('INSTAGRAM_USER_ID', chosen.id)
+  writeSecret('INSTAGRAM_USERNAME', chosen.username)
+  record('stored in sops', true, `INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID=${chosen.id}, INSTAGRAM_USERNAME=${chosen.username}`)
 }
 
-async function refresh() {
+async function check() {
   const secrets = readSecrets()
   const token = secrets.INSTAGRAM_ACCESS_TOKEN
   if (!token) throw new Error('INSTAGRAM_ACCESS_TOKEN is not in sops. Run graph:connect first.')
   hidden.push(token)
-  const refreshed = await getJson(
-    `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,
-    'refresh the token',
-  )
-  hidden.push(refreshed.access_token)
-  record('refresh', true, `expires_in=${refreshed.expires_in} seconds`)
-  await checkAndStore(refreshed.access_token, refreshed.expires_in)
+  await inspect(token, await appValues(secrets))
+  const chosen = await account(token, secrets.INSTAGRAM_USERNAME)
+  record('stored account', String(chosen.id) === String(secrets.INSTAGRAM_USER_ID), `${chosen.id}=${chosen.username}`)
 }
 
 async function main() {
-  console.log(`Instagram connect (spike #62). Secrets file: ${secretsFile}`)
-  await (flags.refresh ? refresh() : connect())
+  console.log(`Instagram connect (spike #62, Unified login). Secrets file: ${secretsFile}`)
+  await (flags.check ? check() : connect())
   console.log('\n===== REPORT =====')
   for (const line of report) console.log(`${line.ok ? 'OK  ' : 'FAIL'} ${line.step}: ${clean(line.detail)}`)
   process.exitCode = report.some((line) => !line.ok) ? 1 : 0
