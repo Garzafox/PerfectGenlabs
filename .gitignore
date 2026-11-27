@@ -22,3 +22,12 @@ apps/web/prototype/round3/_cumplimiento/_reportes/
 
 # social-media: the patchright Chrome profile (Instagram session)
 apps/social-media/.chrome-profile/
+
+# social-media: Convex local env (deployment name and URLs), the local backend data, the Paraglide output and plugin cache
+apps/social-media/.env.local
+apps/social-media/.convex/
+apps/social-media/src/paraglide/
+apps/social-media/project.inlang/cache/
+# social-media: a Convex skill that uploads session transcripts to Convex. `npx convex ai-files update` adds it again.
+apps/social-media/.agents/skills/convex-improve-convex-plugin/
+apps/social-media/.claude/skills/convex-improve-convex-plugin/

@@ -1,13 +1,24 @@
 {
   "name": "perfect-genlabs",
   "private": true,
-  "packageManager": "pnpm@10.25.0",
   "scripts": {
-    "dev": "pnpm --filter @perfect-genlabs/web dev",
+    "web:dev": "pnpm --filter @perfect-genlabs/web dev",
+    "studio:dev": "pnpm --filter @perfect-genlabs/social-media dev",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
-    "build": "pnpm -r run build"
+    "build": "pnpm -r run build",
+    "lint": "oxlint --type-aware",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
   },
+  "devDependencies": {
+    "eslint-plugin-sonarjs": "4.2.2",
+    "oxfmt": "0.77.0",
+    "oxlint": "1.92.0",
+    "oxlint-tsgolint": "7.0.2006",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@10.25.0",
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",

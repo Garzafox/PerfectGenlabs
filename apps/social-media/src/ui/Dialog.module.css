@@ -1,0 +1,78 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 0.6);
+}
+
+.overlay[data-entering] {
+  animation: fade var(--duration-fast) var(--ease-out);
+}
+
+.modal {
+  width: min(100%, 460px);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow: hidden auto;
+  border: 1px solid var(--color-accent);
+  border-top-width: 3px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(180deg, #171715, #121211);
+  box-shadow: var(--shadow-pop);
+}
+
+.modal[data-entering] {
+  animation: rise var(--duration-base) var(--ease-out);
+}
+
+.dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  outline: none;
+}
+
+.heading {
+  position: relative;
+  padding-left: 14px;
+  font: var(--weight-display) var(--text-lg) / var(--leading-tight) var(--font-display);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+/* The skewed heading plate of style A. */
+.heading::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 6px;
+  background: var(--color-accent);
+  transform: skewX(var(--skew-mark));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

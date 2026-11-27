@@ -1,4 +1,15 @@
-import { AVISO_PRIVACIDAD, CORREO, DOMICILIO, EQUIPO, FACEBOOK, MENSAJE_PREGUNTA, TEL_HREF, TELEFONO, WHATSAPP, waLink } from '#/data/negocio'
+import {
+  AVISO_PRIVACIDAD,
+  CORREO,
+  DOMICILIO,
+  EQUIPO,
+  FACEBOOK,
+  MENSAJE_PREGUNTA,
+  TEL_HREF,
+  TELEFONO,
+  WHATSAPP,
+  waLink,
+} from '#/data/negocio'
 import { SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
 import ui from '#/components/ui.module.css'

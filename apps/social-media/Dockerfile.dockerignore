@@ -1,0 +1,26 @@
+# The build context is the repo root (see the Dockerfile). Only the workspace
+# files and this app go in, so a change in another app never busts this cache.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!apps/social-media
+
+apps/social-media/node_modules
+apps/social-media/.env
+apps/social-media/.env.*
+!apps/social-media/.env.example
+apps/social-media/.convex
+apps/social-media/.output
+apps/social-media/.nitro
+apps/social-media/.tanstack
+apps/social-media/.chrome-profile
+apps/social-media/dist
+apps/social-media/src/paraglide
+apps/social-media/**/*.local
+apps/social-media/**/*.test.ts
+apps/social-media/scripts
+apps/social-media/secrets.sops.env
+apps/social-media/README.md
+apps/social-media/CONTEXT.md

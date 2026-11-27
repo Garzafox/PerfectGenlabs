@@ -1,0 +1,44 @@
+.popover {
+  min-width: 200px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-pop);
+  outline: none;
+}
+
+.menu {
+  padding: var(--space-1);
+  outline: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 10px;
+  cursor: pointer;
+  outline: none;
+}
+
+.item[data-focused] {
+  background: rgb(252 239 0 / 0.1);
+  color: var(--color-accent);
+}
+
+.danger {
+  color: var(--color-bad);
+}
+
+.danger[data-focused] {
+  background: color-mix(in srgb, var(--color-bad) 14%, transparent);
+  color: var(--color-bad);
+}
+
+.dialog {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 240px;
+  padding: var(--space-4);
+  outline: none;
+}

@@ -3,13 +3,13 @@
 **Date researched:** 2026-10-09
 **Scope:** Which features in Google's structured data search gallery
 (https://developers.google.com/search/docs/appearance/structured-data/search-gallery?hl=es-419) are worth implementing for
-the storefront: four *suplementos alimenticios*, one homepage, one *página de producto* each, orders closed over WhatsApp,
+the storefront: four _suplementos alimenticios_, one homepage, one _página de producto_ each, orders closed over WhatsApp,
 Stripe later, prices in MXN with IVA. The doc compares each feature against what `src/lib/seo.ts` already emits. It also
 covers Merchant Center policy where Google's structured data docs defer to it, and where the COFEPRIS/PROFECO rules in
 [`mexico-suplementos-publicidad.md`](mexico-suplementos-publicidad.md) touch markup.
 
 > **Disclaimer:** This summarizes Google's public documentation as published on the date above. Google states that
-> correct markup makes a page *eligible* for a feature, never that the feature will show. The compliance notes are not
+> correct markup makes a page _eligible_ for a feature, never that the feature will show. The compliance notes are not
 > legal advice.
 
 ---
@@ -17,7 +17,7 @@ covers Merchant Center policy where Google's structured data docs defer to it, a
 ## TL;DR
 
 The site already emits the structured data that is worth having. Organization and WebSite are on the homepage. Product
-with an Offer and a BreadcrumbList are on each *página de producto*. All of it is server-rendered into the initial HTML,
+with an Offer and a BreadcrumbList are on each _página de producto_. All of it is server-rendered into the initial HTML,
 which is what Google recommends for Product. **No new types are worth adding now.** The rest of the gallery either does
 not fit the shop (Recipe, Event, Video, Job posting and so on), has been removed from Google Search (FAQ on 7 May 2026,
 HowTo in 2023, sitelinks search box in 2024), or carries compliance risk for supplements (Review snippet,
@@ -44,37 +44,37 @@ eligible for rich results, not as a ranking factor.
 
 ## Sources (primary)
 
-| Source | Last updated (as shown) | URL |
-|---|---|---|
-| Search gallery (es-419) | 2026-06-22 | https://developers.google.com/search/docs/appearance/structured-data/search-gallery?hl=es-419 |
-| Search gallery (en) | 2026-06-15 | https://developers.google.com/search/docs/appearance/structured-data/search-gallery |
-| Intro to structured data | 2025-12-10 | https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data |
-| General structured data guidelines | 2026-07-10 | https://developers.google.com/search/docs/appearance/structured-data/sd-policies |
-| Intro to Product structured data | 2025-12-10 | https://developers.google.com/search/docs/appearance/structured-data/product |
-| Merchant listing (Product, Offer) | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/merchant-listing |
-| Product snippet | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/product-snippet |
-| Product variants | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/product-variants |
-| Merchant return policy | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/return-policy |
-| Merchant shipping policy | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/shipping-policy |
-| Organization | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/organization |
-| Site names (WebSite) | 2025-12-10 | https://developers.google.com/search/docs/appearance/site-names |
-| Breadcrumb | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/breadcrumb |
-| Review snippet | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/review-snippet |
-| Local business | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/local-business |
-| Q&A page | 2026-09-08 | https://developers.google.com/search/docs/appearance/structured-data/qapage |
-| Structured data carousels (beta) | 2026-09-11 | https://developers.google.com/search/docs/appearance/structured-data/carousels-beta |
-| Generate structured data with JavaScript | 2025-12-10 | https://developers.google.com/search/docs/appearance/structured-data/generate-structured-data-with-javascript |
-| JavaScript SEO basics | 2026-03-04 | https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics |
-| AI optimization guide | 2026-07-10 | https://developers.google.com/search/docs/fundamentals/ai-optimization-guide |
-| AI features and your website | 2025-12-10 | https://developers.google.com/search/docs/appearance/ai-features |
-| Search Central documentation changelog | 2026-10-08 | https://developers.google.com/search/updates |
-| Blog: Changes to HowTo and FAQ rich results | 2023-08 | https://developers.google.com/search/blog/2023/08/howto-faq-changes |
-| Blog: Simplifying the search results page | 2025-06-12 | https://developers.google.com/search/blog/2025/06/simplifying-search-results |
-| Merchant Center: Healthcare & medicines policy | no date shown | https://support.google.com/merchants/answer/6150151 |
-| Merchant Center: Shopping ads and listings policies | no date shown | https://support.google.com/merchants/answer/12073010 |
-| Merchant Center: Landing page requirements | no date shown | https://support.google.com/merchants/answer/4752265 |
-| Merchant Center: Checkout requirements | no date shown | https://support.google.com/merchants/answer/9158778 |
-| Search Console: Rich result status reports | no date shown | https://support.google.com/webmasters/answer/7552505 |
+| Source                                              | Last updated (as shown) | URL                                                                                                           |
+| --------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Search gallery (es-419)                             | 2026-06-22              | https://developers.google.com/search/docs/appearance/structured-data/search-gallery?hl=es-419                 |
+| Search gallery (en)                                 | 2026-06-15              | https://developers.google.com/search/docs/appearance/structured-data/search-gallery                           |
+| Intro to structured data                            | 2025-12-10              | https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data                    |
+| General structured data guidelines                  | 2026-07-10              | https://developers.google.com/search/docs/appearance/structured-data/sd-policies                              |
+| Intro to Product structured data                    | 2025-12-10              | https://developers.google.com/search/docs/appearance/structured-data/product                                  |
+| Merchant listing (Product, Offer)                   | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/merchant-listing                         |
+| Product snippet                                     | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/product-snippet                          |
+| Product variants                                    | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/product-variants                         |
+| Merchant return policy                              | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/return-policy                            |
+| Merchant shipping policy                            | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/shipping-policy                          |
+| Organization                                        | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/organization                             |
+| Site names (WebSite)                                | 2025-12-10              | https://developers.google.com/search/docs/appearance/site-names                                               |
+| Breadcrumb                                          | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/breadcrumb                               |
+| Review snippet                                      | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/review-snippet                           |
+| Local business                                      | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/local-business                           |
+| Q&A page                                            | 2026-09-08              | https://developers.google.com/search/docs/appearance/structured-data/qapage                                   |
+| Structured data carousels (beta)                    | 2026-09-11              | https://developers.google.com/search/docs/appearance/structured-data/carousels-beta                           |
+| Generate structured data with JavaScript            | 2025-12-10              | https://developers.google.com/search/docs/appearance/structured-data/generate-structured-data-with-javascript |
+| JavaScript SEO basics                               | 2026-03-04              | https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics                  |
+| AI optimization guide                               | 2026-07-10              | https://developers.google.com/search/docs/fundamentals/ai-optimization-guide                                  |
+| AI features and your website                        | 2025-12-10              | https://developers.google.com/search/docs/appearance/ai-features                                              |
+| Search Central documentation changelog              | 2026-10-08              | https://developers.google.com/search/updates                                                                  |
+| Blog: Changes to HowTo and FAQ rich results         | 2023-08                 | https://developers.google.com/search/blog/2023/08/howto-faq-changes                                           |
+| Blog: Simplifying the search results page           | 2025-06-12              | https://developers.google.com/search/blog/2025/06/simplifying-search-results                                  |
+| Merchant Center: Healthcare & medicines policy      | no date shown           | https://support.google.com/merchants/answer/6150151                                                           |
+| Merchant Center: Shopping ads and listings policies | no date shown           | https://support.google.com/merchants/answer/12073010                                                          |
+| Merchant Center: Landing page requirements          | no date shown           | https://support.google.com/merchants/answer/4752265                                                           |
+| Merchant Center: Checkout requirements              | no date shown           | https://support.google.com/merchants/answer/9158778                                                           |
+| Search Console: Rich result status reports          | no date shown           | https://support.google.com/webmasters/answer/7552505                                                          |
 
 FAQ, HowTo and sitelinks search box URLs (`…/structured-data/faqpage`, `…/how-to`, `…/sitelinks-searchbox`) now redirect
 to the changelog. Google has removed their documentation.
@@ -88,11 +88,11 @@ The structured data was checked against a **local production build** (`pnpm buil
 JSON-LD is in the initial HTML `<head>` of every response. Source: `src/lib/seo.ts`, used by
 `src/routes/_tienda/index.tsx` and `src/routes/_tienda/$producto.tsx`.
 
-| Route | `@graph` contents |
-|---|---|
-| `/` | **Organization** (`@id …/#organizacion`): name, legalName, url, logo (`/favicon/android-icon-192x192.png`, 192×192), telephone, email, PostalAddress (San Pedro Garza García, NL, MX), sameAs Facebook. **WebSite** (`@id …/#sitio`): name "Perfect Genlabs", url, inLanguage es-MX, publisher → Organization. |
+| Route                                                        | `@graph` contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                          | **Organization** (`@id …/#organizacion`): name, legalName, url, logo (`/favicon/android-icon-192x192.png`, 192×192), telephone, email, PostalAddress (San Pedro Garza García, NL, MX), sameAs Facebook. **WebSite** (`@id …/#sitio`): name "Perfect Genlabs", url, inLanguage es-MX, publisher → Organization.                                                                                                                                                                                                                                            |
 | `/creatina`, `/electrolitos`, `/colageno`, `/colageno-berry` | **Organization** (same as above). **Product**: name (`completo` + net content), description (`denominacion` + `dato`), sku (the id), one image (`/botes/tarjeta/<id>.webp`, 600×640), brand, weight in GRM. Its **Offer** has url, price `"1000.00"`, priceCurrency MXN, availability InStock, itemCondition NewCondition and seller → Organization. **shippingDetails**: shippingRate 500.00 MXN (the envío of a one-tub pedido) and shippingDestination MX. **BreadcrumbList**: Tienda (`/`) → product. The same trail is rendered visibly on the page. |
-| `/aviso-privacidad` | none |
+| `/aviso-privacidad`                                          | none                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Every URL points at `https://perfect-genlabs.com` (`ORIGEN`). Non-production hosts send `X-Robots-Tag: noindex`
 (`src/server/rastreo.ts`), so only production can be indexed.
@@ -151,26 +151,26 @@ don't move it into a `useEffect` or a tag manager.
 
 "Eligible?" means eligible under Google's docs for this site as it is today.
 
-| Type (gallery) | Eligible? | Effort | Value for this shop | Recommendation |
-|---|---|---|---|---|
-| **Product → product snippet** | **Yes.** Needs `name` plus one of `offers`/`review`/`aggregateRating`. The page focuses on one product. | Done | **Medium.** Price and "En existencia" in the text result for brand and product queries. | **Keep.** Replace the placeholder price before relying on it (§5). |
-| **Product → merchant listing experiences** | **Doubtful** (§4.1): purchase via WhatsApp, and the Merchant Center ban on supplements in Mexico. | Markup done. Delivery time, returns and GTIN pending. | **Low now.** Potentially high, but probably blocked by policy. | **Keep the Offer.** Add `deliveryTime`, a return policy and `gtin` only when the owner confirms them. They also feed product snippets and the knowledge panel. Re-evaluate after Stripe. |
-| Shipping details (`OfferShippingDetails`, or org-level `ShippingService`) | Markup present but incomplete (no `deliveryTime`). | Small | Low to medium. Shows envío cost and time. | When delivery times are known, add `deliveryTime`. Or move to an org-level `ShippingService` with an `orderValue` condition (§4.2). |
-| Return policy (`MerchantReturnPolicy`) | Yes, once a policy exists. | Small | Low to medium. Can show in results and the knowledge panel. | **Add under Organization** once the owner defines a return policy. The page must state it too. |
-| Product variants (`ProductGroup`) | Not applicable. `variesBy` supports only color, size, suggestedAge, suggestedGender, material and pattern, not flavor. The four tubs are separate products. | n/a | None | Skip. |
-| **Organization** | Yes. No required properties. | Done | **Medium.** Logo, contact and address in the knowledge panel. | **Keep.** Consider the more specific `OnlineStore` subtype (Google: "if you have an ecommerce site … we recommend using the OnlineStore subtype"). Check that the logo reads well on white. |
-| **WebSite / site name** | Yes. Must be on the domain home page, which it is. | Done | Medium. Fixes "Perfect Genlabs" as the site name in results. | **Keep.** Optionally add `alternateName`. |
-| **Breadcrumb** | Yes. The trail is visible on the page. | Done | Low. **Desktop only** since January 2025. With a two-level trail the visible gain is small. | **Keep** (zero maintenance). |
-| Local business | Technically yes (`name` and `address` required). | Small | Low. The shop sells online. A storefront knowledge panel comes mainly from Google Business Profile. | **Skip** unless Local 2 is a shop customers visit with opening hours. In that case set up a Business Profile first. |
-| Review snippet / `aggregateRating` | No: no reviews are collected or shown on the page. | Medium to high (needs a review system) | Stars are the most visible product enhancement, but… | **Don't add** (§5): the content must be visible and genuine, and testimonial claims carry COFEPRIS/PROFECO risk. Organization/LocalBusiness self-reviews are ineligible anyway. |
-| FAQ (`FAQPage`) | **Feature removed.** "no longer appear in Google Search starting May 7, 2026". Docs removed June 2026. | n/a | None | **Don't add.** The visible *preguntas frecuentes* stay as page content. |
-| Q&A (`QAPage`) | No. Needs user-submitted answers. "Don't use QAPage markup for FAQ pages" | n/a | None | Skip. |
-| HowTo (for *Cómo prepararlo*) | **Feature removed** (2023, "no longer shown in search results"). | n/a | None | Skip. |
-| Sitelinks search box | **Removed** (November 2024). The site has no search anyway. | n/a | None | Skip. |
-| Carousel / structured data carousels (beta) | Carousel needs Recipe, Course, Restaurant or Movie. The beta is EEA, Türkiye and South Africa only. | n/a | None in Mexico | Skip. |
-| Image metadata (license) | Possible | Small | Very low. Product renders don't need license badges. | Skip. |
-| Video | No product videos | n/a | None | Revisit only if videos are published on the site. |
-| Article, Course, Dataset, Discussion forum, Education Q&A, Employer rating, Event, Job posting, Math solver, Movie, Profile page, Recipe, Software app, Speakable, Paywalled content, Vacation rental | No: content types the shop doesn't have. | n/a | None | Skip. |
+| Type (gallery)                                                                                                                                                                                        | Eligible?                                                                                                                                                   | Effort                                                | Value for this shop                                                                                 | Recommendation                                                                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Product → product snippet**                                                                                                                                                                         | **Yes.** Needs `name` plus one of `offers`/`review`/`aggregateRating`. The page focuses on one product.                                                     | Done                                                  | **Medium.** Price and "En existencia" in the text result for brand and product queries.             | **Keep.** Replace the placeholder price before relying on it (§5).                                                                                                                          |
+| **Product → merchant listing experiences**                                                                                                                                                            | **Doubtful** (§4.1): purchase via WhatsApp, and the Merchant Center ban on supplements in Mexico.                                                           | Markup done. Delivery time, returns and GTIN pending. | **Low now.** Potentially high, but probably blocked by policy.                                      | **Keep the Offer.** Add `deliveryTime`, a return policy and `gtin` only when the owner confirms them. They also feed product snippets and the knowledge panel. Re-evaluate after Stripe.    |
+| Shipping details (`OfferShippingDetails`, or org-level `ShippingService`)                                                                                                                             | Markup present but incomplete (no `deliveryTime`).                                                                                                          | Small                                                 | Low to medium. Shows envío cost and time.                                                           | When delivery times are known, add `deliveryTime`. Or move to an org-level `ShippingService` with an `orderValue` condition (§4.2).                                                         |
+| Return policy (`MerchantReturnPolicy`)                                                                                                                                                                | Yes, once a policy exists.                                                                                                                                  | Small                                                 | Low to medium. Can show in results and the knowledge panel.                                         | **Add under Organization** once the owner defines a return policy. The page must state it too.                                                                                              |
+| Product variants (`ProductGroup`)                                                                                                                                                                     | Not applicable. `variesBy` supports only color, size, suggestedAge, suggestedGender, material and pattern, not flavor. The four tubs are separate products. | n/a                                                   | None                                                                                                | Skip.                                                                                                                                                                                       |
+| **Organization**                                                                                                                                                                                      | Yes. No required properties.                                                                                                                                | Done                                                  | **Medium.** Logo, contact and address in the knowledge panel.                                       | **Keep.** Consider the more specific `OnlineStore` subtype (Google: "if you have an ecommerce site … we recommend using the OnlineStore subtype"). Check that the logo reads well on white. |
+| **WebSite / site name**                                                                                                                                                                               | Yes. Must be on the domain home page, which it is.                                                                                                          | Done                                                  | Medium. Fixes "Perfect Genlabs" as the site name in results.                                        | **Keep.** Optionally add `alternateName`.                                                                                                                                                   |
+| **Breadcrumb**                                                                                                                                                                                        | Yes. The trail is visible on the page.                                                                                                                      | Done                                                  | Low. **Desktop only** since January 2025. With a two-level trail the visible gain is small.         | **Keep** (zero maintenance).                                                                                                                                                                |
+| Local business                                                                                                                                                                                        | Technically yes (`name` and `address` required).                                                                                                            | Small                                                 | Low. The shop sells online. A storefront knowledge panel comes mainly from Google Business Profile. | **Skip** unless Local 2 is a shop customers visit with opening hours. In that case set up a Business Profile first.                                                                         |
+| Review snippet / `aggregateRating`                                                                                                                                                                    | No: no reviews are collected or shown on the page.                                                                                                          | Medium to high (needs a review system)                | Stars are the most visible product enhancement, but…                                                | **Don't add** (§5): the content must be visible and genuine, and testimonial claims carry COFEPRIS/PROFECO risk. Organization/LocalBusiness self-reviews are ineligible anyway.             |
+| FAQ (`FAQPage`)                                                                                                                                                                                       | **Feature removed.** "no longer appear in Google Search starting May 7, 2026". Docs removed June 2026.                                                      | n/a                                                   | None                                                                                                | **Don't add.** The visible _preguntas frecuentes_ stay as page content.                                                                                                                     |
+| Q&A (`QAPage`)                                                                                                                                                                                        | No. Needs user-submitted answers. "Don't use QAPage markup for FAQ pages"                                                                                   | n/a                                                   | None                                                                                                | Skip.                                                                                                                                                                                       |
+| HowTo (for _Cómo prepararlo_)                                                                                                                                                                         | **Feature removed** (2023, "no longer shown in search results").                                                                                            | n/a                                                   | None                                                                                                | Skip.                                                                                                                                                                                       |
+| Sitelinks search box                                                                                                                                                                                  | **Removed** (November 2024). The site has no search anyway.                                                                                                 | n/a                                                   | None                                                                                                | Skip.                                                                                                                                                                                       |
+| Carousel / structured data carousels (beta)                                                                                                                                                           | Carousel needs Recipe, Course, Restaurant or Movie. The beta is EEA, Türkiye and South Africa only.                                                         | n/a                                                   | None in Mexico                                                                                      | Skip.                                                                                                                                                                                       |
+| Image metadata (license)                                                                                                                                                                              | Possible                                                                                                                                                    | Small                                                 | Very low. Product renders don't need license badges.                                                | Skip.                                                                                                                                                                                       |
+| Video                                                                                                                                                                                                 | No product videos                                                                                                                                           | n/a                                                   | None                                                                                                | Revisit only if videos are published on the site.                                                                                                                                           |
+| Article, Course, Dataset, Discussion forum, Education Q&A, Employer rating, Event, Job posting, Math solver, Movie, Profile page, Recipe, Software app, Speakable, Paywalled content, Vacation rental | No: content types the shop doesn't have.                                                                                                                    | n/a                                                   | None                                                                                                | Skip.                                                                                                                                                                                       |
 
 ### 4.1 Merchant listings: does a WhatsApp-closing, supplement shop qualify?
 
@@ -205,7 +205,7 @@ products unless Google's policy for Mexico changes.
 Google recommends "a global shipping policy for your business under `Organization` markup instead" of per-offer details,
 and the same for returns (merchant listing doc). The org-level `ShippingService` supports `shippingConditions` with an
 `orderValue` range and `doesNotShip`, and its example is for MX (shipping policy doc). The envío rule can't be expressed
-exactly: it is free from `ENVIO_GRATIS_DESDE` (3) *products*, while `orderValue` conditions are in money. While all four
+exactly: it is free from `ENVIO_GRATIS_DESDE` (3) _products_, while `orderValue` conditions are in money. While all four
 prices are equal it maps to an order value of 3 × price. If the prices diverge, keep the current per-offer
 "one tub = $500" model, which `seo.ts` already documents.
 
@@ -220,7 +220,7 @@ if merchant listings become available (§4.1).
 Structured data is part of "la información con la que se comercialicen" the products. Google shows its strings (name,
 description, price) in results, so the same rules apply to it as to visible copy.
 
-1. **Description and name.** Keep them composition-only and derived from the *etiqueta* data, as `seo.ts` does
+1. **Description and name.** Keep them composition-only and derived from the _etiqueta_ data, as `seo.ts` does
    (`denominacion` + `dato`). Never put benefit claims in markup, including "hidden" ones: Google forbids marking up
    invisible content anyway (general guidelines). The CI copy checker already scans the JSON-LD.
 2. **Reviews and ratings.** Don't add `review` or `aggregateRating`. Reasons:
@@ -239,7 +239,7 @@ description, price) in results, so the same rules apply to it as to visible copy
 4. **Certifications and endorsements.** Don't add `hasCertification`, `award`, or a founder `Person` with professional
    credentials. The COFEPRIS permit is "[en trámite]" and the founder data are placeholders. Professional-endorsement
    claims need evidence (LFPC 32 ¶4). The GMP claim needs the certificate (LGS 306-I).
-5. **FAQ answers.** The FAQ rich result is gone, so there is no reason to copy the *preguntas* into markup.
+5. **FAQ answers.** The FAQ rich result is gone, so there is no reason to copy the _preguntas_ into markup.
 
 ---
 
@@ -259,7 +259,7 @@ description, price) in results, so the same rules apply to it as to visible copy
    Optionally add WebSite `alternateName`, and extra product images at 1x1/4x3/16x9.
 5. **Don't add:** FAQPage, HowTo, QAPage, Review/AggregateRating, LocalBusiness (unless there is a walk-in shop),
    ProductGroup, or any media/content types from the gallery.
-6. **After Stripe:** re-check merchant listing eligibility in the Search Console *Merchant listings* report (§7). Re-read
+6. **After Stripe:** re-check merchant listing eligibility in the Search Console _Merchant listings_ report (§7). Re-read
    the Merchant Center Healthcare & medicines policy for Mexico; if it still bans supplements, merchant listings stay off
    the table.
 
@@ -275,9 +275,9 @@ description, price) in results, so the same rules apply to it as to visible copy
   such as Organization and WebSite.
 - **URL Inspection** in Search Console. "Test live URL" confirms that Googlebot's rendered HTML contains the JSON-LD.
 - **Search Console rich result reports** (Rich result status reports help):
-  - *Shopping → Merchant listings* and *Shopping → Product snippets*.
-  - *Enhancements → Breadcrumbs*.
-  - *Unparsable structured data*.
+  - _Shopping → Merchant listings_ and _Shopping → Product snippets_.
+  - _Enhancements → Breadcrumbs_.
+  - _Unparsable structured data_.
   - There is no Organization report.
   - A drop in valid items without a rise in invalid ones usually means the markup stopped being emitted (merchant listing
     doc, "Monitor rich results").

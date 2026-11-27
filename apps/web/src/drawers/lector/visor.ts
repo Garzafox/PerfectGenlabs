@@ -134,8 +134,7 @@ export function crearVisor(id0: ProductoId, dep: Dependencias = NAVEGADOR): Viso
             const c = m.mount(el.stage, el.host, {
               rm: dep.menosMovimiento(),
               onError: (err) => vigente && fallar(err),
-              onState: (st: EstadoLector) =>
-                st.id === id && poner({ vista: st.view, zoomed: st.zoomed, hires: st.hires, zoom: st.zoom }),
+              onState: (st: EstadoLector) => st.id === id && poner({ vista: st.view, zoomed: st.zoomed, hires: st.hires, zoom: st.zoom }),
               onLive: (lid) => lid === id && e.modo === 'live' && poner({ vivo: true }),
             })
             clearTimeout(guard)

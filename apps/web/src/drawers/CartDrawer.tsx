@@ -23,7 +23,7 @@ export function CartDrawer() {
   const abierto = useCajon().cajon === 'carrito'
   const orden = useOrden()
   const { lineas, n, subtotal, envio, total } = carrito
-    const [nuevo, setNuevo] = useState<{ id: ProductoId; k: number } | null>(null)
+  const [nuevo, setNuevo] = useState<{ id: ProductoId; k: number } | null>(null)
   const resto = orden.filter((p) => !carrito.cantidadDe(p.id))
   const ranuras = ranurasEnvio(n)
 

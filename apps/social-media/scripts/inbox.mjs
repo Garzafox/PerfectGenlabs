@@ -9,9 +9,7 @@ const LIMITE = 20
 
 // sops decrypts to stdout only, so the key never touches the disk.
 const secretos = fileURLToPath(new URL('../secrets.sops.env', import.meta.url))
-const { STALWART_API_KEY: clave } = JSON.parse(
-  execFileSync('sops', ['decrypt', '--output-type', 'json', secretos], { encoding: 'utf8' }),
-)
+const { STALWART_API_KEY: clave } = JSON.parse(execFileSync('sops', ['decrypt', '--output-type', 'json', secretos], { encoding: 'utf8' }))
 const cabeceras = { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' }
 
 const sesion = await fetch(`${SERVIDOR}/jmap/session`, { headers: cabeceras }).then(respuesta)
@@ -62,7 +60,14 @@ if (!numero) {
     console.error(`No email number ${numero}: the list has ${correos.length}.`)
     process.exit(1)
   }
-  const [[, { list: [correo] }]] = await jmap([
+  const [
+    [
+      ,
+      {
+        list: [correo],
+      },
+    ],
+  ] = await jmap([
     [
       'Email/get',
       {

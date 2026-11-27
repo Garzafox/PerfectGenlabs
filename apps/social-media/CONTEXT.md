@@ -21,6 +21,15 @@ _Avoid_: control (the purpose, not the kind), human persona, real account
 The approved images that define a persona's face. Each image generation of the persona sends some of them.
 _Avoid_: face set, training set, dataset
 
+**Home city**:
+The city where a persona lives, for example Monterrey. Its names, places and slang fit this city.
+_Avoid_: location (a recurring place), city of origin
+
+**Origin**:
+The nationality or background of a persona, for example Mexican, or Korean and living in Mexico. Its name fits its
+origin.
+_Avoid_: nationality (too narrow), ethnicity
+
 **Location**:
 A recurring place where a persona appears, for example her apartment or her gym.
 _Avoid_: setting, scene, place (for the recurring concept)
@@ -35,7 +44,7 @@ _Avoid_: voice (for writing), style (for writing)
 
 **Channel**:
 One platform presence of a persona, for example `@ana` on Instagram. A persona can have many channels.
-_Avoid_: account, profile, handle (for the whole presence; a *handle* is only its `@name`)
+_Avoid_: account, profile, handle (for the whole presence; a _handle_ is only its `@name`)
 
 ### Content
 
@@ -84,7 +93,7 @@ _Avoid_: client, sponsor, advertiser
 **Check**:
 An automatic test that a post or an asset must pass in the review step. A check is a rule, vision or guideline check, and
 it is either blocking or a warning.
-_Avoid_: validation, test, rule (for the whole concept; a *rule check* is one kind)
+_Avoid_: validation, test, rule (for the whole concept; a _rule check_ is one kind)
 
 **Confirmation**:
 A team member's accept or send-back of the result of one step, for example a generated image. Each step has a switch

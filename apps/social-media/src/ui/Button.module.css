@@ -1,0 +1,116 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-label);
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast),
+    background var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast);
+}
+
+.button[data-focus-visible] {
+  box-shadow: var(--focus-ring);
+}
+
+.button[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-offset-sm);
+}
+
+/* The leopard pattern drifts slowly behind the primary button. */
+.primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pattern-leopard) 0 0 / 120px;
+  opacity: 0.13;
+  animation: drift var(--duration-drift) linear infinite;
+}
+
+.primary[data-hovered] {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-offset-md);
+}
+
+.primary[data-pressed] {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-accent-2);
+}
+
+.secondary {
+  background: var(--color-surface-raised);
+  border-color: var(--color-line-strong);
+  color: var(--color-text);
+}
+
+.secondary[data-hovered] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.ghost[data-hovered] {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.danger {
+  background: color-mix(in srgb, var(--color-bad) 14%, transparent);
+  border-color: color-mix(in srgb, var(--color-bad) 40%, transparent);
+  color: var(--color-bad);
+}
+
+.danger[data-hovered] {
+  background: color-mix(in srgb, var(--color-bad) 24%, transparent);
+}
+
+.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13.5px;
+}
+
+.iconOnly {
+  width: 34px;
+  padding: 0;
+}
+
+.sm.iconOnly {
+  width: 28px;
+}
+
+@keyframes drift {
+  to {
+    background-position: 120px 60px;
+  }
+}
