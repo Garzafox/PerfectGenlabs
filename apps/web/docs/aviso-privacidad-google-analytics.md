@@ -1,4 +1,4 @@
-# Aviso de privacidad: Google Analytics section (GGG-58)
+# Aviso de privacidad: Google Analytics section (#41)
 
 The notice now lives in this app at `/aviso-privacidad` ([`src/routes/aviso-privacidad.tsx`](../src/routes/aviso-privacidad.tsx)),
 and every "Aviso de privacidad" link points there. The old page (https://perfectgenlabs.com.mx/aviso-privacidad.html) loaded
@@ -50,7 +50,7 @@ recomendamos su uso") described implied consent and contradicted the banner.
   issue asked for "only after the visitor accepts". That holds for cookies, but not for every signal sent to Google, so the
   draft says so explicitly. If you would rather Google receive nothing until "Aceptar", the code has to stop loading gtag.js
   before consent (basic Consent Mode). Then this sentence can go.
-- **Microsoft Clarity.** Added in GGG-62 under the medición purpose, with its own subsection in the notice. Unlike GA it sends
+- **Microsoft Clarity.** Added in #45 under the medición purpose, with its own subsection in the notice. Unlike GA it sends
   nothing before consent: `cargarClarity` only runs once medición is accepted. Clarity always gets `ad_Storage: denied`,
   because we don't use Microsoft Ads.
 - **Umami.** Counts visits from everyone, consent or not, so its subsection sits outside the two purposes. It needs no
@@ -76,4 +76,4 @@ recomendamos su uso") described implied consent and contradicted the banner.
   - [Complemento de inhabilitación de Google Analytics](https://tools.google.com/dlpage/gaoptout?hl=es)
 - **Old notice.** The text this page replaces: https://perfectgenlabs.com.mx/aviso-privacidad.html (last changed
   18 December 2016). Contact details now come from `src/data/negocio.ts` (address as printed on the labels).
-- **Issue.** [GGG-58](https://linear.app/gggfox-projects/issue/GGG-58/add-a-google-analytics-section-to-the-aviso-de-privacidad).
+- **Issue.** [#41](https://github.com/Garzafox/PerfectGenlabs/issues/41).

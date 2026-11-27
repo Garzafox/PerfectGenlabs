@@ -95,6 +95,11 @@ An automatic test that a post or an asset must pass in the review step. A check 
 it is either blocking or a warning.
 _Avoid_: validation, test, rule (for the whole concept; a _rule check_ is one kind)
 
+**Confirmation**:
+A team member's accept or send-back of the result of one step, for example a generated image. Each step has a switch
+for it. When the results of a step are good enough, the team turns its switch off and the step continues by itself.
+_Avoid_: approval (for one step), review (the step), sign-off
+
 **Approval**:
 A team member's decision that a post can go on to scheduling. A post with a failed blocking check cannot get one.
 _Avoid_: sign-off, OK, acceptance
