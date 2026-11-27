@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "open:instagram": "node scripts/open-instagram.mjs",
-    "inbox": "node scripts/inbox.mjs"
+    "inbox": "node scripts/inbox.mjs",
+    "prototype": "python3 -m http.server 4322 --directory prototype"
   },
   "devDependencies": {
     "patchright": "^1.64.2"
