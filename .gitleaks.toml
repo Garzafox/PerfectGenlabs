@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SOPS encrypted values are ciphertext, not secrets"
+regexes = ['''ENC\[AES256_GCM,[^\]]+\]''']

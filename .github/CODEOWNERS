@@ -1,0 +1,15 @@
+/.github/workflows/ @gggfox
+/.github/actions/ @gggfox
+/.github/CODEOWNERS @gggfox
+/.github/dependabot.yml @gggfox
+
+/.sops.yaml @gggfox
+/apps/social-media/secrets.sops.env @gggfox
+/.gitleaks.toml @gggfox
+/.semgrepignore @gggfox
+
+/apps/social-media/convex/schema.ts @gggfox
+/apps/social-media/convex/convex.config.ts @gggfox
+
+/apps/web/Dockerfile @gggfox
+/apps/social-media/Dockerfile @gggfox

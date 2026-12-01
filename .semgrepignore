@@ -1,0 +1,6 @@
+:include .gitignore
+
+routeTree.gen.ts
+convex/_generated/
+src/paraglide/
+*.test.ts
