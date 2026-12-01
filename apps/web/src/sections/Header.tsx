@@ -61,7 +61,7 @@ export function Header() {
     }
     addEventListener('scroll', onScroll, { passive: true })
     addEventListener('resize', onScroll)
-    document.fonts?.ready.then(spy)
+    void document.fonts?.ready.then(spy)
     spy()
     return () => {
       removeEventListener('scroll', onScroll)

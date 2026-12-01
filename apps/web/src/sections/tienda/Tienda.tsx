@@ -31,7 +31,10 @@ export function Tienda() {
         let mejor = Infinity
         for (let i = 0; i < n; i++) {
           const d = Math.abs(izq(i) - x)
-          if (d < mejor) ((mejor = d), (k = i))
+          if (d < mejor) {
+            mejor = d
+            k = i
+          }
         }
       }
       const b = bloqueo.current

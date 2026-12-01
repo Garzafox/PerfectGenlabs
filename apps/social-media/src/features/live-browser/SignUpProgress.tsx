@@ -68,15 +68,16 @@ function CodeTimer({ receivedAt }: { receivedAt: string }) {
 /* The Instagram code from the Persona inbox, while Instagram asks for it. */
 function CodeBox({ persona, onCopy, isCopied }: { persona: PersonaRow; onCopy: (code: string) => void; isCopied: boolean }) {
   const code = useInstagramCode(persona.id, true)
+  const found = code.data
   // The viewer's local time, only for reading. The countdown does not use it.
-  const time = code.data ? new Date(code.data.receivedAt).toLocaleTimeString() : null
+  const time = found ? new Date(found.receivedAt).toLocaleTimeString() : null
   return (
     <div className={styles.codeBox} role="status">
       <span className={styles.factLabel}>{m.live_code_title()}</span>
-      {code.data ? (
+      {found ? (
         <div className={styles.codeRow}>
-          <span className={styles.code}>{code.data.code}</span>
-          <Button variant="primary" size="sm" onPress={() => onCopy(code.data!.code)}>
+          <span className={styles.code}>{found.code}</span>
+          <Button variant="primary" size="sm" onPress={() => onCopy(found.code)}>
             {isCopied ? m.live_copied() : m.live_copy()}
           </Button>
         </div>
@@ -86,7 +87,7 @@ function CodeBox({ persona, onCopy, isCopied }: { persona: PersonaRow; onCopy: (
         </p>
       )}
       {time && <p className={styles.help}>{m.live_code_received({ time })}</p>}
-      {code.data && <CodeTimer receivedAt={code.data.receivedAt} />}
+      {found && <CodeTimer receivedAt={found.receivedAt} />}
     </div>
   )
 }

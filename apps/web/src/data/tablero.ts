@@ -1,4 +1,5 @@
 /* Tablero: the eight label facts compared across the four products. Description only, read off the labels. */
+import { requerir } from '#/lib/requerir'
 import type { Producto } from './productos'
 import { endulzantesDe, porPorcion, saborCorto, textoEnergia, tramo } from './productos'
 
@@ -19,7 +20,7 @@ export interface Dato {
 /** The sweeteners' stretch of the ingredient list, as printed: "sucralosa 210 mg/100 g y stevia 80 mg/100 g". */
 const endulzantesEnLista = (p: Producto) => {
   const e = endulzantesDe(p)
-  return tramo(p, p.lista.indexOf(e[0]), p.lista.indexOf(e[e.length - 1]) + 1)
+  return tramo(p, p.lista.indexOf(requerir(e[0])), p.lista.indexOf(requerir(e[e.length - 1])) + 1)
 }
 
 export const DATOS: readonly Dato[] = [

@@ -1,4 +1,6 @@
+import { runInNewContext } from 'node:vm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { requerir } from '#/lib/requerir'
 import { CLARITY_ID, elegirCookies, GA_ID, leerEleccion, permisos, snippetHead } from './consentimiento'
 
 describe('leerEleccion', () => {
@@ -34,12 +36,18 @@ describe('permisos', () => {
   })
 })
 
+interface VentanaFalsa {
+  gtag?: unknown
+  clarity?: { q?: IArguments[] }
+  dataLayer?: IArguments[]
+}
+
 /** Runs the <head> snippet with nothing but fake browser globals in scope, as the page would before any bundle loads. */
 function correr(hostname: string, inicial: string) {
   let guardado = inicial
   const scripts: Array<{ src: string }> = []
   const oyentes: Array<() => void> = []
-  const window: Record<string, any> = {}
+  const window: VentanaFalsa = {}
   const document = {
     readyState: 'complete',
     head: { appendChild: (s: { src: string }) => scripts.push(s) },
@@ -49,15 +57,15 @@ function correr(hostname: string, inicial: string) {
   const cambiar = (v: string) => (guardado = v)
   const addEventListener = (_: string, f: () => void) => oyentes.push(f)
   const setTimeout = (f: () => void) => oyentes.push(f)
-  new Function('window', 'location', 'localStorage', 'document', 'addEventListener', 'removeEventListener', 'setTimeout', snippetHead)(
+  runInNewContext(snippetHead, {
     window,
-    { hostname },
+    location: { hostname },
     localStorage,
     document,
     addEventListener,
-    () => {},
+    removeEventListener: () => {},
     setTimeout,
-  )
+  })
   const llamadas = () => (window.dataLayer ?? []).map((a: IArguments) => Array.from(a))
   const cargar = () => oyentes[0]?.()
   return { window, scripts, llamadas, cargar, cambiar }
@@ -90,7 +98,7 @@ describe('snippetHead', () => {
     const con = correr('perfectgenlabs.com.mx', 'medicion')
     con.cargar()
     expect(con.scripts.map((s) => s.src)).toContain(`https://www.clarity.ms/tag/${CLARITY_ID}`)
-    expect(Array.from(con.window.clarity.q[0])).toEqual(['consentv2', { analytics_Storage: 'granted', ad_Storage: 'denied' }])
+    expect(Array.from(requerir(con.window.clarity?.q?.[0]))).toEqual(['consentv2', { analytics_Storage: 'granted', ad_Storage: 'denied' }])
   })
 
   it('leaves Clarity out when medición was withdrawn before the deferred load', () => {
@@ -107,7 +115,7 @@ function navegador(hostname: string) {
   const scripts: Array<{ src: string }> = []
   const cookies = new Map<string, string>()
   const gtag = vi.fn()
-  const window: Record<string, any> = { gtag }
+  const window: VentanaFalsa = { gtag }
   vi.stubGlobal('window', window)
   vi.stubGlobal('location', { hostname })
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} })
@@ -118,8 +126,8 @@ function navegador(hostname: string) {
       return [...cookies].map(([k, v]) => `${k}=${v}`).join('; ')
     },
     set cookie(c: string) {
-      const [par, ...resto] = c.split(';')
-      const [k, v] = par.split('=')
+      const [par = '', ...resto] = c.split(';')
+      const [k = '', v = ''] = par.split('=')
       if (resto.some((r) => r.trim().startsWith('expires=Thu, 01 Jan 1970'))) cookies.delete(k)
       else cookies.set(k, v)
     },

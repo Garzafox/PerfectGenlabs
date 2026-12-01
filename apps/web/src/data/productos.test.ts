@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { requerir } from '#/lib/requerir'
 import { notaPreparar, PRECAUCIONES, PRODUCTO, PRODUCTOS, porPorcion, tramo } from '#/data/productos'
 
 /* The strings below are printed on the labels: the derived copy must reproduce them exactly. */
@@ -80,7 +81,7 @@ describe('la prosa coincide con la etiqueta', () => {
 
   test('el dato de la tarjeta usa las cantidades de la tabla', () => {
     const e = PRODUCTO.electrolitos
-    const mg = (fila: string) => parseFloat(porPorcion(e, fila)!)
+    const mg = (fila: string) => parseFloat(requerir(porPorcion(e, fila)))
     expect(e.dato).toContain(`${mg('Sodio') + mg('Potasio') + mg('Magnesio')} mg de mezcla de electrolitos`)
     expect(e.dato).toContain(`${porPorcion(e, 'Taurina')} de taurina`)
     for (const p of [PRODUCTO.colageno, PRODUCTO['colageno-berry']]) {

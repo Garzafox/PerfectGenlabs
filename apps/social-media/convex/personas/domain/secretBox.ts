@@ -35,20 +35,22 @@ function randomIndex(size: number): number {
   const byte = new Uint8Array(1)
   do {
     crypto.getRandomValues(byte)
-  } while (byte[0]! >= limit)
-  return byte[0]! % size
+  } while ((byte[0] ?? 0) >= limit)
+  return (byte[0] ?? 0) % size
 }
 
 /* A 20-character password with at least one lowercase letter, uppercase letter, digit and symbol. Characters that look
    alike (l, I, O, 0, 1) are not used, because a person can need to type the password on a phone. */
 export function generatePassword(): string {
   const sets = [LOWER, UPPER, DIGITS, SYMBOLS]
-  const chars = sets.map((set) => set[randomIndex(set.length)]!)
-  while (chars.length < PASSWORD_LENGTH) chars.push(ALPHABET[randomIndex(ALPHABET.length)]!)
+  const chars = sets.map((set) => set.charAt(randomIndex(set.length)))
+  while (chars.length < PASSWORD_LENGTH) chars.push(ALPHABET.charAt(randomIndex(ALPHABET.length)))
   // Fisher-Yates shuffle, so the required characters are not always at the start.
   for (let i = chars.length - 1; i > 0; i--) {
     const j = randomIndex(i + 1)
-    ;[chars[i], chars[j]] = [chars[j]!, chars[i]!]
+    const atI = chars[i] ?? ''
+    chars[i] = chars[j] ?? ''
+    chars[j] = atI
   }
   return chars.join('')
 }

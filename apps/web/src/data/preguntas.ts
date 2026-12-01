@@ -1,4 +1,5 @@
 /* Preguntas frecuentes. One list for both layouts: the desktop card grid and the tablet/phone question list. */
+import { requerir } from '#/lib/requerir'
 import { dinero, ENVIO, ENVIO_GRATIS_DESDE } from './negocio'
 import type { Producto } from './productos'
 import { endulzantesDe, PRECAUCION, PRODUCTO, unirY } from './productos'
@@ -17,8 +18,9 @@ export interface Pregunta {
 /** "sucralosa (210 mg/100 g) y stevia (80 mg/100 g)", or "stevia y sucralosa (180 mg/100 g cada una)" when the amounts match. */
 const endulzantesCon = (p: Producto) => {
   const e = endulzantesDe(p)
-  return e.every((x) => x.mgPor100g === e[0].mgPor100g)
-    ? `${unirY(e.map((x) => x.endulzante))} (${e[0].mgPor100g} mg/100 g cada una)`
+  const primero = requerir(e[0])
+  return e.every((x) => x.mgPor100g === primero.mgPor100g)
+    ? `${unirY(e.map((x) => x.endulzante))} (${primero.mgPor100g} mg/100 g cada una)`
     : unirY(e.map((x) => `${x.endulzante} (${x.mgPor100g} mg/100 g)`))
 }
 

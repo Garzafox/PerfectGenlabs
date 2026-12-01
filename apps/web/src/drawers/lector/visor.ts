@@ -36,8 +36,8 @@ export interface ElementosVisor {
 
 export interface Visor {
   /** Current state; a new object on every change (useSyncExternalStore). */
-  leer(): EstadoVisor
-  suscribir(fn: () => void): () => void
+  leer: () => EstadoVisor
+  suscribir: (fn: () => void) => () => void
   /** Pick the mode and, with WebGL, fetch and mount the 3D tub. Returns the teardown. */
   conectar(el: ElementosVisor): () => void
   /** Every open and every product change: front view, no zoom. */

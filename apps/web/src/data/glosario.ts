@@ -1,5 +1,6 @@
 /* Glosario de ingredientes (desktop): what each ingredient IS (origin, chemical form), never what it does.
    `en`: amount per serving and place in the ingredient list, per product, read off productos.ts. */
+import { requerir } from '#/lib/requerir'
 import type { ItemLista, Producto, ProductoId } from './productos'
 import { endulzantesDe, porPorcion, PRODUCTOS, unirY } from './productos'
 
@@ -17,7 +18,7 @@ const lugar = (p: Producto, items: readonly ItemLista[]) => `${unirY(items.map((
 const en = (item: ItemLista, cantidad: (p: Producto) => string): Ingrediente['en'] =>
   Object.fromEntries(PRODUCTOS.filter((p) => p.lista.includes(item)).map((p) => [p.id, [cantidad(p), lugar(p, [item])] as const]))
 /** The table's per-serving amount, without empty decimals ("5.00 g" → "5 g"). */
-const deTabla = (fila: string) => (p: Producto) => porPorcion(p, fila)!.replace(/\.0+ /, ' ')
+const deTabla = (fila: string) => (p: Producto) => requerir(porPorcion(p, fila), fila).replace(/\.0+ /, ' ')
 /** Sweeteners, declared per 100 g: "210 mg y 80 mg por 100 g". */
 const endulzantesEn = (): Ingrediente['en'] =>
   Object.fromEntries(

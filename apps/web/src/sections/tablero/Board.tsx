@@ -7,6 +7,7 @@ import { DATOS, unidad, valorCorto } from '#/data/tablero'
 import type { Valor } from '#/data/tablero'
 import { sublinea } from '#/data/productos'
 import { cx } from '#/lib/cx'
+import { requerir } from '#/lib/requerir'
 import { useOrden } from '#/state/orden'
 import { useCajon } from '#/state/cajon'
 import ui from '#/components/ui.module.css'
@@ -58,22 +59,36 @@ export function Board() {
   const enfocar = (r: number, c: number) => {
     r = Math.max(0, Math.min(orden.length - 1, r))
     c = Math.max(0, Math.min(C - 1, c))
-    if (c !== pin.c) setAnuncio(`${DATOS[c].titulo}: ${DATOS[c].definicion}`)
+    const dato = DATOS[c]
+    if (dato && c !== pin.c) setAnuncio(`${dato.titulo}: ${dato.definicion}`)
     setPin({ r, c })
     setVista({ r, c })
     celdas.current[r * C + c]?.focus({ preventScroll: true })
   }
   const tecla = (e: KeyboardEvent, r: number, c: number) => {
     const mv = ({ ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] } as Record<string, [number, number]>)[e.key]
-    const stop = () => (e.preventDefault(), e.stopPropagation())
-    if (mv) (stop(), enfocar(r + mv[0], c + mv[1]))
-    else if (e.key === 'Home') (stop(), enfocar(e.ctrlKey ? 0 : r, 0))
-    else if (e.key === 'End') (stop(), enfocar(e.ctrlKey ? orden.length - 1 : r, C - 1))
-    else if (e.key === 'Enter' || e.key === ' ') (stop(), abrirEtiqueta(orden[r].id, e.currentTarget as HTMLElement))
+    const stop = () => {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    const fila = orden[r]
+    if (mv) {
+      stop()
+      enfocar(r + mv[0], c + mv[1])
+    } else if (e.key === 'Home') {
+      stop()
+      enfocar(e.ctrlKey ? 0 : r, 0)
+    } else if (e.key === 'End') {
+      stop()
+      enfocar(e.ctrlKey ? orden.length - 1 : r, C - 1)
+    } else if ((e.key === 'Enter' || e.key === ' ') && fila) {
+      stop()
+      abrirEtiqueta(fila.id, e.currentTarget as HTMLElement)
+    }
   }
 
-  const p = orden[vista.r]
-  const col = DATOS[vista.c]
+  const p = requerir(orden[vista.r])
+  const col = requerir(DATOS[vista.c])
   const x = col.valor(p)
 
   return (

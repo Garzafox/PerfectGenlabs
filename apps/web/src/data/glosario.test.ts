@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { requerir } from '#/lib/requerir'
 import { GRUPOS, INGREDIENTES } from '#/data/glosario'
 import { PRODUCTO, PRODUCTOS } from '#/data/productos'
 
@@ -40,7 +41,7 @@ describe('glosario', () => {
   })
 
   test('sigue a la tabla cuando cambia', () => {
-    const [, porcion] = PRODUCTO.electrolitos.tabla.filas.find(([n]) => n === 'Taurina')!
-    expect(INGREDIENTES.taurina.en.electrolitos![0]).toBe(porcion)
+    const [, porcion] = requerir(PRODUCTO.electrolitos.tabla.filas.find(([n]) => n === 'Taurina'))
+    expect(requerir(INGREDIENTES.taurina.en.electrolitos)[0]).toBe(porcion)
   })
 })

@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { PRODUCTOS } from '#/data/productos'
+import { requerir } from '#/lib/requerir'
 import { DATOS, unidad, valorCorto } from '#/data/tablero'
 
-const dato = (titulo: string) => DATOS.find((d) => d.titulo === titulo)!
+const dato = (titulo: string) => requerir(DATOS.find((d) => d.titulo === titulo))
 
 describe('tablero', () => {
   test('valores cortos de los ocho datos (catálogo: creatina, electrolitos, colágeno, colágeno berry)', () => {
@@ -19,7 +20,7 @@ describe('tablero', () => {
   })
 
   test('la unidad completa lleva la equivalencia en oz', () => {
-    const x = dato('Se mezcla en').valor(PRODUCTOS[1])
+    const x = dato('Se mezcla en').valor(requerir(PRODUCTOS[1]))
     expect(x.tipo === 'num' && [unidad(x), unidad(x, true)]).toEqual(['ml · 10 oz', 'ml'])
   })
 

@@ -16,7 +16,11 @@ export function barajar<T>(items: readonly T[], random: () => number = Math.rand
   const a = [...items]
   for (let k = a.length - 1; k > 0; k--) {
     const j = Math.floor(random() * (k + 1))
-    ;[a[k], a[j]] = [a[j], a[k]]
+    const x = a[k]
+    const y = a[j]
+    if (x === undefined || y === undefined) continue
+    a[k] = y
+    a[j] = x
   }
   return a
 }

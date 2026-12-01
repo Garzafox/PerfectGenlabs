@@ -6,6 +6,7 @@ import { ProductName } from '#/components/ProductName'
 import { GRUPOS, INGREDIENTES } from '#/data/glosario'
 import type { IngredienteId } from '#/data/glosario'
 import type { ProductoId } from '#/data/productos'
+import { requerir } from '#/lib/requerir'
 import { SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
 import { useOrden } from '#/state/orden'
@@ -21,7 +22,7 @@ interface Cable {
 }
 
 const PRIMERO = Object.keys(INGREDIENTES)[0] as IngredienteId
-const ingredienteDe = (pid: ProductoId) => (Object.keys(INGREDIENTES) as IngredienteId[]).find((k) => INGREDIENTES[k].en[pid])!
+const ingredienteDe = (pid: ProductoId) => requerir((Object.keys(INGREDIENTES) as IngredienteId[]).find((k) => INGREDIENTES[k].en[pid]))
 
 /** Lo que hay dentro (desktop only): ingredient chips → leopard-framed definition card → the products that contain it. */
 export function Ingredientes() {
@@ -52,7 +53,7 @@ export function Ingredientes() {
     if (!m || !card) return
     const box = m.getBoundingClientRect()
     if (!box.width) return // not rendered below 1024 px
-    const col = (sel: string) => m.querySelector(sel)!.getBoundingClientRect()
+    const col = (sel: string) => requerir(m.querySelector(sel), sel).getBoundingClientRect()
     const ci = col(`.${s.ci}`)
     const cc = col(`.${s.cc}`)
     const cp = col(`.${s.cp}`)
@@ -80,11 +81,14 @@ export function Ingredientes() {
     if (!m) return
     const ro = new ResizeObserver(() => trazar())
     ro.observe(m)
-    document.fonts?.ready.then(trazar)
+    void document.fonts?.ready.then(trazar)
     return () => ro.disconnect()
   }, [trazar])
 
-  const filas = orden.filter((p) => it.en[p.id])
+  const filas = orden.flatMap((p) => {
+    const en = it.en[p.id]
+    return en ? [{ p, en }] : []
+  })
   return (
     <section className={cx(ui.sec, ui.desk, s.gx)} id={SECCION.ingredientes} aria-labelledby="h-gx">
       <div className={cx('wrap', ui.secIn, s.inner)}>
@@ -165,13 +169,13 @@ export function Ingredientes() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filas.map((p) => (
+                    {filas.map(({ p, en }) => (
                       <tr key={p.id}>
                         <td>{p.completo}</td>
                         <td>
-                          <Mu>{it.en[p.id]![0]}</Mu>
+                          <Mu>{en[0]}</Mu>
                         </td>
-                        <td>{it.en[p.id]![1]}</td>
+                        <td>{en[1]}</td>
                       </tr>
                     ))}
                   </tbody>
