@@ -1,14 +1,11 @@
 import { describe, expect, test } from 'vitest'
+import { requerir } from '#/lib/requerir'
 import { TERMINOS } from '#/data/etiqueta'
 import { PREGUNTAS, respuestaDe } from '#/data/preguntas'
 import { PRECAUCIONES, PRODUCTOS } from '#/data/productos'
 
-const respuesta = (id: string) =>
-  respuestaDe(
-    PREGUNTAS.find((q) => q.id === id)!,
-    PRODUCTOS,
-  )
-const termino = (id: string) => TERMINOS.find((t) => t.id === id)!
+const respuesta = (id: string) => respuestaDe(requerir(PREGUNTAS.find((q) => q.id === id)), PRODUCTOS)
+const termino = (id: string) => requerir(TERMINOS.find((t) => t.id === id))
 
 describe('preguntas', () => {
   test('endulzantes', () => {

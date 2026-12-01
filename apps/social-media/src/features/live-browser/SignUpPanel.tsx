@@ -35,8 +35,8 @@ function useCopy() {
 }
 
 function formatBirthday(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number)
-  return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year!, month! - 1, day!)))
+  const [year = 0, month = 1, day = 1] = iso.split('-').map(Number)
+  return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, day)))
 }
 
 type FactProps = {

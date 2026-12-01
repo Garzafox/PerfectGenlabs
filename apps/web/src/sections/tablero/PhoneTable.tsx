@@ -3,6 +3,7 @@ import { MiniTub } from '#/components/MiniTub'
 import { DATOS } from '#/data/tablero'
 import { saborCorto } from '#/data/productos'
 import { cx } from '#/lib/cx'
+import { requerir } from '#/lib/requerir'
 import { useOrden } from '#/state/orden'
 import { useCajon } from '#/state/cajon'
 import { ValorCelda } from './Valor'
@@ -13,6 +14,7 @@ export function PhoneTable() {
   const orden = useOrden()
   const { abrirEtiqueta } = useCajon()
   const [fila, setFila] = useState(0)
+  const dato = requerir(DATOS[fila])
   return (
     <div className={s.ptw}>
       <div className={s.box}>
@@ -62,8 +64,8 @@ export function PhoneTable() {
         </table>
       </div>
       <div className={s.def} id="tablero-def" aria-live="polite">
-        <b>{DATOS[fila].titulo}</b>
-        <p>{DATOS[fila].definicion}</p>
+        <b>{dato.titulo}</b>
+        <p>{dato.definicion}</p>
       </div>
       <p className={s.hint}>Toca un dato para ver qué significa · toca un bote para ver su etiqueta</p>
     </div>

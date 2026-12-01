@@ -152,7 +152,7 @@ describe('agregarProducto', () => {
 
 describe('precioDe', () => {
   it('is the price every line of the pedido carries', () => {
-    expect(pedido(lineas(['colageno-berry', 1])).lineas[0].precio).toBe(precioDe('colageno-berry'))
+    expect(pedido(lineas(['colageno-berry', 1])).lineas[0]?.precio).toBe(precioDe('colageno-berry'))
   })
 })
 

@@ -16,8 +16,8 @@ export function findInstagramCode(mails: MailSummary[]): FoundCode | null {
   const newestFirst = [...mails].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
   for (const mail of newestFirst) {
     if (!isFromInstagram(mail)) continue
-    const match = CODE.exec(mail.subject) ?? CODE.exec(mail.preview)
-    if (match) return { code: match[1]!, receivedAt: mail.receivedAt }
+    const code = (CODE.exec(mail.subject) ?? CODE.exec(mail.preview))?.[1]
+    if (code) return { code, receivedAt: mail.receivedAt }
   }
   return null
 }

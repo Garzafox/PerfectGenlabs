@@ -23,6 +23,7 @@ function cargar(id: ProductoId) {
     const k = cola.shift()
     if (k == null) return
     const c = fr[k]
+    if (!c) return
     const pedir = (reintento: boolean) => {
       const im = new Image()
       im.decoding = 'async'
@@ -94,8 +95,8 @@ function mostrar(g: Giro) {
     const k = Math.max(0, Math.min(9, Math.round(g.ang / 10)))
     for (let d = 0; d < 10 && !c; d++)
       for (const kk of [k - d, k + d])
-        if (kk >= 0 && kk <= 9 && fr[kk].ok) {
-          c = fr[kk]
+        if (fr[kk]?.ok) {
+          c = fr[kk] ?? null
           break
         }
   }

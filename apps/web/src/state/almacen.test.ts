@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { requerir } from '#/lib/requerir'
 import { MAXIMO_POR_PRODUCTO } from '#/data/negocio'
 import type { ProductoId } from '#/data/productos'
 import { CLAVE, crearAlmacen } from './almacen'
@@ -56,7 +57,7 @@ describe('almacen del carrito', () => {
     const { a, s } = almacen()
     a.restaurar()
     a.agregar('electrolitos')
-    expect(JSON.parse(s.m.get(CLAVE)!)).toEqual([{ id: 'electrolitos', cantidad: 1 }])
+    expect(JSON.parse(requerir(s.m.get(CLAVE)))).toEqual([{ id: 'electrolitos', cantidad: 1 }])
     a.quitar('electrolitos')
     expect(s.m.has(CLAVE)).toBe(false)
   })

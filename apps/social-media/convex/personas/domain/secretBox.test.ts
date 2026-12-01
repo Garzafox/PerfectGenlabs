@@ -51,7 +51,7 @@ describe('encryptSecret and decryptSecret', () => {
   it('fail when the ciphertext changed', async () => {
     const box = await encryptSecret('value', key, 'channel-1')
     const bytes = Uint8Array.from(atob(box.ciphertext), (char) => char.charCodeAt(0))
-    bytes[0] = bytes[0]! ^ 1
+    bytes[0] = (bytes[0] ?? 0) ^ 1
     await expect(decryptSecret({ ...box, ciphertext: btoa(String.fromCharCode(...bytes)) }, key, 'channel-1')).rejects.toThrow()
   })
 

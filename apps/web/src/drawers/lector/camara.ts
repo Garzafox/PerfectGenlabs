@@ -3,6 +3,7 @@
    no DOM), so the rules that make the label readable are tested without WebGL; lector.ts feeds it the pointer and the
    stage size and copies its pose into three.js. The tub's size and the camera at zoom 1 come from ./encuadre. */
 import type { ProductoId } from '#/data/productos'
+import { requerir } from '#/lib/requerir'
 import { camara, CY, D2R, ELEV, FOV, M, s0Of, TANH } from './encuadre'
 
 export type Vista = 'frente' | 'tabla' | 'instr'
@@ -140,7 +141,7 @@ export function crearCamara(o: OpcionesCamara) {
   /** The zoom that makes a view readable: the whole front, or a back panel either whole or, if that leaves its smallest
       print (~1 mm) too small, at least ~10 css px per mm on wide screens and ~9 on phones. */
   function readZoom(view: Vista) {
-    const b: Caja = view === 'frente' ? [1290, 0, 2806, 1144] : PAN[C.id!][view]
+    const b: Caja = view === 'frente' ? [1290, 0, 2806, 1144] : PAN[requerir(C.id)][view]
     const cm = boxCm(b)
     const a = C.W / C.H
     const sFit = Math.max((cm.h * 1.08) / 2 / TANH, (cm.w * 1.1) / 2 / (TANH * a))
@@ -174,10 +175,10 @@ export function crearCamara(o: OpcionesCamara) {
     const r = readZoom(view)
     const half = sOf(r.z) * TANH
     const halfW = (half * C.W) / C.H
-    let yaw = yawOfU(uOf(C.id!)[view])
+    let yaw = yawOfU(uOf(requerir(C.id))[view])
     let pan = r.cm.yc - CY
     if (view !== 'frente') {
-      const b = PAN[C.id!][view]
+      const b = PAN[requerir(C.id)][view]
       if (r.cm.w * 1.02 > 2 * halfW) yaw = (b[0] / 4096 - 0.5) * 2 * Math.PI - Math.asin(Math.max(-0.99, (-halfW * 0.96) / LR))
       if (r.cm.h * 1.04 > 2 * half) pan = r.cm.yt - half * 0.9 - CY
     }
@@ -189,7 +190,7 @@ export function crearCamara(o: OpcionesCamara) {
     C.snapView = view
     if (cerca(C.zoomT) && view !== 'frente') frameView(view)
     else {
-      setYawT(yawOfU(uOf(C.id!)[view]))
+      setYawT(yawOfU(uOf(requerir(C.id))[view]))
       if (cerca(C.zoomT)) setZoom(1)
     }
     setState({ view })

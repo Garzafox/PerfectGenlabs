@@ -27,7 +27,7 @@ export async function buscarArchivado(dir: string, pathname: string) {
   if (!nombre || nombre.includes('..')) return null
   try {
     const cuerpo = await readFile(join(dir, nombre))
-    return { cuerpo, tipo: TIPOS[nombre.split('.').pop()!] ?? 'application/octet-stream' }
+    return { cuerpo, tipo: TIPOS[nombre.split('.').pop() ?? ''] ?? 'application/octet-stream' }
   } catch {
     return null
   }

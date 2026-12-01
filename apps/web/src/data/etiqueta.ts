@@ -1,4 +1,5 @@
 /* Cómo leer la etiqueta (desktop): generic label literacy, using the Electrolitos label as the example. */
+import { requerir } from '#/lib/requerir'
 import { kjKcal, PRODUCTO, textoEnergia, textoItem, tramo } from './productos'
 
 export const EJEMPLO = PRODUCTO.electrolitos
@@ -70,7 +71,7 @@ export const TERMINOS: readonly Termino[] = [
     titulo: 'Ingredientes',
     etiqueta: 'Ingredientes',
     dice: `${tramo(p, 0, 3)}…`,
-    explicacion: `Se enlistan en orden descendente: del que más hay en la fórmula al que menos. Aquí el primero es ${textoItem(p.lista[0])} y los últimos son los endulzantes, ${p.endulzantes!.toLowerCase()}, que además declaran su cantidad por cada 100 g.`,
+    explicacion: `Se enlistan en orden descendente: del que más hay en la fórmula al que menos. Aquí el primero es ${textoItem(requerir(p.lista[0]))} y los últimos son los endulzantes, ${requerir(p.endulzantes).toLowerCase()}, que además declaran su cantidad por cada 100 g.`,
   },
   {
     id: 'prec',

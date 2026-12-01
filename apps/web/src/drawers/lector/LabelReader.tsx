@@ -6,6 +6,7 @@ import { imagenes, PRODUCTO } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { formatoBote } from '#/lib/formato'
 import { tactil } from '#/lib/movimiento'
+import { requerir } from '#/lib/requerir'
 import type { Vista } from './lector'
 import { crearVisor } from './visor'
 import s from './LabelReader.module.css'
@@ -28,7 +29,12 @@ export function LabelReader({ id, abierto }: { id: ProductoId; abierto: boolean 
 
   /* first open: pick the mode, fetch and mount the 3D tub; unmount releases it */
   useEffect(() => {
-    return visor.conectar({ stage: stage.current!, host: host.current!, flat: flat.current!, poster: poster.current! })
+    return visor.conectar({
+      stage: requerir(stage.current),
+      host: requerir(host.current),
+      flat: requerir(flat.current),
+      poster: requerir(poster.current),
+    })
   }, [visor])
 
   /* every open (and every product change): front view, no zoom; pause the render loop while the drawer is closed */

@@ -7,12 +7,14 @@ import { crearVisor } from './visor'
 /* A Lector that does nothing but remember what it was told; `opciones` are the callbacks the visor handed to mount. */
 function lectorFalso(vivoAlMostrar = true) {
   let opciones!: OpcionesLector
+  const show = vi.fn((_id: ProductoId) => vivoAlMostrar)
+  const pause = vi.fn()
   const lector: Lector = {
     gl: 'falso',
-    show: vi.fn((_id: ProductoId) => vivoAlMostrar),
+    show,
     snap: vi.fn(),
     zoom: vi.fn(),
-    pause: vi.fn(),
+    pause,
     dispose: vi.fn(),
     state: { id: null, view: null, zoomed: false, live: false, zoom: 1 },
   }
@@ -20,7 +22,7 @@ function lectorFalso(vivoAlMostrar = true) {
     opciones = o
     return lector
   })
-  return { lector, mount, opciones: () => opciones }
+  return { lector, mount, show, pause, opciones: () => opciones }
 }
 
 const dependencias = (o: Partial<Dependencias> = {}): Dependencias => ({
@@ -31,8 +33,8 @@ const dependencias = (o: Partial<Dependencias> = {}): Dependencias => ({
 })
 
 /* stage of 0 × 0: the still is not placed, which is all the DOM these tests need */
-const elementos = () =>
-  ({ stage: { clientWidth: 0, clientHeight: 0 }, host: {}, poster: {}, flat: { scrollTo: vi.fn() } }) as unknown as ElementosVisor
+const elementos = (scrollTo = vi.fn()) =>
+  ({ stage: { clientWidth: 0, clientHeight: 0 }, host: {}, poster: {}, flat: { scrollTo } }) as unknown as ElementosVisor
 
 const pasar = () => new Promise((r) => setTimeout(r, 0))
 
@@ -55,15 +57,15 @@ afterEach(() => {
 describe('crearVisor', () => {
   it('without WebGL shows the stills: snaps change the view and zoom toggles the flat panel', () => {
     const v = crearVisor('creatina', dependencias({ conGL: () => false }))
-    const el = elementos()
-    v.conectar(el)
+    const scrollTo = vi.fn()
+    v.conectar(elementos(scrollTo))
     v.abrir('creatina')
     expect(v.leer().modo).toBe('nogl')
     v.zoom('toggle')
     expect(v.leer().zoomed).toBe(true)
     v.snap('tabla')
     expect(v.leer().vista).toBe('tabla')
-    expect(el.flat.scrollTo).toHaveBeenCalledWith(0, 0)
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
   })
 
   it('loads the 3D tub, goes live and shows the open product', async () => {
@@ -74,8 +76,8 @@ describe('crearVisor', () => {
     expect(v.leer().modo).toBe('loading')
     await pasar()
     expect(v.leer()).toMatchObject({ modo: 'live', vivo: true })
-    expect(f.lector.show).toHaveBeenCalledWith('colageno')
-    expect(f.lector.pause).not.toHaveBeenCalled()
+    expect(f.show).toHaveBeenCalledWith('colageno')
+    expect(f.pause).not.toHaveBeenCalled()
   })
 
   it('pauses the 3D tub when it arrives after the drawer closed', async () => {
@@ -85,7 +87,7 @@ describe('crearVisor', () => {
     v.conectar(elementos())
     v.cerrar()
     await pasar()
-    expect(f.lector.pause).toHaveBeenCalled()
+    expect(f.pause).toHaveBeenCalled()
   })
 
   it("follows the 3D tub's state for the open product only", async () => {

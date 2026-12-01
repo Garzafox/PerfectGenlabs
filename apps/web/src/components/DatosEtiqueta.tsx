@@ -12,7 +12,7 @@ type Titulo = 'h2' | 'h3'
 /** "2 000 µg" style values: non-breaking spaces inside numbers and before units; "kJ / kcal" on two lines. */
 function Valor({ v }: { v: string }) {
   const t = v.replace(/(\d) (\d)/g, '$1 $2').replace(/ (?=(kJ|kcal|g|mg|µg)\b)/g, ' ')
-  const [a, b] = t.split(' / ')
+  const [a = '', b] = t.split(' / ')
   return b ? (
     <>
       <Mu>{a}</Mu>
