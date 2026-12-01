@@ -5,7 +5,7 @@
 import { fileURLToPath } from 'node:url'
 
 import { chromium, type BrowserContext, type CDPSession, type Locator, type Page } from 'patchright'
-import { WebSocketServer, type WebSocket } from 'ws'
+import { WebSocketServer, type RawData, type WebSocket } from 'ws'
 
 import type { ControlMode, HelperMessage, Modifier, SignUpForm, SignUpState, StudioMessage } from '../src/features/live-browser/protocol.ts'
 import { LIVE_BROWSER_PORT, MODIFIERS, toPagePoint } from '../src/features/live-browser/protocol.ts'
@@ -76,8 +76,8 @@ async function show(page: Page, context: BrowserContext) {
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: 1600, maxHeight: 1000 })
   page.on('framenavigated', (frame) => frame === page.mainFrame() && sendStatus())
   page.on('close', () => {
-    const rest = context.pages()
-    if (state.page === page && rest.length > 0) void show(rest[rest.length - 1]!, context)
+    const last = context.pages().at(-1)
+    if (state.page === page && last) void show(last, context)
   })
   sendStatus()
 }
@@ -105,7 +105,7 @@ async function press(page: Page, { action, key, modifiers }: Extract<StudioMessa
     await (action === 'down' ? page.keyboard.down(key) : page.keyboard.up(key))
   } catch {
     // A character that patchright does not know as a key, for example "ñ", goes in as text.
-    if (action === 'down' && [...key].length === 1) await page.keyboard.insertText(key)
+    if (action === 'down' && Array.from(key).length === 1) await page.keyboard.insertText(key)
   }
 }
 
@@ -125,7 +125,8 @@ async function choose(page: Page, field: RegExp, pickOption: (options: Locator) 
 async function fillBirthday(page: Page, birthday: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthday)
   if (!match) throw new Error(`Bad birthday "${birthday}".`)
-  const [year, month, day] = [match[1]!, Number(match[2]), Number(match[3])]
+  const [, y = '', m = '', d = ''] = match
+  const [year, month, day] = [y, Number(m), Number(d)]
   const before = state.step
   state.step = 'Rellenando la fecha de nacimiento'
   sendStatus()
@@ -167,7 +168,7 @@ function readSignUpPage(): { form: SignUpForm | null; hasCodeInput: boolean } {
   // Each list shows its label, then the chosen value on a second line.
   const chosen = (el: HTMLElement | undefined) => {
     const lines = el?.innerText.split('\n') ?? []
-    return lines.length > 1 ? lines.at(-1)!.trim() : ''
+    return lines.length > 1 ? (lines.at(-1)?.trim() ?? '') : ''
   }
   const [month, day, year] = all<HTMLElement>('div[role=combobox]')
   const form = {
@@ -240,6 +241,11 @@ async function point(page: Page, message: Extract<StudioMessage, { type: 'mouse'
 
 /* Input must reach the page in the order the person typed it, so each message waits for the one before it. */
 let queue = Promise.resolve()
+function decodeMessage(raw: RawData): string {
+  if (Array.isArray(raw)) return Buffer.concat(raw).toString()
+  return raw instanceof ArrayBuffer ? Buffer.from(raw).toString() : raw.toString()
+}
+
 function enqueue(message: StudioMessage) {
   queue = queue.then(() => replay(message)).catch((error: unknown) => console.error('Input failed:', error))
 }
@@ -250,7 +256,7 @@ server.on('connection', (socket: WebSocket) => {
   socket.send(JSON.stringify(signUpMessage()))
   socket.on('message', (raw) => {
     try {
-      enqueue(JSON.parse(String(raw)) as StudioMessage)
+      enqueue(JSON.parse(decodeMessage(raw)) as StudioMessage)
     } catch {
       console.error('Bad message from the Studio.')
     }

@@ -39,7 +39,7 @@ export function ActionMenu({ label, actions, onAction }: { label: string; action
 export type PopoverPanelProps = {
   label: string
   trigger: ReactNode
-  triggerClassName: string
+  triggerClassName: string | undefined
   placement?: Placement
   children: ReactNode
 }

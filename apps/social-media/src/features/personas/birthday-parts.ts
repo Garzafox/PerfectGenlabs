@@ -13,7 +13,8 @@ export const EMPTY_PARTS: BirthdayParts = { day: '', month: '', year: '' }
 export function splitBirthday(iso: string): BirthdayParts {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
   if (!match) return EMPTY_PARTS
-  return { year: match[1]!, month: String(Number(match[2])), day: String(Number(match[3])) }
+  const [, year = '', month = '', day = ''] = match
+  return { year, month: String(Number(month)), day: String(Number(day)) }
 }
 
 /* The ISO date, or '' while a part is missing. */

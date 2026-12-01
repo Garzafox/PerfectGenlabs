@@ -1,6 +1,7 @@
 /* The copy-compliance rules (reglas-copy.json, also read by scripts/revisar-copy.py against the rendered pages) run here
    over every string the data modules hold, so forbidden wording fails CI before anyone renders a page. */
 import { describe, expect, it } from 'vitest'
+import { requerir } from '#/lib/requerir'
 import { INGREDIENTES } from './glosario'
 import { TERMINOS } from './etiqueta'
 import * as negocio from './negocio'
@@ -71,7 +72,7 @@ describe('reglas de copy', () => {
   })
 
   it('never gives Colágeno a daily frequency', () => {
-    const dosis = new RegExp(REGLAS.avisos.find((r) => r.por.includes('Colágeno'))!.rx)
+    const dosis = new RegExp(requerir(REGLAS.avisos.find((r) => r.por.includes('Colágeno'))).rx)
     for (const p of PRODUCTOS.filter((p) => p.denominacion.includes('colágeno'))) {
       expect(textos(p, p.id).filter(([, t]) => dosis.test(norm(t)))).toEqual([])
     }

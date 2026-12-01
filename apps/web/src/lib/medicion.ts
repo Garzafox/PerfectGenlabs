@@ -24,7 +24,9 @@ export const paramsGa = (p: Pedido) => ({
 })
 
 /** Umami event data is flat, so the GA items become one string, say "colageno x2, electrolitos x1". All prices are MXN. */
-export function datosUmami({ items, currency: _, ...resto }: Record<string, unknown>) {
+export function datosUmami(datos: Record<string, unknown>) {
+  const { items, ...conMoneda } = datos
+  const resto = Object.fromEntries(Object.entries(conMoneda).filter(([clave]) => clave !== 'currency'))
   if (!Array.isArray(items)) return resto
   return { ...resto, productos: items.map((i: { item_id: string; quantity: number }) => `${i.item_id} x${i.quantity}`).join(', ') }
 }

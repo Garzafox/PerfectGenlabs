@@ -68,7 +68,7 @@ export function PreguntasMovil() {
                     {respuestaDe(q, orden)}
                     <span className={s.nx}>
                       <button type="button" className={ui.lnk} onClick={() => elegir((k + 1) % LISTA.length, true)}>
-                        Siguiente: {sig.pregunta} →
+                        Siguiente: {sig?.pregunta} →
                       </button>
                       <a href={waLink(MENSAJE_PREGUNTA)} target="_blank" rel="noopener">
                         ¿Otra duda? WhatsApp

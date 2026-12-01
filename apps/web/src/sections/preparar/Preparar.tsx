@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent } from 'react'
 import { ProductName } from '#/components/ProductName'
 import type { ProductoId } from '#/data/productos'
 import { notaPreparar, PRODUCTO } from '#/data/productos'
+import { requerir } from '#/lib/requerir'
 import { SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
 import { menosMovimiento } from '#/lib/movimiento'
@@ -16,7 +17,7 @@ type Reloj = { estado: 'listo' } | { estado: 'corriendo'; inicio: number } | { e
 /** Cómo prepararlo: the sliding segmented control picks a product; three steps (scoop, water, shake) with a 30 s timer. */
 export function Preparar() {
   const orden = useOrden()
-  const [id, setId] = useState<ProductoId>(orden[0].id)
+  const [id, setId] = useState<ProductoId>(requerir(orden[0]).id)
   const [cambio, setCambio] = useState(0)
   const [reloj, setReloj] = useState<Reloj>({ estado: 'listo' })
   const [restante, setRestante] = useState(30)
@@ -36,7 +37,7 @@ export function Preparar() {
     if (!d) return
     e.preventDefault()
     e.stopPropagation()
-    const q = orden[(k + d + orden.length) % orden.length].id
+    const q = requerir(orden[(k + d + orden.length) % orden.length]).id
     elegir(q)
     botones.current[q]?.focus()
   }

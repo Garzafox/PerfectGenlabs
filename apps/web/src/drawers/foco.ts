@@ -10,8 +10,8 @@ const FOCUSABLE = 'a[href],button:not([disabled]),[tabindex="0"]'
     the last) control; the ends wrap around. */
 export function destinoTab<T>(f: readonly T[], activo: unknown, dentro: boolean, atras: boolean): T | null {
   if (!f.length) return null
-  const first = f[0]
-  const last = f[f.length - 1]
+  const first = f[0] ?? null
+  const last = f.at(-1) ?? null
   if (!dentro) return atras ? last : first
   if (atras && activo === first) return last
   if (!atras && activo === last) return first
@@ -21,6 +21,7 @@ export function destinoTab<T>(f: readonly T[], activo: unknown, dentro: boolean,
 /** The first candidate that can take focus. */
 export const primeroQue = <T>(candidatos: Iterable<T | null>, puede: (x: T) => boolean): T | undefined => {
   for (const x of candidatos) if (x != null && puede(x)) return x
+  return undefined
 }
 
 /** Whether an element is on the page and shown (the toast's "Ver carrito" hides as the drawer opens, say). */

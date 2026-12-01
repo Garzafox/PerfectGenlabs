@@ -74,9 +74,10 @@ export function ponerClarity(id: string, graba: boolean) {
     window.clarity('start')
     return
   }
-  window.clarity = function () {
-    ;(window.clarity!.q = window.clarity!.q || []).push(arguments)
+  const cola: NonNullable<Window['clarity']> = function () {
+    ;(cola.q = cola.q || []).push(arguments)
   }
+  window.clarity = cola
   window.clarity('consentv2', { analytics_Storage: 'granted', ad_Storage: 'denied' })
   const s = document.createElement('script')
   s.async = true
@@ -106,9 +107,9 @@ function arrancar(a: Arranque, leer: typeof leerEleccion, permitir: typeof permi
     }
   }
   const permite = permitir(leer(guardado()))
-  window.dataLayer = window.dataLayer || []
+  const capa = (window.dataLayer = window.dataLayer || [])
   window.gtag = function () {
-    window.dataLayer!.push(arguments)
+    capa.push(arguments)
   }
   window.gtag('consent', 'default', permite.google)
   /* without ad consent, strip ad click IDs (gclid) from the pings too */
@@ -140,7 +141,8 @@ function arrancar(a: Arranque, leer: typeof leerEleccion, permitir: typeof permi
       u.src = a.umami.url + '/script.js'
       u.dataset.websiteId = a.umami.id
       u.onload = function () {
-        for (const [n, d] of window.umamiCola || []) window.umami!.track(n, d)
+        const umami = window.umami
+        if (umami) for (const [n, d] of window.umamiCola || []) umami.track(n, d)
         window.umamiCola = undefined
       }
       /* blocked or down: stop queueing */
@@ -167,7 +169,7 @@ const ARRANQUE: Arranque = {
 }
 
 /** Inline <head> script (src/routes/__root.tsx). */
-export const snippetHead = `(${arrancar})(${JSON.stringify(ARRANQUE)}, ${leerEleccion}, ${permisos}, ${ponerClarity})`
+export const snippetHead = `(${arrancar.toString()})(${JSON.stringify(ARRANQUE)}, ${leerEleccion.toString()}, ${permisos.toString()}, ${ponerClarity.toString()})`
 
 function leer() {
   try {
@@ -186,7 +188,7 @@ function borrarCookies(prefijo: string) {
   const partes = location.hostname.split('.')
   const dominios = partes.map((_, i) => partes.slice(i).join('.'))
   for (const c of document.cookie.split(';')) {
-    const nombre = c.split('=')[0].trim()
+    const nombre = (c.split('=')[0] ?? '').trim()
     if (!nombre.startsWith(prefijo)) continue
     for (const d of ['', ...dominios.map((x) => `; domain=.${x}`)]) {
       document.cookie = `${nombre}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`

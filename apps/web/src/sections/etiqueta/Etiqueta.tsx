@@ -6,6 +6,7 @@ import { LEYENDA } from '#/data/negocio'
 import { kjKcal, PRECAUCION } from '#/data/productos'
 import { SECCION } from '#/lib/secciones'
 import { cx } from '#/lib/cx'
+import { requerir } from '#/lib/requerir'
 import ui from '#/components/ui.module.css'
 import s from './Etiqueta.module.css'
 
@@ -41,10 +42,10 @@ function Ann({
   id: TerminoId
   actual: TerminoId
   elegir: (id: TerminoId, conMouse?: boolean) => void
-  className: string
+  className: string | undefined
   children: ReactNode
 }) {
-  const term = TERMINOS.find((x) => x.id === id)!
+  const term = requerir(TERMINOS.find((x) => x.id === id))
   return (
     <div
       className={cx(className, s.ann, actual === id && s.on)}
@@ -57,7 +58,10 @@ function Ann({
       onFocus={() => elegir(id)}
       onClick={() => elegir(id)}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') (e.preventDefault(), elegir(id))
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          elegir(id)
+        }
       }}
     >
       {children}
@@ -71,10 +75,10 @@ export function Etiqueta() {
   const [giro, setGiro] = useState(0)
   /** What screen readers hear: set by focus, click and keys, never by the mouse passing over a line. */
   const [anuncio, setAnuncio] = useState('')
-  const t = TERMINOS.find((x) => x.id === actual) ?? TERMINOS[0]
+  const t = TERMINOS.find((x) => x.id === actual) ?? requerir(TERMINOS[0])
   const elegir = (id: TerminoId, conMouse = false) => {
     if (!conMouse) {
-      const x = TERMINOS.find((y) => y.id === id)!
+      const x = requerir(TERMINOS.find((y) => y.id === id))
       setAnuncio(`${x.titulo}. ${x.explicacion}`)
     }
     if (id === actual) return

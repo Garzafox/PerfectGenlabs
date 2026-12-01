@@ -35,6 +35,7 @@ import {
 import type { Material, MeshPhysicalMaterialParameters, Object3D } from 'three'
 import type { ProductoId } from '#/data/productos'
 import { imagenes } from '#/data/productos'
+import { requerir } from '#/lib/requerir'
 import type { Caja, Panel, Vista } from './camara'
 import { crearCamara, LH, LR, PAN } from './camara'
 import { CY, FOV, M } from './encuadre'
@@ -142,7 +143,7 @@ function wrinkleNormals() {
   const c = document.createElement('canvas')
   c.width = W
   c.height = H
-  const x = c.getContext('2d', { willReadFrequently: true })!
+  const x = requerir(c.getContext('2d', { willReadFrequently: true }), 'canvas 2d')
   let sd = 11
   const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647
   x.fillStyle = '#808080'
@@ -191,7 +192,7 @@ function wrinkleNormals() {
   const blur = document.createElement('canvas')
   blur.width = W
   blur.height = H
-  const bx = blur.getContext('2d', { willReadFrequently: true })!
+  const bx = requerir(blur.getContext('2d', { willReadFrequently: true }), 'canvas 2d')
   bx.filter = 'blur(1.6px)'
   bx.drawImage(c, 0, 0)
   bx.filter = 'none'
@@ -199,7 +200,7 @@ function wrinkleNormals() {
   const out = x.createImageData(W, H)
   const d = out.data
   const k = 2.2
-  const hgt = (i: number, j: number) => src[(((j + H) % H) * W + ((i + W) % W)) * 4] / 255
+  const hgt = (i: number, j: number) => (src[(((j + H) % H) * W + ((i + W) % W)) * 4] ?? 0) / 255
   for (let j = 0; j < H; j++)
     for (let i = 0; i < W; i++) {
       const dx = (hgt(i + 1, j) - hgt(i - 1, j)) * k
@@ -244,7 +245,7 @@ async function scaled(url: string, w: number): Promise<HTMLImageElement | HTMLCa
   const c = document.createElement('canvas')
   c.width = w
   c.height = Math.round((im.naturalHeight * w) / im.naturalWidth)
-  const x = c.getContext('2d')!
+  const x = requerir(c.getContext('2d'), 'canvas 2d')
   x.imageSmoothingQuality = 'high'
   x.drawImage(im, 0, 0, c.width, c.height)
   return c
@@ -297,9 +298,9 @@ function shadowTexture() {
   const n = 256
   const c = document.createElement('canvas')
   c.width = c.height = n
-  const x = c.getContext('2d')!
+  const x = requerir(c.getContext('2d'), 'canvas 2d')
   const g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2)
-  for (const [o, a] of [
+  const paradas: ReadonlyArray<readonly [number, number]> = [
     [0, 0.62],
     [0.56, 0.6],
     [0.6, 0.5],
@@ -308,8 +309,8 @@ function shadowTexture() {
     [0.8, 0.07],
     [0.9, 0.02],
     [1, 0],
-  ])
-    g.addColorStop(o, `rgba(0,0,0,${a})`)
+  ]
+  for (const [o, a] of paradas) g.addColorStop(o, `rgba(0,0,0,${a})`)
   x.fillStyle = g
   x.fillRect(0, 0, n, n)
   const t = new CanvasTexture(c)
@@ -452,7 +453,7 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
       if (C.frames < 6) inv()
       if (C.frames === 3 && !C.live) {
         C.live = true
-        o.onLive?.(cam.id!)
+        o.onLive?.(requerir(cam.id))
       }
     }
   }
@@ -468,7 +469,7 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     // 3× reading panels once the screen asks for more than the 4096 label gives (≈ 145 px/cm)
     if (!C.hires && cam.id && cam.pxPorCm() * renderer.getPixelRatio() > 150) {
       C.hires = true
-      loadPatches(cam.id)
+      void loadPatches(cam.id)
     }
     const wantDpr = cam.zoom > 1.25 ? dprMaxZ : Math.min(devicePixelRatio || 1, 2)
     if (C.dprZ !== wantDpr && !cam.dragging && !moviendo) {
@@ -574,6 +575,10 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   const pts = new Map<number, { x: number; y: number }>()
   let lastMove = 0
   let pinchD = 0
+  const distanciaDedos = () => {
+    const [a, b] = [...pts.values()]
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+  }
   let tap = { t: 0, x: 0, y: 0 }
   let moved = 0
   const ray = new Raycaster()
@@ -590,8 +595,7 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
       lastMove = performance.now()
       stage.setAttribute('data-dragging', '')
       if (pts.size === 2) {
-        const [a, b] = [...pts.values()]
-        pinchD = Math.hypot(a.x - b.x, a.y - b.y)
+        pinchD = distanciaDedos()
         cam.empezarPellizco()
       }
       inv()
@@ -609,8 +613,7 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
       p.y = e.clientY
       moved += Math.abs(dx) + Math.abs(dy)
       if (pts.size >= 2 && pinchD) {
-        const [a, b] = [...pts.values()]
-        cam.pellizcar(Math.hypot(a.x - b.x, a.y - b.y) / pinchD)
+        cam.pellizcar(distanciaDedos() / pinchD)
         inv()
         return
       }

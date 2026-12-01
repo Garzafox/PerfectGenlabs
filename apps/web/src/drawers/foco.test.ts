@@ -108,7 +108,7 @@ describe('atraparFoco', () => {
       onKey?.(e)
       return e.preventDefault.mock.calls.length > 0
     }
-    return { d, doc, tecla, enfocar: (x: unknown) => oyentes.focusin({ target: x }), mutar: () => mutacion(), activo: () => onKey }
+    return { d, doc, tecla, enfocar: (x: unknown) => oyentes.focusin?.({ target: x }), mutar: () => mutacion(), activo: () => onKey }
   }
 
   it('focuses the first control once the drawer starts sliding in', () => {

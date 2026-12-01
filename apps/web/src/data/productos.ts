@@ -3,6 +3,8 @@
    Each label fact is written once below; the printed strings (table cells, ingredient line, sweeteners, kcal, sodium,
    preparation) are derived from it by `producto()`, and the glossary, Tablero, FAQ and label guide read the same facts. */
 
+import { requerir } from '#/lib/requerir'
+
 export type ProductoId = 'creatina' | 'electrolitos' | 'colageno' | 'colageno-berry'
 
 /** One row of the nutrition table: name, per serving, per 100 g ('—' = declared per serving only). */
@@ -148,7 +150,7 @@ const COLAGENO_FILAS = [
   'Vitamina D3 (colecalciferol)',
 ] as const
 const zip = (porPorcion: readonly string[], por100g: readonly string[]): FilaNutrimental[] =>
-  COLAGENO_FILAS.map((nombre, i) => [nombre, porPorcion[i], por100g[i]] as const)
+  COLAGENO_FILAS.map((nombre, i) => [nombre, requerir(porPorcion[i]), requerir(por100g[i])] as const)
 const COLAGENO_LISTA = [
   'colágeno hidrolizado bovino (tipo 1)',
   'L-lisina',

@@ -59,14 +59,14 @@ export function crearAlmacen(o: OpcionesAlmacen) {
 
   return {
     lineas: () => lineas,
-    suscribir(f: () => void) {
+    suscribir: (f: () => void) => {
       oyentes.add(f)
       return () => {
         oyentes.delete(f)
       }
     },
     /** Reads the stored lines back, once; from then on every change is saved. */
-    restaurar() {
+    restaurar: () => {
       if (restaurado) return
       let guardadas: readonly Linea[] = []
       try {
@@ -85,7 +85,7 @@ export function crearAlmacen(o: OpcionesAlmacen) {
     quitar: (id: ProductoId) => sumar(id, -cantidadDe(lineas, id)),
     /** Adds one unit (pedido.ts agregarProducto) and returns what happened, for the aviso. At MAXIMO_POR_PRODUCTO nothing
         changes and no event goes out. */
-    agregar(id: ProductoId): Agregado {
+    agregar: (id: ProductoId): Agregado => {
       const r = agregarProducto(lineas, id)
       cambiar(id, r.lineas)
       return r
