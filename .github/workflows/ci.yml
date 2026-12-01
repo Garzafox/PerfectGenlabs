@@ -28,7 +28,6 @@ jobs:
       - name: Format
         run: pnpm format:check
 
-  # New code comments fail this job. Existing comments are in scripts/comment-ratchet.baseline.json, which only goes down.
   comment-ratchet:
     runs-on: ubuntu-latest
     steps:
