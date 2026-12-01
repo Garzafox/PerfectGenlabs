@@ -20,17 +20,22 @@ concurrency:
   group: promote-staging
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   promote:
     name: Fast-forward staging to main
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      (github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # nosemgrep: yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout
         with:
           # The exact commit CI verified. With workflow_run the default
           # checkout is the default branch's tip, which may be newer.
@@ -39,9 +44,9 @@ jobs:
 
       # The social-media backend goes first (issue #69). If the Convex deploy fails, the branch does not move, and
       # Dokploy builds nothing. Each backend change must work with the previous frontend.
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: pnpm

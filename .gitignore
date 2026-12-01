@@ -32,4 +32,5 @@ apps/social-media/project.inlang/cache/
 apps/social-media/.agents/skills/convex-improve-convex-plugin/
 apps/social-media/.claude/skills/convex-improve-convex-plugin/
 
+coverage/
 .verify/
