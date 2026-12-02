@@ -22,4 +22,5 @@ Use test accounts and local data only. If the change has no visible effect, writ
 ## Merge risk
 
 - Does this change `.github/workflows/`, secrets, a Dockerfile or the Convex schema? These changes wait for the owner.
+- Does this change add an endpoint (a public Convex function, an HTTP route or a server route)? Update the rows it touches in `docs/asvs.md`.
 - Agents do not merge in this repo. The owner merges.
