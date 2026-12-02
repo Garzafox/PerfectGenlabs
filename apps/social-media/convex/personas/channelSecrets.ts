@@ -16,6 +16,7 @@ import { secretBoxValidator } from './tables'
 export const issuePassword = personasInternalAction({
   args: { channelId: v.id('channels') },
   handler: async (ctx, args): Promise<null> => {
+    ctx.event.enrich({ channel: { id: args.channelId } })
     const existing = await ctx.runQuery(internal.personas.channelSecrets.passwordOf, { channelId: args.channelId })
     if (existing !== null) return null
     const box = await encryptSecret(generatePassword(), config.channelSecretKey, args.channelId)
@@ -40,6 +41,7 @@ export const passwordOf = personasInternalQuery({
 export const savePassword = personasInternalMutation({
   args: { channelId: v.id('channels'), password: secretBoxValidator },
   handler: async (ctx, args) => {
+    ctx.event.enrich({ channel: { id: args.channelId } })
     const channel = await ctx.db.get('channels', args.channelId)
     if (channel && !channel.password) {
       await ctx.db.patch('channels', args.channelId, { password: args.password })
@@ -65,6 +67,7 @@ export const revealPassword = personasAction({
   role: 'admin',
   args: { personaId: v.id('personas') },
   handler: async (ctx, args): Promise<string> => {
+    ctx.event.enrich({ persona: { id: args.personaId } })
     const channel = await ctx.runQuery(internal.personas.channelSecrets.channelOf, { personaId: args.personaId })
     if (!channel?.password) {
       throw appError('INVALID', 'This Persona has no Channel password yet.')

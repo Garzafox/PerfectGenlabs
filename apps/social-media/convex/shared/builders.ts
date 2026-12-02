@@ -14,6 +14,7 @@ import { authComponent } from '../auth'
 import { appError } from './errors'
 import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
 import { hasRole, mainRole, type Role } from './roles'
+import { eventOf, runWithEvent, type Kind, type Visibility } from './wideEvent'
 
 /* The only file that imports _generated/server (issue #66). Each context calls makeBuilders once, in
    <context>/builders.ts, with the names of its own tables. */
@@ -57,6 +58,29 @@ export async function requireUser(
   }
 }
 
+type Definition = { handler: (ctx: object, args: unknown) => unknown }
+
+function instrument<B>(base: B, kind: Kind, visibility: Visibility): B {
+  const build = base as unknown as (definition: Definition) => unknown
+  const instrumented = (definition: Definition) =>
+    build({
+      ...definition,
+      handler: (ctx: object, args: unknown) => runWithEvent({ kind, visibility, ctx, work: async () => definition.handler(ctx, args) }),
+    })
+  return instrumented as unknown as B
+}
+
+async function signedIn(ctx: GenericQueryCtx<DataModel> | GenericActionCtx<DataModel>, options: AccessOptions) {
+  const user = await requireUser(ctx, options)
+  eventOf(ctx).enrich({ user: { id: user.id, role: user.role } })
+  return user
+}
+
+const instrumentedMutation = instrument(mutation, 'mutation', 'public')
+const instrumentedInternalMutation = instrument(internalMutation, 'mutation', 'internal')
+const instrumentedAction = instrument(action, 'action', 'public')
+const instrumentedInternalAction = instrument(internalAction, 'action', 'internal')
+
 /* The builders of one context. ctx.db knows only the tables in `Tables`, so a query on the table of another context
    fails the typecheck. Public builders always need a signed-in user. Internal builders do no auth check. There is no
    builder for signed-out users. */
@@ -72,26 +96,32 @@ export function makeBuilders<Tables extends TableName>() {
         args: {},
       }),
     }),
-    mutation: customMutation(mutation, {
+    mutation: customMutation(instrumentedMutation, {
       args: {},
       input: async (ctx, _args, options: AccessOptions) => ({
-        ctx: { db: ctx.db as unknown as Writer, user: await requireUser(ctx, options) },
+        ctx: { db: ctx.db as unknown as Writer, user: await signedIn(ctx, options), event: eventOf(ctx) },
         args: {},
       }),
     }),
-    action: customAction(action, {
+    action: customAction(instrumentedAction, {
       args: {},
-      input: async (ctx, _args, options: AccessOptions) => ({ ctx: { user: await requireUser(ctx, options) }, args: {} }),
+      input: async (ctx, _args, options: AccessOptions) => ({
+        ctx: { user: await signedIn(ctx, options), event: eventOf(ctx) },
+        args: {},
+      }),
     }),
     internalQuery: customQuery(internalQuery, {
       args: {},
       input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Reader }, args: {} }),
     }),
-    internalMutation: customMutation(internalMutation, {
+    internalMutation: customMutation(instrumentedInternalMutation, {
       args: {},
-      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Writer }, args: {} }),
+      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Writer, event: eventOf(ctx) }, args: {} }),
     }),
-    internalAction,
+    internalAction: customAction(instrumentedInternalAction, {
+      args: {},
+      input: async (ctx) => ({ ctx: { event: eventOf(ctx) }, args: {} }),
+    }),
   }
 }
 
