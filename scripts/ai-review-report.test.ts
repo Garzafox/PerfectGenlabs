@@ -136,7 +136,15 @@ describe('the AI review workflow', () => {
   })
 
   it('fails with a message that names the missing secret', () => {
-    assert.match(workflow, /::error title=AI review: secret missing::The repository secret ANTHROPIC_API_KEY is missing/)
+    assert.match(
+      workflow,
+      /::error title=AI review: secret missing::The repository secret CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY is missing/,
+    )
+  })
+
+  it('accepts either secret', () => {
+    assert.match(workflow, /secrets\.CLAUDE_CODE_OAUTH_TOKEN != '' \|\| secrets\.ANTHROPIC_API_KEY != ''/)
+    assert.match(workflow, /claude_code_oauth_token: \$\{\{ secrets\.CLAUDE_CODE_OAUTH_TOKEN \}\}/)
   })
 
   it('uses the secret only through the secrets context and never prints it', () => {
