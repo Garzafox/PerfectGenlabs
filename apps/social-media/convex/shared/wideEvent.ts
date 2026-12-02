@@ -14,6 +14,7 @@ export type Enrichment = {
   channel?: { id: string }
   suggestions?: { count: number }
   instagram_code?: { found: boolean }
+  flag?: { name: string; value: boolean; source: string }
 }
 
 export type WideEvent = Enrichment & {

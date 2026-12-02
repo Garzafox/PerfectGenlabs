@@ -13,6 +13,7 @@ const MAILS_TO_READ = 10
    to the account. `api.personas.inboxActions.latestInstagramCode` */
 export const latestInstagramCode = personasAction({
   role: 'admin',
+  flag: 'instagram-code-read',
   args: { personaId: v.id('personas') },
   handler: async (ctx, args): Promise<FoundCode | null> => {
     ctx.event.enrich({ persona: { id: args.personaId } })

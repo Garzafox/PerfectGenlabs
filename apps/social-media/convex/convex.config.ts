@@ -10,6 +10,7 @@ const app = defineApp({
     OPENROUTER_API_KEY: v.optional(v.string()),
     CHANNEL_SECRET_KEY: v.optional(v.string()),
     STALWART_API_KEY: v.optional(v.string()),
+    POSTHOG_PROJECT_TOKEN: v.optional(v.string()),
   },
 })
 app.use(betterAuth)

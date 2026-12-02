@@ -39,6 +39,7 @@ const SCHEMA = {
 
 /* Name suggestions for a new Persona, from the gender, home city and origin. `api.personas.nameActions.suggest` */
 export const suggest = personasAction({
+  flag: 'name-suggestions',
   args: { gender: genderValidator, homeCity: v.string(), origin: v.string() },
   handler: async (ctx, args): Promise<NameSuggestion[]> => {
     const homeCity = args.homeCity.trim()
