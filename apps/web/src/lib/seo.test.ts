@@ -4,7 +4,8 @@ import { cabeza } from './seo'
 
 describe('cabeza', () => {
   const head = cabeza({ ruta: '/aviso', titulo: 'Titulo', descripcion: 'Texto' })
-  const contenido = (clave: string, valor: string) => (head.meta as Array<Record<string, string>>).find((m) => m[clave] === valor)?.content
+  const contenido = (clave: string, valor: string) =>
+    head.meta.flatMap((m) => (Object.entries(m).some(([k, v]) => k === clave && v === valor) && 'content' in m ? [m.content] : []))[0]
 
   it('sets the title and the description', () => {
     expect(head.meta).toContainEqual({ title: 'Titulo' })

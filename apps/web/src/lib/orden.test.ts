@@ -15,7 +15,7 @@ describe('barajar', () => {
     const items = [1, 2, 3, 4, 5]
     const result = barajar(items)
     expect(result).not.toBe(items)
-    expect([...result].sort()).toEqual(items)
+    expect([...result].sort((a, b) => a - b)).toEqual(items)
   })
 
   it('is reproducible with a given random source', () => {
@@ -37,6 +37,8 @@ describe('ordenProductos', () => {
   })
 
   it('shuffles every product once when not fixed', () => {
-    expect([...ordenProductos(false)].sort()).toEqual(PRODUCTOS.map((p) => p.id).sort())
+    expect([...ordenProductos(false)].sort((a, b) => a.localeCompare(b))).toEqual(
+      PRODUCTOS.map((p) => p.id).sort((a, b) => a.localeCompare(b)),
+    )
   })
 })
