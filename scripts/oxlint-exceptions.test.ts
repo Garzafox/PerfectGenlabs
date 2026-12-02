@@ -28,7 +28,6 @@ const ALLOWED_OFF: string[][] = [
   [
     'apps/social-media/convex/betterAuth/auth.ts',
     'apps/social-media/convex/shared/auth.ts',
-    'apps/social-media/convex/shared/builders.ts',
     'apps/social-media/convex/shared/composeTables.ts',
   ],
 ]
