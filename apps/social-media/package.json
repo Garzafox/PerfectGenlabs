@@ -19,7 +19,8 @@
     "test:coverage": "pnpm run i18n && vitest run --coverage",
     "open:instagram": "node scripts/open-instagram.mjs",
     "inbox": "node scripts/inbox.mjs",
-    "live:browser": "node scripts/live-browser.ts"
+    "live:browser": "node scripts/live-browser.ts",
+    "test:e2e": "VITE_CONVEX_URL=https://ci-placeholder.convex.cloud VITE_CONVEX_SITE_URL=https://ci-placeholder.convex.site pnpm run build && playwright test"
   },
   "dependencies": {
     "@convex-dev/better-auth": "0.13.0",
@@ -40,6 +41,7 @@
   "devDependencies": {
     "@edge-runtime/vm": "5.0.0",
     "@inlang/paraglide-js": "3.2.1",
+    "@playwright/test": "1.65.2",
     "@tanstack/router-cli": "^1.132.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",

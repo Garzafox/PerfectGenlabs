@@ -34,3 +34,6 @@ apps/social-media/.claude/skills/convex-improve-convex-plugin/
 
 coverage/
 .verify/
+
+# Playwright output
+apps/*/e2e/.results/

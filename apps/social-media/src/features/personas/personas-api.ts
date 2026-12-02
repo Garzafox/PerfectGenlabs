@@ -6,10 +6,10 @@ import { ConvexError } from 'convex/values'
 import { api } from '#convex/_generated/api'
 import { readField } from '#convex/shared/fields'
 import { oneOf } from '#/lib/guards'
-import { withQueryFn } from '#/lib/live-query'
+import { withDefaultQueryFn } from '#/lib/live-query'
 import { m } from '#/paraglide/messages'
 
-export const personasQuery = withQueryFn(convexQuery(api.personas.personas.list, {}))
+export const personasQuery = withDefaultQueryFn(convexQuery(api.personas.personas.list, {}))
 
 export type PersonaRow = FunctionReturnType<typeof api.personas.personas.list>[number]
 export type NameSuggestion = FunctionReturnType<typeof api.personas.nameActions.suggest>[number]
