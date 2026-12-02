@@ -11,7 +11,17 @@ interface Override {
   rules?: Record<string, unknown>
 }
 
+const ENV_FILES = [
+  'apps/web/src/server/env.ts',
+  'apps/social-media/src/lib/env.ts',
+  'apps/social-media/convex/env.ts',
+  'apps/social-media/scripts/env.ts',
+  '.claude/skills/verify/scripts/env.mjs',
+  '**/*.config.ts',
+]
+
 const ALLOWED_OFF: string[][] = [
+  ENV_FILES,
   ['**/*.test.ts', '**/*.test.tsx'],
   ['apps/social-media/src/ui/**'],
   ['apps/social-media/convex/betterAuth/**'],
@@ -46,8 +56,10 @@ describe('oxlint exception list', () => {
     assert.deepEqual(found, [], `Remove the exception. Fix the file instead: ${found.map((o) => o.files.join(', ')).join('; ')}`)
   })
 
-  it('has no override for apps/web that turns a rule off', () => {
-    const web = readOverrides(readFileSync(join(root, '.oxlintrc.json'), 'utf8')).filter((o) => o.files.some((f) => f.includes('apps/web')))
+  it('has no override for apps/web outside the env allow-list', () => {
+    const web = readOverrides(readFileSync(join(root, '.oxlintrc.json'), 'utf8')).filter(
+      (o) => o.files.some((f) => f.includes('apps/web')) && JSON.stringify(o.files) !== JSON.stringify(ENV_FILES),
+    )
     assert.deepEqual(web, [])
   })
 

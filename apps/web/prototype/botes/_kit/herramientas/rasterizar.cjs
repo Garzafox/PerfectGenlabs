@@ -3,7 +3,8 @@
 // -> ../etiquetas/<id>.png (4096 x 1144) and ../etiquetas/<id>-rim.png ; then `python reducir.py` writes the 2048/1024 versions.
 const path = require('path');
 const { chromium } = require('playwright-core');
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const { entorno } = require('./entorno.cjs');
+const CHROME = entorno.chrome;
 const HERE = __dirname, OUT = path.join(HERE, '..', 'etiquetas');
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['creatina', 'electrolitos', 'colageno', 'colageno-berry'];
 (async () => {

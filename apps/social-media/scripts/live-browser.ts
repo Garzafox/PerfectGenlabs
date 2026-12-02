@@ -9,13 +9,16 @@ import { WebSocketServer, type RawData, type WebSocket } from 'ws'
 
 import type { ControlMode, HelperMessage, Modifier, SignUpForm, SignUpState, StudioMessage } from '../src/features/live-browser/protocol.ts'
 import { isModifier, LIVE_BROWSER_PORT, MODIFIERS, toPagePoint } from '../src/features/live-browser/protocol.ts'
+import { loadScriptEnv } from './env.ts'
+
+const env = loadScriptEnv()
 
 /* Only Studio pages can connect. Without this check any web page could control the signed-in browser. */
 const STUDIO_ORIGINS = new Set([
   'http://localhost:3200',
   'https://staging.perfect-genlabs.com',
   'https://studio.perfect-genlabs.com',
-  ...(process.env.LIVE_BROWSER_ORIGINS?.split(',') ?? []),
+  ...env.liveBrowserOrigins,
 ])
 
 const profile = fileURLToPath(new URL('../.chrome-profile', import.meta.url))
