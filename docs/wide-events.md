@@ -44,3 +44,17 @@ The test `scripts/wide-event-coverage.test.ts` fails when a file other than `sha
 ## Not covered
 
 The HTTP routes of Better Auth in `convex/http.ts` and the functions of the Better Auth component are not wrapped. They belong to the library.
+
+## Kill switches
+
+1. A public action can declare `flag: '<name>'`, for example `personasAction({ flag: 'name-suggestions', ... })`.
+2. Before the handler runs, `shared/flags.ts` asks PostHog for the flag. The token is the Convex env variable `POSTHOG_PROJECT_TOKEN`, read through `config` in `shared/builders.ts`.
+3. When the flag is off, the action throws the code `DISABLED`. The event records the `flag` group (`name`, `value`, `source`).
+4. When PostHog does not answer, or the token is not set, the default in the registry applies. All defaults are `true`, so a PostHog outage never stops an action.
+
+| Flag                  | Action                                        |
+| --------------------- | --------------------------------------------- |
+| `name-suggestions`    | `personas.nameActions.suggest` (spends money) |
+| `instagram-code-read` | `personas.inboxActions.latestInstagramCode`   |
+
+Owner steps: create both flags in PostHog, then run `npx convex env set POSTHOG_PROJECT_TOKEN <token>` on each deployment.

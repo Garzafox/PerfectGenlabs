@@ -12,6 +12,7 @@ import type { DataModel } from '../_generated/dataModel'
 import { action, env, internalAction, internalMutation, internalQuery, mutation, query } from '../_generated/server'
 import { authComponent } from '../auth'
 import { appError } from './errors'
+import { requireFlagOn, type FlagName } from './flags'
 import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
 import { hasRole, mainRole, type Role } from './roles'
 import { eventOf, runWithEvent, type Kind, type Visibility } from './wideEvent'
@@ -35,7 +36,7 @@ export type CurrentUser = {
 }
 
 /* The options of a public builder. `role` permits only users that have this role. */
-export type AccessOptions = { role?: Role }
+export type AccessOptions = { role?: Role; flag?: FlagName }
 
 /* Reads the user from the Better Auth session. This read is fresh, so a changed role or a ban has an effect at once. */
 export async function requireUser(
@@ -76,6 +77,10 @@ async function signedIn(ctx: GenericQueryCtx<DataModel> | GenericActionCtx<DataM
   return user
 }
 
+async function requireFlag(ctx: object, options: AccessOptions): Promise<void> {
+  if (options.flag) await requireFlagOn(ctx, options.flag, config.posthogProjectToken)
+}
+
 const instrumentedMutation = instrument(mutation, 'mutation', 'public')
 const instrumentedInternalMutation = instrument(internalMutation, 'mutation', 'internal')
 const instrumentedAction = instrument(action, 'action', 'public')
@@ -105,10 +110,11 @@ export function makeBuilders<Tables extends TableName>() {
     }),
     action: customAction(instrumentedAction, {
       args: {},
-      input: async (ctx, _args, options: AccessOptions) => ({
-        ctx: { user: await signedIn(ctx, options), event: eventOf(ctx) },
-        args: {},
-      }),
+      input: async (ctx, _args, options: AccessOptions) => {
+        const user = await signedIn(ctx, options)
+        await requireFlag(ctx, options)
+        return { ctx: { user, event: eventOf(ctx) }, args: {} }
+      },
     }),
     internalQuery: customQuery(internalQuery, {
       args: {},
@@ -135,6 +141,9 @@ export const config = {
   /* The JMAP key of the Persona mailbox. The same key is in secrets.sops.env for `pnpm inbox`. */
   get mailApiKey(): string {
     return required('STALWART_API_KEY', env.STALWART_API_KEY)
+  },
+  get posthogProjectToken(): string | undefined {
+    return env.POSTHOG_PROJECT_TOKEN
   },
   get channelSecretKey(): string {
     return required('CHANNEL_SECRET_KEY', env.CHANNEL_SECRET_KEY)
