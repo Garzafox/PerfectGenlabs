@@ -50,20 +50,29 @@ function useCanvasInput(canvas: React.RefObject<HTMLCanvasElement | null>, isAct
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => move(event))
     }
-    const handlers: [string, EventListener][] = [
-      ['mousemove', throttledMove as EventListener],
-      ['mousedown', mouse('down') as EventListener],
-      ['mouseup', mouse('up') as EventListener],
-      ['keydown', key('down') as EventListener],
-      ['keyup', key('up') as EventListener],
-      ['wheel', wheel as EventListener],
-      ['paste', paste as EventListener],
-      ['contextmenu', noMenu],
-    ]
-    for (const [name, handler] of handlers) target.addEventListener(name, handler, { passive: false })
+    const mouseDown = mouse('down')
+    const mouseUp = mouse('up')
+    const keyDown = key('down')
+    const keyUp = key('up')
+    const options = { passive: false }
+    target.addEventListener('mousemove', throttledMove, options)
+    target.addEventListener('mousedown', mouseDown, options)
+    target.addEventListener('mouseup', mouseUp, options)
+    target.addEventListener('keydown', keyDown, options)
+    target.addEventListener('keyup', keyUp, options)
+    target.addEventListener('wheel', wheel, options)
+    target.addEventListener('paste', paste, options)
+    target.addEventListener('contextmenu', noMenu, options)
     return () => {
       cancelAnimationFrame(frame)
-      for (const [name, handler] of handlers) target.removeEventListener(name, handler)
+      target.removeEventListener('mousemove', throttledMove)
+      target.removeEventListener('mousedown', mouseDown)
+      target.removeEventListener('mouseup', mouseUp)
+      target.removeEventListener('keydown', keyDown)
+      target.removeEventListener('keyup', keyUp)
+      target.removeEventListener('wheel', wheel)
+      target.removeEventListener('paste', paste)
+      target.removeEventListener('contextmenu', noMenu)
     }
   }, [canvas, isActive, send])
 }
@@ -85,7 +94,7 @@ function ControlButton({ isPerson, isOpen, send }: { isPerson: boolean; isOpen: 
   )
 }
 
-function StatusChips({ connection, mode }: { connection: Connection; mode?: ControlMode }) {
+function StatusChips({ connection, mode }: { connection: Connection; mode?: ControlMode | undefined }) {
   return (
     <span className={styles.chips}>
       <Chip tone={connection === 'open' ? 'ok' : 'neutral'} dot>

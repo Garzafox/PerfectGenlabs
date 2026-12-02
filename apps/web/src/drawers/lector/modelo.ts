@@ -27,7 +27,7 @@ import {
   Vector2,
   WebGLRenderer,
 } from 'three'
-import type { Material, MeshPhysicalMaterialParameters, Object3D } from 'three'
+import type { MeshPhysicalMaterialParameters, Object3D } from 'three'
 import { requerir } from '#/lib/requerir'
 import type { Caja } from './camara'
 import { LH, LR } from './camara'
@@ -279,7 +279,7 @@ export function soltarMallas(root: Object3D) {
   root.traverse((ob) => {
     if (!(ob instanceof Mesh)) return
     ob.geometry.dispose()
-    for (const m of [ob.material].flat() as Material[]) {
+    for (const m of Array.isArray(ob.material) ? ob.material : [ob.material]) {
       for (const v of Object.values(m)) if (v instanceof Texture) v.dispose()
       m.dispose()
     }
@@ -353,7 +353,10 @@ function armarTub(scene: Scene) {
   scene.add(group)
   group.add(new Mesh(bodyGeometry(), new MeshPhysicalMaterial(MAT.body)))
   group.add(new Mesh(lidGeometry(), new MeshPhysicalMaterial(MAT.lid)))
-  const label = new Mesh(labelGeometry(), new MeshBasicMaterial({ visible: false }) as MeshBasicMaterial | MeshPhysicalMaterial)
+  const label = new Mesh<ReturnType<typeof labelGeometry>, MeshBasicMaterial | MeshPhysicalMaterial>(
+    labelGeometry(),
+    new MeshBasicMaterial({ visible: false }),
+  )
   group.add(label)
   const patchGroup = new Group()
   group.add(patchGroup)

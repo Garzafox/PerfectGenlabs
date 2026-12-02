@@ -24,6 +24,8 @@ export const primeroQue = <T>(candidatos: Iterable<T | null>, puede: (x: T) => b
   return undefined
 }
 
+const sigueEnPagina = (t: EventTarget): boolean => 'isConnected' in t && t.isConnected === true
+
 /** Whether an element is on the page and shown (the toast's "Ver carrito" hides as the drawer opens, say). */
 export const visible = (el: HTMLElement): boolean => el.isConnected && el.checkVisibility({ visibilityProperty: true })
 
@@ -54,10 +56,10 @@ export function atraparFoco(d: HTMLElement, inicial: () => HTMLElement | null, a
     e.preventDefault()
     a.focus()
   }
-  let enfocado: Element | null = null
-  const onFocus = (e: FocusEvent) => (enfocado = e.target as Element)
+  let enfocado: EventTarget | null = null
+  const onFocus = (e: FocusEvent) => (enfocado = e.target)
   const reparar = new MutationObserver(() => {
-    if (!enfocado || enfocado.isConnected || (document.activeElement && document.activeElement !== document.body)) return
+    if (!enfocado || sigueEnPagina(enfocado) || (document.activeElement && document.activeElement !== document.body)) return
     enfocado = null
     ;(d.querySelector<HTMLElement>('[data-foco]') ?? d.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true })
   })

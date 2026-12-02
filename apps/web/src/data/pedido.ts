@@ -42,7 +42,7 @@ export function lineasValidas(datos: unknown, ids: readonly ProductoId[]): reado
   if (!Array.isArray(datos)) return []
   let lineas: readonly Linea[] = []
   for (const d of datos) {
-    const { id, cantidad } = (d ?? {}) as Partial<Linea>
+    const { id, cantidad }: Partial<Linea> = d ?? {}
     if (typeof id === 'string' && ids.includes(id) && typeof cantidad === 'number' && Number.isInteger(cantidad) && cantidad > 0)
       lineas = sumarLinea(lineas, id, cantidad)
   }

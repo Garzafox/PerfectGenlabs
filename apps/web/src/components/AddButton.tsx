@@ -5,7 +5,7 @@ import { cx } from '#/lib/cx'
 import s from './AddButton.module.css'
 
 /** "Agregar al carrito": the spotted buy button (the one moving thing near a product). Flips to "Agregado ✓" for a moment. */
-export function AddButton({ p, className }: { p: Producto; className?: string }) {
+export function AddButton({ p, className }: { p: Producto; className?: string | undefined }) {
   const { agregar } = useAviso()
   const [ok, setOk] = useState(false)
   const timer = useRef(0)

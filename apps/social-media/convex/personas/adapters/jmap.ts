@@ -12,7 +12,7 @@ type JmapEmail = { from?: JmapAddress[]; subject?: string; preview?: string; rec
 
 async function json<T>(response: Response): Promise<T> {
   if (!response.ok) throw new MailError(`${response.url}: HTTP ${response.status}`)
-  return (await response.json()) as T
+  return await response.json()
 }
 
 /* The newest mails sent to `to`, newest first. */
@@ -22,7 +22,7 @@ export async function recentMailTo(apiKey: string, to: string, limit: number): P
     await fetch(`${SERVER}/jmap/session`, { headers }),
   )
   const accountId = session.primaryAccounts['urn:ietf:params:jmap:mail']
-  const { methodResponses } = await json<{ methodResponses: [string, Record<string, unknown>, string][] }>(
+  const { methodResponses } = await json<{ methodResponses: [string, { type?: string; list?: JmapEmail[] }, string][] }>(
     await fetch(session.apiUrl, {
       method: 'POST',
       headers,
@@ -45,7 +45,7 @@ export async function recentMailTo(apiKey: string, to: string, limit: number): P
   )
   const failed = methodResponses.find(([name]) => name === 'error')
   if (failed) throw new MailError(`JMAP: ${String(failed[1].type)}`)
-  const list = (methodResponses.find(([name]) => name === 'Email/get')?.[1].list ?? []) as JmapEmail[]
+  const list: JmapEmail[] = methodResponses.find(([name]) => name === 'Email/get')?.[1].list ?? []
   return list.map((mail) => ({
     from: (mail.from ?? []).map((address) => address.email).join(', '),
     subject: mail.subject ?? '',

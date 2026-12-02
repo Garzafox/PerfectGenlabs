@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Form as AriaForm } from 'react-aria-components'
 
+import { cx } from './cx'
+
 /* A form that shows field errors from the server next to the fields (`validationErrors`). */
 export function Form({
   onSubmit,
@@ -10,13 +12,13 @@ export function Form({
 }: {
   onSubmit: (data: FormData) => void
   validationErrors?: Record<string, string>
-  className?: string
+  className?: string | undefined
   children: ReactNode
 }) {
   return (
     <AriaForm
-      className={className}
-      validationErrors={validationErrors}
+      className={cx(className)}
+      {...(validationErrors ? { validationErrors } : {})}
       onSubmit={(event) => {
         event.preventDefault()
         onSubmit(new FormData(event.currentTarget))

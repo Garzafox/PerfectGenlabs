@@ -8,6 +8,11 @@ import { EnvioBlock } from './EnvioBlock'
 import { ProductCard } from './ProductCard'
 import s from './Tienda.module.css'
 
+const izquierdaDe = (el: HTMLElement, k: number): number => {
+  const hijo = el.children[k]
+  return hijo instanceof HTMLElement ? hijo.offsetLeft : 0
+}
+
 export function Tienda() {
   const orden = useOrden()
   const tiles = useRef<HTMLDivElement>(null)
@@ -19,7 +24,7 @@ export function Tienda() {
     const el = tiles.current
     if (!el) return
     let raf = 0
-    const izq = (k: number) => (el.children[k] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft
+    const izq = (k: number) => izquierdaDe(el, k) - izquierdaDe(el, 0)
     const desdeScroll = () => {
       raf = 0
       const x = el.scrollLeft
@@ -62,7 +67,7 @@ export function Tienda() {
     b.k = k
     window.clearTimeout(b.t)
     b.t = window.setTimeout(() => (b.k = null), 900)
-    const left = (el.children[k] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft
+    const left = izquierdaDe(el, k) - izquierdaDe(el, 0)
     el.scrollTo({ left: Math.min(left, el.scrollWidth - el.clientWidth), behavior: menosMovimiento() ? 'auto' : 'smooth' })
   }
 

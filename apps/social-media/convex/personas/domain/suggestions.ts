@@ -1,10 +1,12 @@
+import { readField } from '../../shared/fields'
 import { isValidHandle, mailAddressFor, toHandle } from './handle'
 
 export type NameSuggestion = { name: string; handle: string; mailAddress: string }
 
 /* One suggestion from the AI answer, or null. A bad handle is made again from the name. */
 function toSuggestion(item: unknown): NameSuggestion | null {
-  const { name, handle } = (item ?? {}) as { name?: unknown; handle?: unknown }
+  const name = readField(item, 'name')
+  const handle = readField(item, 'handle')
   const cleanName = typeof name === 'string' ? name.trim() : ''
   if (!cleanName) return null
   const proposed = typeof handle === 'string' ? toHandle(handle) : ''
@@ -15,7 +17,7 @@ function toSuggestion(item: unknown): NameSuggestion | null {
 
 /* Keeps only usable suggestions from the AI answer, without repeated handles, at most `max`. */
 export function cleanSuggestions(answer: unknown, max: number): NameSuggestion[] {
-  const list = (answer as { suggestions?: unknown } | null)?.suggestions
+  const list = readField(answer, 'suggestions')
   if (!Array.isArray(list)) return []
   const byHandle = new Map<string, NameSuggestion>()
   for (const suggestion of list.map(toSuggestion)) {

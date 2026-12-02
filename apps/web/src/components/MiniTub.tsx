@@ -4,7 +4,7 @@ import { cx } from '#/lib/cx'
 import ui from './ui.module.css'
 
 /** Small tub (≤ 72 css px slots): a tight crop of the card still, 72 / 144 px tall. Decorative (the name sits next to it). */
-export function MiniTub({ id, className }: { id: ProductoId; className?: string }) {
+export function MiniTub({ id, className }: { id: ProductoId; className?: string | undefined }) {
   return (
     <span className={cx(ui.mt, className)}>
       <picture>

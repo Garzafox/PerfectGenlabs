@@ -12,6 +12,8 @@ import ui from '#/components/ui.module.css'
 import { Anillo, Scoop, Vaso } from './Ilustraciones'
 import s from './Preparar.module.css'
 
+const FLECHAS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
 type Reloj = { estado: 'listo' } | { estado: 'corriendo'; inicio: number } | { estado: 'fin' }
 
 function useTemporizador() {
@@ -49,9 +51,9 @@ interface SelectorProps {
 
 function Selector({ orden, id, k, elegir }: SelectorProps) {
   const botones = useRef<Partial<Record<ProductoId, HTMLButtonElement | null>>>({})
-  const pos = { '--c4': k, '--c2': k % 2, '--r2': Math.floor(k / 2) } as CSSProperties
+  const pos: CSSProperties = { '--c4': k, '--c2': k % 2, '--r2': Math.floor(k / 2) }
   const tecla = (e: KeyboardEvent) => {
-    const d = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key]
+    const d = FLECHAS[e.key]
     if (!d) return
     e.preventDefault()
     e.stopPropagation()

@@ -4,13 +4,18 @@ import type { FunctionReturnType } from 'convex/server'
 import { ConvexError } from 'convex/values'
 
 import { api } from '#convex/_generated/api'
+import { readField } from '#convex/shared/fields'
+import { oneOf } from '#/lib/guards'
+import { withQueryFn } from '#/lib/live-query'
 import { m } from '#/paraglide/messages'
 
-export const personasQuery = convexQuery(api.personas.personas.list, {})
+export const personasQuery = withQueryFn(convexQuery(api.personas.personas.list, {}))
 
 export type PersonaRow = FunctionReturnType<typeof api.personas.personas.list>[number]
 export type NameSuggestion = FunctionReturnType<typeof api.personas.nameActions.suggest>[number]
-export type Gender = 'female' | 'male'
+export const GENDERS = ['female', 'male'] as const
+export type Gender = (typeof GENDERS)[number]
+export const isGender = oneOf(GENDERS)
 
 export function useSuggestNames() {
   return useMutation({ mutationFn: useConvexAction(api.personas.nameActions.suggest) })
@@ -23,7 +28,7 @@ export function useCreatePersona() {
 
 /* The text for an error from a Convex function. The server sends a code; the message is for the logs. */
 export function personaErrorText(error: unknown): string {
-  const code = error instanceof ConvexError ? (error.data as { code?: string }).code : undefined
+  const code = error instanceof ConvexError ? readField(error.data, 'code') : undefined
   switch (code) {
     case 'ALREADY_DONE':
       return m.personas_error_handle_taken()

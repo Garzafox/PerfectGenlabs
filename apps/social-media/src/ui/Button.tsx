@@ -5,9 +5,9 @@ import styles from './Button.module.css'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 export type ButtonProps = Omit<AriaButtonProps, 'className' | 'style'> & {
-  variant?: ButtonVariant
-  size?: 'md' | 'sm'
-  iconOnly?: boolean
+  variant?: ButtonVariant | undefined
+  size?: 'md' | 'sm' | undefined
+  iconOnly?: boolean | undefined
 }
 
 export function buttonClass({ variant = 'secondary', size = 'md', iconOnly = false }: Pick<ButtonProps, 'variant' | 'size' | 'iconOnly'>) {

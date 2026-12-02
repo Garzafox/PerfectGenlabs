@@ -7,5 +7,5 @@ function required(name: string, value: string | undefined): string {
   return value
 }
 
-export const convexUrl = () => required('VITE_CONVEX_URL', import.meta.env.VITE_CONVEX_URL as string | undefined)
-export const convexSiteUrl = () => required('VITE_CONVEX_SITE_URL', import.meta.env.VITE_CONVEX_SITE_URL as string | undefined)
+export const convexUrl = () => required('VITE_CONVEX_URL', import.meta.env.VITE_CONVEX_URL)
+export const convexSiteUrl = () => required('VITE_CONVEX_SITE_URL', import.meta.env.VITE_CONVEX_SITE_URL)

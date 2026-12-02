@@ -86,12 +86,12 @@ interface Estado {
   view: Vista | null
   zoomed: boolean
   /** The view the last snap asked for, so the toggle frames it while the tub is still turning there. */
-  snapView: Vista | null
+  vistaDestino: Vista | null
   yaw: number
   yawT: number | null
   vel: number
   /** Drag velocity, for the inertia on release. */
-  vx: number
+  velArrastre: number
   elev: number
   zoom: number
   zoomT: number
@@ -108,11 +108,11 @@ const estadoInicial = (): Estado => ({
   id: null,
   view: 'frente',
   zoomed: false,
-  snapView: null,
+  vistaDestino: null,
   yaw: 0,
   yawT: null,
   vel: 0,
-  vx: 0,
+  velArrastre: 0,
   elev: ELEV,
   zoom: 1,
   zoomT: 1,
@@ -134,12 +134,11 @@ function crearNucleo(o: OpcionesCamara) {
   const zMax = () => Math.max(2.6, (C.s0 * 2 * TANH * 640) / (C.H * o.dprMax))
 
   function setState(p: Partial<Pick<Estado, 'id' | 'view' | 'zoomed'>>) {
-    let ch = false
-    for (const k of Object.keys(p) as Array<keyof typeof p>)
-      if (C[k] !== p[k]) {
-        ;(C as unknown as Record<string, unknown>)[k] = p[k]
-        ch = true
-      }
+    const { id = C.id, view = C.view, zoomed = C.zoomed } = p
+    const ch = id !== C.id || view !== C.view || zoomed !== C.zoomed
+    C.id = id
+    C.view = view
+    C.zoomed = zoomed
     if (ch) o.alCambiar?.()
     return ch
   }
@@ -216,7 +215,7 @@ function crearMandos({ C, o, sOf, zMax, setState, facing, readZoom }: Nucleo) {
   }
 
   function snap(view: Vista) {
-    C.snapView = view
+    C.vistaDestino = view
     if (cerca(C.zoomT) && view !== 'frente') frameView(view)
     else {
       setYawT(yawOfU(uOf(requerir(C.id))[view]))
@@ -229,7 +228,7 @@ function crearMandos({ C, o, sOf, zMax, setState, facing, readZoom }: Nucleo) {
   function acercar(k: 'in' | 'out' | 'toggle') {
     if (k === 'toggle') {
       if (cerca(C.zoomT)) return setZoom(1)
-      return frameView((C.yawT != null && C.snapView) || facing() || 'frente')
+      return frameView((C.yawT != null && C.vistaDestino) || facing() || 'frente')
     }
     setZoom(C.zoomT * (k === 'in' ? 1.4 : 1 / 1.4))
   }
@@ -277,14 +276,14 @@ function crearGestos({ C, o, wpp, zMax, setState, facing, readZoom }: Nucleo, m:
       C.drag = true
       C.yawT = null
       C.vel = 0
-      C.vx = 0
+      C.velArrastre = 0
     },
     /** The pointer moved (dx, dy css px, `ms` since the last move): spin, and tilt, or pan when zoomed. */
     arrastrar(dx: number, dy: number, ms: number) {
       const w = wpp(C.zoom)
       const dYaw = ((-dx * w) / LR) * (C.zoom < 1.2 ? 1.15 : 1)
       C.yaw += dYaw
-      C.vx = C.vx * 0.6 + (dYaw / ms) * 1000 * 0.4
+      C.velArrastre = C.velArrastre * 0.6 + (dYaw / ms) * 1000 * 0.4
       if (cerca(C.zoom)) {
         C.panT += dy * w
         C.pan = C.panT
@@ -293,7 +292,7 @@ function crearGestos({ C, o, wpp, zMax, setState, facing, readZoom }: Nucleo, m:
     /** The last pointer is up. `lanzar`: it was still moving, so the tub spins on (unless reduced motion). */
     soltar(lanzar: boolean) {
       C.drag = false
-      if (lanzar && !o.rm) C.vel = limitar(C.vx, -14, 14)
+      if (lanzar && !o.rm) C.vel = limitar(C.velArrastre, -14, 14)
     },
     /** A second finger came down: pinches scale the zoom from here. */
     empezarPellizco() {
@@ -426,7 +425,7 @@ export function crearCamara(o: OpcionesCamara) {
       C.elev = ELEV
       C.zoom = C.zoomT = 1
       C.pan = C.panT = 0
-      C.snapView = null
+      C.vistaDestino = null
       if (changed) C.id = id
       n.setState({ id, view: 'frente', zoomed: false })
       return changed

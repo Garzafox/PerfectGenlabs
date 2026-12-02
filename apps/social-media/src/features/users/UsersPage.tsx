@@ -15,7 +15,7 @@ import { Cell, Column, Row, Table, TableBody, TableHeader } from '#/ui/Table'
 
 import { CreateUserDialog } from './CreateUserDialog'
 import { roleLabel } from './roles'
-import { UserActionDialog, type UserAction } from './UserActionDialog'
+import { UserActionDialog, isUserAction, type UserAction } from './UserActionDialog'
 import styles from './UsersPage.module.css'
 import { usersQuery, useUserChange, type TeamUser } from './users-api'
 
@@ -65,7 +65,7 @@ export function UsersPage({ meId }: { meId: string }) {
       enable.mutate({ kind: 'enable', userId: user.id })
       return
     }
-    setOpen({ action: id as UserAction, user })
+    if (isUserAction(id)) setOpen({ action: id, user })
   }
 
   return (

@@ -92,6 +92,8 @@ function colocarPoster(stage: HTMLElement, poster: HTMLElement) {
   return () => ro.disconnect()
 }
 
+const CLAVES_ESTADO: ReadonlyArray<keyof EstadoVisor> = ['modo', 'vista', 'zoomed', 'hires', 'zoom', 'vivo']
+
 function crearAlmacen() {
   let e = INICIAL
   const fns = new Set<() => void>()
@@ -102,8 +104,9 @@ function crearAlmacen() {
       return () => fns.delete(fn)
     },
     poner: (p: Partial<EstadoVisor>) => {
-      if ((Object.keys(p) as Array<keyof EstadoVisor>).every((k) => e[k] === p[k])) return
-      e = { ...e, ...p }
+      const siguiente = { ...e, ...p }
+      if (CLAVES_ESTADO.every((k) => e[k] === siguiente[k])) return
+      e = siguiente
       fns.forEach((fn) => fn())
     },
   }

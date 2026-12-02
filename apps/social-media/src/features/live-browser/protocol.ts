@@ -11,6 +11,7 @@ export type MouseButton = 'left' | 'middle' | 'right'
 
 export const MODIFIERS = ['Alt', 'Control', 'Meta', 'Shift'] as const
 export type Modifier = (typeof MODIFIERS)[number]
+export const isModifier = (key: string): key is Modifier => MODIFIERS.some((name) => name === key)
 
 /* x and y are fractions of the frame (0 to 1), so the Studio does not need the page size. */
 export type StudioMessage =
@@ -89,7 +90,7 @@ export function shouldForwardKey(event: KeyLike): boolean {
 
 export function parseHelperMessage(raw: string): HelperMessage | null {
   try {
-    const message = JSON.parse(raw) as HelperMessage
+    const message: HelperMessage = JSON.parse(raw)
     return ['frame', 'status', 'signup'].includes(message.type) ? message : null
   } catch {
     return null

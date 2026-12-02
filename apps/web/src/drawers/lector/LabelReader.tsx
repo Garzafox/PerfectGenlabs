@@ -13,6 +13,8 @@ import type { EstadoVisor, Visor } from './visor'
 import { crearVisor } from './visor'
 import s from './LabelReader.module.css'
 
+const ORDEN_VISTAS: readonly Vista[] = ['frente', 'tabla', 'instr']
+
 const VISTAS: Record<Vista, string> = { frente: 'Frente', tabla: 'Información nutrimental', instr: 'Instrucciones' }
 
 /** Still for a view: the turntable's front frame, or the frames that face the nutrition table / instructions. */
@@ -71,7 +73,7 @@ function Controles({ visor, vista, zoomed }: { visor: Visor; vista: Vista | null
   return (
     <>
       <div className={s.views} role="group" aria-label="Panel de la etiqueta">
-        {(Object.keys(VISTAS) as Vista[]).map((k) => (
+        {ORDEN_VISTAS.map((k) => (
           <button type="button" key={k} aria-pressed={k === vista} onClick={() => visor.snap(k)}>
             {VISTAS[k]}
           </button>

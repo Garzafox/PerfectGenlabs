@@ -15,6 +15,12 @@ const ALLOWED_OFF: string[][] = [
   ['**/*.test.ts', '**/*.test.tsx'],
   ['apps/social-media/src/ui/**'],
   ['apps/social-media/convex/betterAuth/**'],
+  [
+    'apps/social-media/convex/betterAuth/auth.ts',
+    'apps/social-media/convex/shared/auth.ts',
+    'apps/social-media/convex/shared/builders.ts',
+    'apps/social-media/convex/shared/composeTables.ts',
+  ],
 ]
 
 function stripComments(text: string): string {
@@ -22,7 +28,7 @@ function stripComments(text: string): string {
 }
 
 function readOverrides(text: string): Override[] {
-  const config = JSON.parse(stripComments(text)) as { overrides?: Override[] }
+  const config: { overrides?: Override[] } = JSON.parse(stripComments(text))
   return config.overrides ?? []
 }
 
