@@ -124,6 +124,22 @@ export const ENVIO_UNO = `Con menos de ${ENVIO_GRATIS_DESDE} productos, el enví
 /** Where a free-shipping line is shown; each surface has its own wording, all from the same rule. */
 export type LugarEnvio = 'carrito' | 'tienda' | 'aviso' | 'sugerencia' | 'vacio' | 'etiqueta'
 
+const frasePorLugar: Record<LugarEnvio, (n: number, f: number) => string> = {
+  carrito: (n, f) => {
+    if (f === 0) return '¡Tu envío es gratis!'
+    if (n === 0) return ENVIO_GRATIS
+    return `Te ${f === 1 ? 'falta' : 'faltan'} ${productos(f)} para el envío gratis.`
+  },
+  tienda: (n) => (n === 0 ? ENVIO_UNO : fraseEnvio(n, 'carrito')),
+  aviso: (_n, f) => (f === 0 ? 'envío gratis' : `${f === 1 ? 'te falta' : 'te faltan'} ${f} para el envío gratis`),
+  sugerencia: (n, f) => {
+    if (n === 0) return `Elige tus productos · ${fraseEnvio(n, 'etiqueta')}`
+    return f > 0 ? `Agrega ${f} más y tu envío es gratis` : 'Agrega otro producto'
+  },
+  vacio: () => `Elige abajo o desde la tienda. Con ${ENVIO_GRATIS_DESDE} productos, el envío es gratis.`,
+  etiqueta: () => `envío gratis al comprar ${ENVIO_GRATIS_DESDE}`,
+}
+
 /** The free-shipping line for a cart of `n` products:
     - carrito: progress in the cart, the phone bar and the screen-reader announcement
     - tienda: the shop's envío block, which states the cost while the cart is empty
@@ -131,23 +147,4 @@ export type LugarEnvio = 'carrito' | 'tienda' | 'aviso' | 'sugerencia' | 'vacio'
     - sugerencia: the cart's cross-sell heading
     - vacio: the empty cart
     - etiqueta: after the price in the label drawer */
-export function fraseEnvio(n: number, lugar: LugarEnvio): string {
-  const f = faltanEnvio(n)
-  switch (lugar) {
-    case 'carrito':
-      if (f === 0) return '¡Tu envío es gratis!'
-      if (n === 0) return ENVIO_GRATIS
-      return `Te ${f === 1 ? 'falta' : 'faltan'} ${productos(f)} para el envío gratis.`
-    case 'tienda':
-      return n === 0 ? ENVIO_UNO : fraseEnvio(n, 'carrito')
-    case 'aviso':
-      return f === 0 ? 'envío gratis' : `${f === 1 ? 'te falta' : 'te faltan'} ${f} para el envío gratis`
-    case 'sugerencia':
-      if (n === 0) return `Elige tus productos · ${fraseEnvio(n, 'etiqueta')}`
-      return f > 0 ? `Agrega ${f} más y tu envío es gratis` : 'Agrega otro producto'
-    case 'vacio':
-      return `Elige abajo o desde la tienda. Con ${ENVIO_GRATIS_DESDE} productos, el envío es gratis.`
-    case 'etiqueta':
-      return `envío gratis al comprar ${ENVIO_GRATIS_DESDE}`
-  }
-}
+export const fraseEnvio = (n: number, lugar: LugarEnvio): string => frasePorLugar[lugar](n, faltanEnvio(n))
