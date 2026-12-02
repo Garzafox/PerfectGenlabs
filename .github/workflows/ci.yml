@@ -56,6 +56,8 @@ jobs:
 
       - run: pnpm test:comments
 
+      - run: pnpm test:gates
+
   # The website, apps/web. Each app has a job of its own.
   verify:
     runs-on: ubuntu-latest
