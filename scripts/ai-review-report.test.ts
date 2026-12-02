@@ -103,6 +103,18 @@ describe('the owner-merge label', () => {
     assert.deepEqual(applied.notes, ['Owner merges: `.github/workflows/ci.yml`'])
   })
 
+  it('keeps a critical owner-path finding', () => {
+    const applied = applyOwnerMerge(review([finding('critical', { category: 'owner-path' })]))
+    assert.equal(seriousFindings(applied.review).length, 1)
+  })
+
+  it('refuses a finding with no file', () => {
+    assert.equal(
+      parseReview(JSON.stringify({ summary: 'S', findings: [{ severity: 'high', category: 'bug', title: 'T', detail: 'D' }] })),
+      undefined,
+    )
+  })
+
   it('keeps a serious finding of another category', () => {
     const applied = applyOwnerMerge(review([ownerPath, finding('high')]))
     assert.equal(seriousFindings(applied.review).length, 1)

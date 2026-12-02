@@ -27,8 +27,8 @@ function isSeverity(value: unknown): value is Severity {
 
 function isFinding(value: unknown): value is Finding {
   if (!isRecord(value)) return false
-  const { severity, title, detail } = value
-  return isSeverity(severity) && typeof title === 'string' && typeof detail === 'string'
+  const { severity, title, detail, file } = value
+  return isSeverity(severity) && typeof title === 'string' && typeof detail === 'string' && typeof file === 'string'
 }
 
 export function parseReview(raw: string | undefined): Review | undefined {
@@ -83,7 +83,7 @@ export function renderComment(review: Review | undefined, notes: readonly string
 }
 
 export function applyOwnerMerge(review: Review): { review: Review; notes: string[] } {
-  const isOwnerPath = (f: Finding) => f.category === 'owner-path' && SERIOUS.includes(f.severity)
+  const isOwnerPath = (f: Finding) => f.category === 'owner-path' && f.severity === 'high'
   const files = [...new Set(review.findings.filter(isOwnerPath).map((f) => f.file.replace(/`/g, '')))]
   return {
     review: { ...review, findings: review.findings.filter((f) => !isOwnerPath(f)) },
