@@ -36,6 +36,7 @@ export function personaErrorText(error: unknown): string {
       return m.personas_error_invalid()
     case 'NOT_CONFIGURED':
     case 'PROVIDER_FAILED':
+    case 'DISABLED':
       return m.personas_error_suggest()
     default:
       return m.error_generic()

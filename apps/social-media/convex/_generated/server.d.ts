@@ -32,6 +32,7 @@ type Env = {
   readonly CONVEX_SITE_URL: string;
   readonly CHANNEL_SECRET_KEY: string | undefined;
   readonly OPENROUTER_API_KEY: string | undefined;
+  readonly POSTHOG_PROJECT_TOKEN: string | undefined;
   readonly STALWART_API_KEY: string | undefined;
 };
 

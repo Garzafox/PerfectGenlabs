@@ -12,8 +12,10 @@ import type { DataModel } from '../_generated/dataModel'
 import { action, env, internalAction, internalMutation, internalQuery, mutation, query } from '../_generated/server'
 import { authComponent } from '../auth'
 import { appError } from './errors'
+import { requireFlagOn, type FlagName } from './flags'
 import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
 import { hasRole, mainRole, type Role } from './roles'
+import { eventOf, runWithEvent, type Kind, type Visibility } from './wideEvent'
 
 /* The only file that imports _generated/server (issue #66). Each context calls makeBuilders once, in
    <context>/builders.ts, with the names of its own tables. */
@@ -34,7 +36,7 @@ export type CurrentUser = {
 }
 
 /* The options of a public builder. `role` permits only users that have this role. */
-export type AccessOptions = { role?: Role }
+export type AccessOptions = { role?: Role; flag?: FlagName }
 
 /* Reads the user from the Better Auth session. This read is fresh, so a changed role or a ban has an effect at once. */
 export async function requireUser(
@@ -57,6 +59,33 @@ export async function requireUser(
   }
 }
 
+type Definition = { handler: (ctx: object, args: unknown) => unknown }
+
+function instrument<B>(base: B, kind: Kind, visibility: Visibility): B {
+  const build = base as unknown as (definition: Definition) => unknown
+  const instrumented = (definition: Definition) =>
+    build({
+      ...definition,
+      handler: (ctx: object, args: unknown) => runWithEvent({ kind, visibility, ctx, work: async () => definition.handler(ctx, args) }),
+    })
+  return instrumented as unknown as B
+}
+
+async function signedIn(ctx: GenericQueryCtx<DataModel> | GenericActionCtx<DataModel>, options: AccessOptions) {
+  const user = await requireUser(ctx, options)
+  eventOf(ctx).enrich({ user: { id: user.id, role: user.role } })
+  return user
+}
+
+async function requireFlag(ctx: object, options: AccessOptions): Promise<void> {
+  if (options.flag) await requireFlagOn(ctx, options.flag, config.posthogProjectToken)
+}
+
+const instrumentedMutation = instrument(mutation, 'mutation', 'public')
+const instrumentedInternalMutation = instrument(internalMutation, 'mutation', 'internal')
+const instrumentedAction = instrument(action, 'action', 'public')
+const instrumentedInternalAction = instrument(internalAction, 'action', 'internal')
+
 /* The builders of one context. ctx.db knows only the tables in `Tables`, so a query on the table of another context
    fails the typecheck. Public builders always need a signed-in user. Internal builders do no auth check. There is no
    builder for signed-out users. */
@@ -72,26 +101,33 @@ export function makeBuilders<Tables extends TableName>() {
         args: {},
       }),
     }),
-    mutation: customMutation(mutation, {
+    mutation: customMutation(instrumentedMutation, {
       args: {},
       input: async (ctx, _args, options: AccessOptions) => ({
-        ctx: { db: ctx.db as unknown as Writer, user: await requireUser(ctx, options) },
+        ctx: { db: ctx.db as unknown as Writer, user: await signedIn(ctx, options), event: eventOf(ctx) },
         args: {},
       }),
     }),
-    action: customAction(action, {
+    action: customAction(instrumentedAction, {
       args: {},
-      input: async (ctx, _args, options: AccessOptions) => ({ ctx: { user: await requireUser(ctx, options) }, args: {} }),
+      input: async (ctx, _args, options: AccessOptions) => {
+        const user = await signedIn(ctx, options)
+        await requireFlag(ctx, options)
+        return { ctx: { user, event: eventOf(ctx) }, args: {} }
+      },
     }),
     internalQuery: customQuery(internalQuery, {
       args: {},
       input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Reader }, args: {} }),
     }),
-    internalMutation: customMutation(internalMutation, {
+    internalMutation: customMutation(instrumentedInternalMutation, {
       args: {},
-      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Writer }, args: {} }),
+      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Writer, event: eventOf(ctx) }, args: {} }),
     }),
-    internalAction,
+    internalAction: customAction(instrumentedInternalAction, {
+      args: {},
+      input: async (ctx) => ({ ctx: { event: eventOf(ctx) }, args: {} }),
+    }),
   }
 }
 
@@ -105,6 +141,9 @@ export const config = {
   /* The JMAP key of the Persona mailbox. The same key is in secrets.sops.env for `pnpm inbox`. */
   get mailApiKey(): string {
     return required('STALWART_API_KEY', env.STALWART_API_KEY)
+  },
+  get posthogProjectToken(): string | undefined {
+    return env.POSTHOG_PROJECT_TOKEN
   },
   get channelSecretKey(): string {
     return required('CHANNEL_SECRET_KEY', env.CHANNEL_SECRET_KEY)

@@ -41,6 +41,10 @@ Run `pnpm lint`, `pnpm lint:comments`, `pnpm typecheck`, `pnpm test` and `pnpm b
 Read `CONTEXT.md` and `docs/` in each app before you change it.
 The two apps share nothing. Do not import from one app into the other.
 
+## Env
+
+Read `process.env` and `import.meta.env` only in an env module. Import its typed object. The lint rule `genlabs-env/no-direct-env` bans other reads. See [`docs/typed-env.md`](docs/typed-env.md).
+
 ## Verify
 
 Use the `verify` skill (`.claude/skills/verify/SKILL.md`) before you open a pull request.

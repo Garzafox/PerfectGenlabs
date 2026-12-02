@@ -3,7 +3,7 @@ import { notifyManager, QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 
-import { convexUrl } from '#/lib/env'
+import { clientEnv } from '#/lib/env'
 import { NotFound } from '#/shell/NotFound'
 
 import { routeTree } from './routeTree.gen'
@@ -14,7 +14,7 @@ export function getRouter() {
   if (typeof document !== 'undefined') {
     notifyManager.setScheduler(window.requestAnimationFrame)
   }
-  const convexQueryClient = new ConvexQueryClient(convexUrl(), { expectAuth: true })
+  const convexQueryClient = new ConvexQueryClient(clientEnv.convexUrl, { expectAuth: true })
   const queryClient: QueryClient = new QueryClient({
     defaultOptions: { queries: { queryKeyHashFn: convexQueryClient.hashFn(), queryFn: convexQueryClient.queryFn() } },
   })
