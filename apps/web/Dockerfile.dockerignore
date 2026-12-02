@@ -6,6 +6,9 @@
 !pnpm-workspace.yaml
 !tsconfig.base.json
 !apps/web
+!.git/HEAD
+!.git/packed-refs
+!.git/refs
 
 apps/web/node_modules
 apps/web/.env

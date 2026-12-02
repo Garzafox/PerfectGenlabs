@@ -6,6 +6,9 @@
 !pnpm-workspace.yaml
 !tsconfig.base.json
 !apps/social-media
+!.git/HEAD
+!.git/packed-refs
+!.git/refs
 
 apps/social-media/node_modules
 apps/social-media/.env

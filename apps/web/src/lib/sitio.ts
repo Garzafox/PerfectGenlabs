@@ -32,13 +32,14 @@ export const migasProducto = (p: Producto): Miga[] => [
   { nombre: p.completo, ruta: rutaProducto(p.id) },
 ]
 
-/** Every route in the router and the public pages it serves, for the sitemap (none for robots.txt and the sitemap itself).
+/** Every route in the router and the public pages it serves, for the sitemap (none for healthz, robots.txt and the sitemap itself).
     A new route fails `pnpm typecheck` until it is listed here, so a page can't be left out (or a staging-only one slip
     in) by accident. */
 const EN_SITEMAP = {
   '/': ['/'],
   '/$producto': PRODUCTOS.map((p) => rutaProducto(p.id)),
   '/aviso-privacidad': ['/aviso-privacidad'],
+  '/healthz': [],
   '/robots.txt': [],
   '/sitemap.xml': [],
 } satisfies Record<keyof FileRoutesByFullPath, readonly string[]>

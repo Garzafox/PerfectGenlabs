@@ -22,6 +22,9 @@ COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter @perfect-genlabs/web
 
 COPY apps/web apps/web
+COPY .gi[t]/HEA[D] .gi[t]/packed-refs* /app/.git/
+COPY .gi[t]/refs* /app/.git/refs/
+ARG GIT_SHA
 WORKDIR /app/apps/web
 RUN pnpm run build
 
