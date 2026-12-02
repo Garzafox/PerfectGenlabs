@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "prototype": "python3 -m http.server 4321 --directory prototype",
-    "check:copy": "python3 scripts/revisar-copy.py"
+    "check:copy": "python3 scripts/revisar-copy.py",
+    "test:e2e": "pnpm run build && playwright test"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.41",
@@ -25,6 +26,7 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tanstack/router-cli": "^1.132.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
