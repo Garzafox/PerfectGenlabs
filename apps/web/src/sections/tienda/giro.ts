@@ -87,19 +87,20 @@ function paso(t: number) {
   if (ocupado) raf = requestAnimationFrame(paso)
 }
 
+function cuadroCercano(fr: Cuadro[], ang: number): Cuadro | null {
+  const k = Math.max(0, Math.min(9, Math.round(ang / 10)))
+  for (let d = 0; d < 10; d++)
+    for (const kk of [k - d, k + d]) {
+      const c = fr[kk]
+      if (c?.ok) return c
+    }
+  return null
+}
+
 function mostrar(g: Giro) {
   const fr = cuadros.get(g.id)
   const encendido = g.meta > 0 || g.ang > 4
-  let c: Cuadro | null = null
-  if (encendido && fr) {
-    const k = Math.max(0, Math.min(9, Math.round(g.ang / 10)))
-    for (let d = 0; d < 10 && !c; d++)
-      for (const kk of [k - d, k + d])
-        if (fr[kk]?.ok) {
-          c = fr[kk] ?? null
-          break
-        }
-  }
+  const c = encendido && fr ? cuadroCercano(fr, g.ang) : null
   if (c && g.mostrado !== c.src) {
     g.cuadro.src = c.src
     g.mostrado = c.src

@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, MutableRefObject } from 'react'
 import { MiniTub } from '#/components/MiniTub'
 import { Mu } from '#/components/Mu'
 import { ProductName } from '#/components/ProductName'
 import { DATOS, unidad, valorCorto } from '#/data/tablero'
-import type { Valor } from '#/data/tablero'
+import type { Dato, Valor } from '#/data/tablero'
+import type { Producto, ProductoId } from '#/data/productos'
 import { sublinea } from '#/data/productos'
 import { cx } from '#/lib/cx'
 import { requerir } from '#/lib/requerir'
@@ -52,6 +53,110 @@ function Lectura({ x }: { x: Valor }) {
   )
 }
 
+interface Acciones {
+  setVista: (v: Pos) => void
+  enfocar: (r: number, c: number) => void
+  tecla: (e: KeyboardEvent<HTMLElement>, r: number, c: number) => void
+}
+
+interface CeldaProps {
+  q: Producto
+  d: Dato
+  r: number
+  ci: number
+  vista: Pos
+  pin: Pos
+  celdas: MutableRefObject<Array<HTMLDivElement | null>>
+  acciones: Acciones
+}
+
+function Celda({ q, d, r, ci, vista, pin, celdas, acciones }: CeldaProps) {
+  const { setVista, enfocar, tecla } = acciones
+  const v = d.valor(q)
+  const sel = r === pin.r && ci === pin.c
+  return (
+    <div
+      ref={(el) => {
+        celdas.current[r * DATOS.length + ci] = el
+      }}
+      className={cx(
+        s.cell,
+        v.tipo === 'si' && s.lit,
+        (r === vista.r || ci === vista.c) && s.x,
+        r === vista.r && ci === vista.c && s.hot,
+        sel && s.sel,
+      )}
+      role="gridcell"
+      tabIndex={sel ? 0 : -1}
+      style={{ '--bx': `${-ci * 41}px`, '--by': `${-r * 37}px` }}
+      onMouseOver={() => setVista({ r, c: ci })}
+      onClick={() => enfocar(r, ci)}
+      onFocus={() => (r !== pin.r || ci !== pin.c) && enfocar(r, ci)}
+      onKeyDown={(e) => tecla(e, r, ci)}
+    >
+      <ValorCelda x={v} s={s} />
+      {/* named by its visible value; the product and fact follow for screen readers */}
+      <span className="sr-only">
+        , {q.completo}, {d.titulo}
+      </span>
+    </div>
+  )
+}
+
+interface PanelLecturaProps {
+  orden: readonly Producto[]
+  vista: Pos
+  p: Producto
+  col: Dato
+  x: Valor
+  abrirEtiqueta: (id: ProductoId, el: HTMLElement) => void
+}
+
+function PanelLectura({ orden, vista, p, col, x, abrirEtiqueta }: PanelLecturaProps) {
+  return (
+    <aside className={s.ro} id="tablero-lectura">
+      <div className={s.roTag}>
+        <span>Lectura</span>
+        <span>
+          {vista.r + 1}·{vista.c + 1}
+        </span>
+      </div>
+      <div>
+        <p className={s.roCol}>{col.titulo}</p>
+        <p className={s.roDef}>{col.definicion}</p>
+      </div>
+      <div className={s.roCard} key={`${vista.r}-${vista.c}`}>
+        <ProductName p={p} className={s.roName} />
+        <p className={s.roVal}>
+          <Lectura x={x} />
+        </p>
+        <p className={s.roSrc}>
+          <b>En la etiqueta</b>
+          <Mu>{x.fuente}</Mu>
+        </p>
+      </div>
+      <ul className={s.roAll} aria-label={`${col.titulo} en los cuatro productos`}>
+        {orden.map((q) => (
+          <li key={q.id} className={cx(q.id === p.id && s.on)}>
+            <span>{q.completo}</span>
+            <b>
+              <Mu>{valorCorto(col.valor(q))}</Mu>
+            </b>
+          </li>
+        ))}
+      </ul>
+      <div className={s.roFoot}>
+        <button type="button" className={ui.lnk} onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}>
+          Ver etiqueta completa →
+        </button>
+        <p className={s.hint}>
+          <kbd>Flechas</kbd> para moverte · <kbd>Enter</kbd> abre la etiqueta
+        </p>
+      </div>
+    </aside>
+  )
+}
+
 /** Desktop board (≥ 1180 px): products as rows (page order), facts as columns; hover or arrow keys drive the read-out panel. */
 export function Board() {
   const orden = useOrden()
@@ -94,6 +199,7 @@ export function Board() {
     }
   }
 
+  const acciones = { setVista, enfocar, tecla }
   const p = requerir(orden[vista.r])
   const col = requerir(DATOS[vista.c])
   const x = col.valor(p)
@@ -155,38 +261,9 @@ export function Board() {
                   </span>
                 </button>
               </div>
-              {DATOS.map((d, ci) => {
-                const v = d.valor(q)
-                const sel = r === pin.r && ci === pin.c
-                return (
-                  <div
-                    key={d.titulo}
-                    ref={(el) => {
-                      celdas.current[r * C + ci] = el
-                    }}
-                    className={cx(
-                      s.cell,
-                      v.tipo === 'si' && s.lit,
-                      (r === vista.r || ci === vista.c) && s.x,
-                      r === vista.r && ci === vista.c && s.hot,
-                      sel && s.sel,
-                    )}
-                    role="gridcell"
-                    tabIndex={sel ? 0 : -1}
-                    style={{ '--bx': `${-ci * 41}px`, '--by': `${-r * 37}px` }}
-                    onMouseOver={() => setVista({ r, c: ci })}
-                    onClick={() => enfocar(r, ci)}
-                    onFocus={() => (r !== pin.r || ci !== pin.c) && enfocar(r, ci)}
-                    onKeyDown={(e) => tecla(e, r, ci)}
-                  >
-                    <ValorCelda x={v} s={s} />
-                    {/* named by its visible value; the product and fact follow for screen readers */}
-                    <span className="sr-only">
-                      , {q.completo}, {d.titulo}
-                    </span>
-                  </div>
-                )
-              })}
+              {DATOS.map((d, ci) => (
+                <Celda key={d.titulo} q={q} d={d} r={r} ci={ci} vista={vista} pin={pin} celdas={celdas} acciones={acciones} />
+              ))}
             </div>
           ))}
         </div>
@@ -197,46 +274,7 @@ export function Board() {
         <p className="sr-only" aria-live="polite">
           {anuncio}
         </p>
-        <aside className={s.ro} id="tablero-lectura">
-          <div className={s.roTag}>
-            <span>Lectura</span>
-            <span>
-              {vista.r + 1}·{vista.c + 1}
-            </span>
-          </div>
-          <div>
-            <p className={s.roCol}>{col.titulo}</p>
-            <p className={s.roDef}>{col.definicion}</p>
-          </div>
-          <div className={s.roCard} key={`${vista.r}-${vista.c}`}>
-            <ProductName p={p} className={s.roName} />
-            <p className={s.roVal}>
-              <Lectura x={x} />
-            </p>
-            <p className={s.roSrc}>
-              <b>En la etiqueta</b>
-              <Mu>{x.fuente}</Mu>
-            </p>
-          </div>
-          <ul className={s.roAll} aria-label={`${col.titulo} en los cuatro productos`}>
-            {orden.map((q) => (
-              <li key={q.id} className={cx(q.id === p.id && s.on)}>
-                <span>{q.completo}</span>
-                <b>
-                  <Mu>{valorCorto(col.valor(q))}</Mu>
-                </b>
-              </li>
-            ))}
-          </ul>
-          <div className={s.roFoot}>
-            <button type="button" className={ui.lnk} onClick={(e) => abrirEtiqueta(p.id, e.currentTarget)}>
-              Ver etiqueta completa →
-            </button>
-            <p className={s.hint}>
-              <kbd>Flechas</kbd> para moverte · <kbd>Enter</kbd> abre la etiqueta
-            </p>
-          </div>
-        </aside>
+        <PanelLectura orden={orden} vista={vista} p={p} col={col} x={x} abrirEtiqueta={abrirEtiqueta} />
       </div>
     </div>
   )

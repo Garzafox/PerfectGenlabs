@@ -3,6 +3,7 @@ import { Leyenda } from '#/components/Leyenda'
 import { MiniTub } from '#/components/MiniTub'
 import { ProductName } from '#/components/ProductName'
 import { AVISO_PRIVACIDAD, CORREO, DOMICILIO, dinero, RAZON_SOCIAL, TELEFONO, waLink } from '#/data/negocio'
+import type { Pedido } from '#/data/pedido'
 import { avanceEnvio, faltanEnvio, fraseEnvio, precioDe, ranurasEnvio, textoPedido } from '#/data/pedido'
 import type { ProductoId } from '#/data/productos'
 import { PRODUCTO, sublinea } from '#/data/productos'
@@ -15,6 +16,49 @@ import { useCajon } from '#/state/cajon'
 import ui from '#/components/ui.module.css'
 import { Drawer } from './Drawer'
 import s from './CartDrawer.module.css'
+
+interface LineaCarritoProps {
+  l: Pedido['lineas'][number]
+  nuevo: { id: ProductoId; k: number } | null
+  carrito: ReturnType<typeof useCarrito>
+  agregar: (id: ProductoId, boton: HTMLElement) => void
+}
+
+function LineaCarrito({ l, nuevo, carrito, agregar }: LineaCarritoProps) {
+  const p = PRODUCTO[l.id]
+  return (
+    <div className={cx(s.cl, nuevo?.id === l.id && s.new)}>
+      <MiniTub id={l.id} className={s.mt} />
+      <div>
+        <ProductName p={p} className={s.name} />
+        <span className={s.ps}>
+          {sublinea(p)} · {dinero(l.precio)} c/u
+        </span>
+        <button type="button" className={s.rm} aria-label={`Quitar ${p.completo}`} onClick={() => carrito.quitar(l.id)}>
+          Quitar
+        </button>
+      </div>
+      <div className={s.rt}>
+        <span className={s.lp}>{dinero(l.importe)}</span>
+        <span className={s.qty}>
+          <button type="button" aria-label={`Quitar uno de ${p.completo}`} data-foco onClick={() => carrito.sumar(l.id, -1)}>
+            −
+          </button>
+          <output aria-label={`Cantidad de ${p.completo}`}>{l.cantidad}</output>
+          <button
+            type="button"
+            aria-label={`Agregar uno de ${p.completo}`}
+            /* aria-disabled rather than disabled, so focus stays on it; at the limit the press only announces it */
+            aria-disabled={carrito.cabeOtro(l.id) ? undefined : 'true'}
+            onClick={(e) => agregar(l.id, e.currentTarget)}
+          >
+            +
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
 
 /** Cart: progress → lines → "Agrega otro producto" → leyenda; pinned below: totals → WhatsApp button → seller line. */
 export function CartDrawer() {
@@ -53,41 +97,15 @@ export function CartDrawer() {
         </div>
         <div className={s.lines}>
           {n ? (
-            lineas.map((l) => {
-              const p = PRODUCTO[l.id]
-              return (
-                <div className={cx(s.cl, nuevo?.id === l.id && s.new)} key={nuevo?.id === l.id ? `${l.id}-${nuevo.k}` : l.id}>
-                  <MiniTub id={l.id} className={s.mt} />
-                  <div>
-                    <ProductName p={p} className={s.name} />
-                    <span className={s.ps}>
-                      {sublinea(p)} · {dinero(l.precio)} c/u
-                    </span>
-                    <button type="button" className={s.rm} aria-label={`Quitar ${p.completo}`} onClick={() => carrito.quitar(l.id)}>
-                      Quitar
-                    </button>
-                  </div>
-                  <div className={s.rt}>
-                    <span className={s.lp}>{dinero(l.importe)}</span>
-                    <span className={s.qty}>
-                      <button type="button" aria-label={`Quitar uno de ${p.completo}`} data-foco onClick={() => carrito.sumar(l.id, -1)}>
-                        −
-                      </button>
-                      <output aria-label={`Cantidad de ${p.completo}`}>{l.cantidad}</output>
-                      <button
-                        type="button"
-                        aria-label={`Agregar uno de ${p.completo}`}
-                        /* aria-disabled rather than disabled, so focus stays on it; at the limit the press only announces it */
-                        aria-disabled={carrito.cabeOtro(l.id) ? undefined : 'true'}
-                        onClick={(e) => agregar(l.id, e.currentTarget)}
-                      >
-                        +
-                      </button>
-                    </span>
-                  </div>
-                </div>
-              )
-            })
+            lineas.map((l) => (
+              <LineaCarrito
+                key={nuevo?.id === l.id ? `${l.id}-${nuevo.k}` : l.id}
+                l={l}
+                nuevo={nuevo}
+                carrito={carrito}
+                agregar={agregar}
+              />
+            ))
           ) : (
             <div className={s.empty}>
               <b>Tu carrito está vacío</b>

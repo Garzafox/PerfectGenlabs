@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { EJEMPLO, TERMINOS } from '#/data/etiqueta'
-import type { TerminoId } from '#/data/etiqueta'
+import type { Termino, TerminoId } from '#/data/etiqueta'
 import { LEYENDA } from '#/data/negocio'
 import { kjKcal, PRECAUCION } from '#/data/productos'
 import { SECCION } from '#/lib/secciones'
@@ -65,6 +65,25 @@ function Ann({
       }}
     >
       {children}
+    </div>
+  )
+}
+
+function Explicacion({ t, giro }: { t: Termino; giro: number }) {
+  return (
+    <div className={s.ex}>
+      <p className={s.exK}>En la etiqueta</p>
+      {/* keyed so the slide-in replays on every change (not on the first render) */}
+      <h3 key={`t${giro}`} className={cx(giro > 0 && s.flip)}>
+        {t.titulo}
+      </h3>
+      <p key={`h${giro}`} className={cx(s.here, giro > 0 && s.flip)}>
+        <span>Aquí dice</span>
+        <b>{t.dice}</b>
+      </p>
+      <p key={`p${giro}`} className={cx(s.p, giro > 0 && s.flip)}>
+        {t.explicacion}
+      </p>
     </div>
   )
 }
@@ -176,20 +195,7 @@ export function Etiqueta() {
           <p className="sr-only" aria-live="polite">
             {anuncio}
           </p>
-          <div className={s.ex}>
-            <p className={s.exK}>En la etiqueta</p>
-            {/* keyed so the slide-in replays on every change (not on the first render) */}
-            <h3 key={`t${giro}`} className={cx(giro > 0 && s.flip)}>
-              {t.titulo}
-            </h3>
-            <p key={`h${giro}`} className={cx(s.here, giro > 0 && s.flip)}>
-              <span>Aquí dice</span>
-              <b>{t.dice}</b>
-            </p>
-            <p key={`p${giro}`} className={cx(s.p, giro > 0 && s.flip)}>
-              {t.explicacion}
-            </p>
-          </div>
+          <Explicacion t={t} giro={giro} />
         </div>
       </div>
     </section>

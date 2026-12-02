@@ -58,7 +58,6 @@ export interface Dependencias {
 }
 
 const INICIAL: EstadoVisor = { modo: 'idle', vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false }
-const CLAVES_ESTADO: ReadonlyArray<keyof EstadoVisor> = ['modo', 'vista', 'zoomed', 'hires', 'zoom', 'vivo']
 const NUEVA_VISTA = { vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false } satisfies Partial<EstadoVisor>
 
 function sinWebGL() {
@@ -93,33 +92,42 @@ function colocarPoster(stage: HTMLElement, poster: HTMLElement) {
   return () => ro.disconnect()
 }
 
-export function crearVisor(id0: ProductoId, dep: Dependencias = NAVEGADOR): Visor {
+const CLAVES_ESTADO: ReadonlyArray<keyof EstadoVisor> = ['modo', 'vista', 'zoomed', 'hires', 'zoom', 'vivo']
+
+function crearAlmacen() {
   let e = INICIAL
+  const fns = new Set<() => void>()
+  return {
+    leer: () => e,
+    suscribir: (fn: () => void) => {
+      fns.add(fn)
+      return () => fns.delete(fn)
+    },
+    poner: (p: Partial<EstadoVisor>) => {
+      const siguiente = { ...e, ...p }
+      if (CLAVES_ESTADO.every((k) => e[k] === siguiente[k])) return
+      e = siguiente
+      fns.forEach((fn) => fn())
+    },
+  }
+}
+
+export function crearVisor(id0: ProductoId, dep: Dependencias = NAVEGADOR): Visor {
+  const { leer, suscribir, poner } = crearAlmacen()
   let id = id0
   let abierto = false
   let ctl: Lector | null = null
   let flat: HTMLElement | null = null
-  const fns = new Set<() => void>()
-
-  const poner = (p: Partial<EstadoVisor>) => {
-    const siguiente = { ...e, ...p }
-    if (CLAVES_ESTADO.every((k) => e[k] === siguiente[k])) return
-    e = siguiente
-    fns.forEach((fn) => fn())
-  }
   const fallar = (err: unknown) => {
-    if (e.modo === 'nogl') return
+    if (leer().modo === 'nogl') return
     console.warn('Lector 3D no disponible; se usan imágenes fijas.', err)
     ctl?.pause()
     poner({ modo: 'nogl', vivo: false, zoomed: false })
   }
 
   return {
-    leer: () => e,
-    suscribir(fn) {
-      fns.add(fn)
-      return () => fns.delete(fn)
-    },
+    leer,
+    suscribir,
     conectar(el) {
       flat = el.flat
       const quitarPoster = colocarPoster(el.stage, el.poster)
@@ -132,12 +140,12 @@ export function crearVisor(id0: ProductoId, dep: Dependencias = NAVEGADOR): Viso
         dep
           .cargar()
           .then((m) => {
-            if (!vigente || e.modo !== 'loading') return
+            if (!vigente || leer().modo !== 'loading') return
             const c = m.mount(el.stage, el.host, {
               rm: dep.menosMovimiento(),
               onError: (err) => vigente && fallar(err),
               onState: (st: EstadoLector) => st.id === id && poner({ vista: st.view, zoomed: st.zoomed, hires: st.hires, zoom: st.zoom }),
-              onLive: (lid) => lid === id && e.modo === 'live' && poner({ vivo: true }),
+              onLive: (lid) => lid === id && leer().modo === 'live' && poner({ vivo: true }),
             })
             clearTimeout(guard)
             ctl = c
@@ -161,20 +169,20 @@ export function crearVisor(id0: ProductoId, dep: Dependencias = NAVEGADOR): Viso
       id = nid
       abierto = true
       poner(NUEVA_VISTA)
-      if (ctl && e.modo === 'live' && ctl.show(nid)) poner({ vivo: true })
+      if (ctl && leer().modo === 'live' && ctl.show(nid)) poner({ vivo: true })
     },
     cerrar() {
       abierto = false
       ctl?.pause()
     },
     snap(v) {
-      if (e.modo === 'live' && ctl) return ctl.snap(v)
+      if (leer().modo === 'live' && ctl) return ctl.snap(v)
       poner({ vista: v })
-      if (e.modo === 'nogl' && e.zoomed) flat?.scrollTo(0, 0)
+      if (leer().modo === 'nogl' && leer().zoomed) flat?.scrollTo(0, 0)
     },
     zoom(k) {
-      if (e.modo === 'live' && ctl) return ctl.zoom(k)
-      if (e.modo === 'nogl' && k === 'toggle') poner({ zoomed: !e.zoomed })
+      if (leer().modo === 'live' && ctl) return ctl.zoom(k)
+      if (leer().modo === 'nogl' && k === 'toggle') poner({ zoomed: !leer().zoomed })
     },
   }
 }
