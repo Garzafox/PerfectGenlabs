@@ -28,7 +28,7 @@ export const authComponent = createClient<DataModel, typeof authSchema>(componen
 
 export const createAuthOptions = (ctx: GenericCtx<DataModel>) =>
   ({
-    baseURL: process.env.SITE_URL,
+    ...(process.env.SITE_URL ? { baseURL: process.env.SITE_URL } : {}),
     database: authComponent.adapter(ctx),
     emailAndPassword: {
       enabled: true,

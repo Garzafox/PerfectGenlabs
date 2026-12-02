@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import type { CSSProperties } from 'react'
 import { BuyRow } from '#/components/BuyRow'
 import { Mu } from '#/components/Mu'
 import { ProductFlavor, ProductName } from '#/components/ProductName'
@@ -34,7 +33,7 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
     const back = () => regresar(g)
     const enter = (e: PointerEvent) => e.pointerType !== 'touch' && go()
     const out = (e: FocusEvent) => {
-      if (!el.contains(e.relatedTarget as Node | null) && !el.matches(':hover')) back()
+      if (!el.contains(e.relatedTarget instanceof Node ? e.relatedTarget : null) && !el.matches(':hover')) back()
     }
     el.addEventListener('pointerenter', enter)
     el.addEventListener('pointerleave', back)
@@ -57,10 +56,10 @@ export function ProductCard({ p, k }: { p: Producto; k: number }) {
     <article
       ref={card}
       className={s.tile}
-      style={{ '--i': k } as CSSProperties}
+      style={{ '--i': k }}
       aria-labelledby={`tn-${p.id}`}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest('button')) return
+        if (e.target instanceof Element && e.target.closest('button')) return
         if (String(window.getSelection() ?? '').length) return // let people select text
         abrirEtiqueta(p.id, ver.current)
       }}

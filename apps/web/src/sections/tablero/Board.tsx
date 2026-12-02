@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 import { MiniTub } from '#/components/MiniTub'
 import { Mu } from '#/components/Mu'
 import { ProductName } from '#/components/ProductName'
@@ -13,6 +13,13 @@ import { useCajon } from '#/state/cajon'
 import ui from '#/components/ui.module.css'
 import { ValorCelda } from './Valor'
 import s from './Board.module.css'
+
+const MOVIMIENTO: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowRight: [0, 1],
+  ArrowLeft: [0, -1],
+  ArrowDown: [1, 0],
+  ArrowUp: [-1, 0],
+}
 
 interface Pos {
   r: number
@@ -65,8 +72,8 @@ export function Board() {
     setVista({ r, c })
     celdas.current[r * C + c]?.focus({ preventScroll: true })
   }
-  const tecla = (e: KeyboardEvent, r: number, c: number) => {
-    const mv = ({ ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] } as Record<string, [number, number]>)[e.key]
+  const tecla = (e: KeyboardEvent<HTMLElement>, r: number, c: number) => {
+    const mv = MOVIMIENTO[e.key]
     const stop = () => {
       e.preventDefault()
       e.stopPropagation()
@@ -83,7 +90,7 @@ export function Board() {
       enfocar(e.ctrlKey ? orden.length - 1 : r, C - 1)
     } else if ((e.key === 'Enter' || e.key === ' ') && fila) {
       stop()
-      abrirEtiqueta(fila.id, e.currentTarget as HTMLElement)
+      abrirEtiqueta(fila.id, e.currentTarget)
     }
   }
 
@@ -166,7 +173,7 @@ export function Board() {
                     )}
                     role="gridcell"
                     tabIndex={sel ? 0 : -1}
-                    style={{ '--bx': `${-ci * 41}px`, '--by': `${-r * 37}px` } as CSSProperties}
+                    style={{ '--bx': `${-ci * 41}px`, '--by': `${-r * 37}px` }}
                     onMouseOver={() => setVista({ r, c: ci })}
                     onClick={() => enfocar(r, ci)}
                     onFocus={() => (r !== pin.r || ci !== pin.c) && enfocar(r, ci)}

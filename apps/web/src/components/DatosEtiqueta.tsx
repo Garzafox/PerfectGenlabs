@@ -25,7 +25,7 @@ function Valor({ v }: { v: string }) {
 }
 
 /** The white nutrition-facts card, as printed: porción, porciones, the table and its footnote. */
-export function TablaNutrimental({ p, titulo: T = 'h3', className }: { p: Producto; titulo?: Titulo; className?: string }) {
+export function TablaNutrimental({ p, titulo: T = 'h3', className }: { p: Producto; titulo?: Titulo; className?: string | undefined }) {
   return (
     <div className={cx(s.nl, className)} role="region" aria-label={`Información nutrimental de ${p.completo}`}>
       <T>Información nutrimental</T>
@@ -70,7 +70,7 @@ export function TablaNutrimental({ p, titulo: T = 'h3', className }: { p: Produc
 }
 
 /** Modo de empleo, ingredientes and precauciones, as on the label. */
-export function TextoEtiqueta({ p, titulo: T = 'h3', className }: { p: Producto; titulo?: Titulo; className?: string }) {
+export function TextoEtiqueta({ p, titulo: T = 'h3', className }: { p: Producto; titulo?: Titulo; className?: string | undefined }) {
   return (
     <>
       <div className={cx(s.blk, className)}>
@@ -93,7 +93,7 @@ export function TextoEtiqueta({ p, titulo: T = 'h3', className }: { p: Producto;
 }
 
 /** The GMP stamp and who it's made for. */
-export function LineaGmp({ className }: { className?: string }) {
+export function LineaGmp({ className }: { className?: string | undefined }) {
   return (
     <p className={cx(s.gmp, className)}>
       <i>GMP</i>

@@ -7,7 +7,7 @@ import { Icon } from '#/ui/Icon'
 import styles from './UserDialogs.module.css'
 
 /* Shows a temporary password once, with copy and "make a new one". The portal sends no email (issue #64). */
-export function PasswordField({ value, onRenew }: { value: string; onRenew?: () => void }) {
+export function PasswordField({ value, onRenew }: { value: string; onRenew?: (() => void) | undefined }) {
   const [copied, setCopied] = useState(false)
   return (
     <div className={styles.password}>

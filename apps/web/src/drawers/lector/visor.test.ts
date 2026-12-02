@@ -1,3 +1,4 @@
+import { fromAny } from '@total-typescript/shoehorn'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProductoId } from '#/data/productos'
 import type { Lector, OpcionesLector } from './lector'
@@ -34,7 +35,7 @@ const dependencias = (o: Partial<Dependencias> = {}): Dependencias => ({
 
 /* stage of 0 × 0: the still is not placed, which is all the DOM these tests need */
 const elementos = (scrollTo = vi.fn()) =>
-  ({ stage: { clientWidth: 0, clientHeight: 0 }, host: {}, poster: {}, flat: { scrollTo } }) as unknown as ElementosVisor
+  fromAny<ElementosVisor, unknown>({ stage: { clientWidth: 0, clientHeight: 0 }, host: {}, poster: {}, flat: { scrollTo } })
 
 const pasar = () => new Promise((r) => setTimeout(r, 0))
 

@@ -39,7 +39,8 @@ export async function chatJson({
   if (!response.ok) {
     throw new ProviderError(`OpenRouter HTTP ${response.status}: ${text.slice(0, 300)}`)
   }
-  const content = (JSON.parse(text) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content
+  const parsed: { choices?: { message?: { content?: string } }[] } = JSON.parse(text)
+  const content = parsed.choices?.[0]?.message?.content
   if (!content) {
     throw new ProviderError('OpenRouter returned no message.')
   }

@@ -58,6 +58,7 @@ export interface Dependencias {
 }
 
 const INICIAL: EstadoVisor = { modo: 'idle', vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false }
+const CLAVES_ESTADO: ReadonlyArray<keyof EstadoVisor> = ['modo', 'vista', 'zoomed', 'hires', 'zoom', 'vivo']
 const NUEVA_VISTA = { vista: 'frente', zoomed: false, hires: false, zoom: 1, vivo: false } satisfies Partial<EstadoVisor>
 
 function sinWebGL() {
@@ -101,8 +102,9 @@ export function crearVisor(id0: ProductoId, dep: Dependencias = NAVEGADOR): Viso
   const fns = new Set<() => void>()
 
   const poner = (p: Partial<EstadoVisor>) => {
-    if ((Object.keys(p) as Array<keyof EstadoVisor>).every((k) => e[k] === p[k])) return
-    e = { ...e, ...p }
+    const siguiente = { ...e, ...p }
+    if (CLAVES_ESTADO.every((k) => e[k] === siguiente[k])) return
+    e = siguiente
     fns.forEach((fn) => fn())
   }
   const fallar = (err: unknown) => {

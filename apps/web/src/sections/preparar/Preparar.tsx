@@ -12,6 +12,8 @@ import ui from '#/components/ui.module.css'
 import { Anillo, Scoop, Vaso } from './Ilustraciones'
 import s from './Preparar.module.css'
 
+const FLECHAS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
 type Reloj = { estado: 'listo' } | { estado: 'corriendo'; inicio: number } | { estado: 'fin' }
 
 /** Cómo prepararlo: the sliding segmented control picks a product; three steps (scoop, water, shake) with a 30 s timer. */
@@ -33,7 +35,7 @@ export function Preparar() {
     setRestante(30)
   }
   const tecla = (e: KeyboardEvent) => {
-    const d = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key]
+    const d = FLECHAS[e.key]
     if (!d) return
     e.preventDefault()
     e.stopPropagation()
@@ -62,7 +64,7 @@ export function Preparar() {
   }
 
   const anim = cambio > 0
-  const pos = { '--c4': k, '--c2': k % 2, '--r2': Math.floor(k / 2) } as CSSProperties
+  const pos: CSSProperties = { '--c4': k, '--c2': k % 2, '--r2': Math.floor(k / 2) }
   return (
     <section className={cx(ui.sec, ui.paper, s.prep)} id={SECCION.preparar} aria-labelledby="h-prep">
       <div className={cx('wrap', ui.secIn)}>

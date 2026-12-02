@@ -10,8 +10,11 @@ import {
   type Placement,
 } from 'react-aria-components'
 
+import { omitUndefined } from '#/lib/guards'
+
 import { buttonClass } from './Button'
 import { Icon } from './Icon'
+import { cx } from './cx'
 import styles from './Menu.module.css'
 
 export type MenuAction = { id: string; label: string; tone?: 'danger' }
@@ -23,10 +26,10 @@ export function ActionMenu({ label, actions, onAction }: { label: string; action
       <Button aria-label={label} className={buttonClass({ variant: 'ghost', size: 'sm', iconOnly: true })}>
         <Icon name="more" />
       </Button>
-      <Popover className={styles.popover} placement="bottom end" offset={6}>
-        <AriaMenu className={styles.menu} items={actions} onAction={(key) => onAction(String(key))}>
+      <Popover className={cx(styles.popover)} placement="bottom end" offset={6}>
+        <AriaMenu className={cx(styles.menu)} items={actions} onAction={(key) => onAction(String(key))}>
           {(action) => (
-            <AriaMenuItem id={action.id} className={`${styles.item} ${action.tone === 'danger' ? styles.danger : ''}`}>
+            <AriaMenuItem id={action.id} className={cx(styles.item, action.tone === 'danger' && styles.danger)}>
               {action.label}
             </AriaMenuItem>
           )}
@@ -48,11 +51,11 @@ export type PopoverPanelProps = {
 export function PopoverPanel({ label, trigger, triggerClassName, placement = 'top start', children }: PopoverPanelProps) {
   return (
     <DialogTrigger>
-      <Button aria-label={label} className={triggerClassName}>
+      <Button aria-label={label} {...omitUndefined({ className: triggerClassName })}>
         {trigger}
       </Button>
-      <Popover className={styles.popover} placement={placement} offset={8}>
-        <Dialog aria-label={label} className={styles.dialog}>
+      <Popover className={cx(styles.popover)} placement={placement} offset={8}>
+        <Dialog aria-label={label} className={cx(styles.dialog)}>
           {children}
         </Dialog>
       </Popover>

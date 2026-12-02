@@ -1,8 +1,11 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { authClient } from '#/lib/auth-client'
+import { oneOf } from '#/lib/guards'
 
-export type Role = 'admin' | 'user'
+export const ROLES = ['admin', 'user'] as const
+export type Role = (typeof ROLES)[number]
+export const isRole = oneOf(ROLES)
 
 export type TeamUser = {
   id: string

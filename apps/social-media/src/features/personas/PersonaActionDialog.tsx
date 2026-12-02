@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { oneOf } from '#/lib/guards'
 import { m } from '#/paraglide/messages'
 import { Button } from '#/ui/Button'
 import { Dialog, DialogActions } from '#/ui/Dialog'
@@ -9,9 +10,19 @@ import { TextField } from '#/ui/TextField'
 
 import { BirthdayField } from './BirthdayField'
 import styles from './Personas.module.css'
-import { personaErrorText, useRemovePersona, useRevealPassword, useUpdatePersona, type Gender, type PersonaRow } from './personas-api'
+import {
+  personaErrorText,
+  useRemovePersona,
+  useRevealPassword,
+  useUpdatePersona,
+  isGender,
+  type Gender,
+  type PersonaRow,
+} from './personas-api'
 
-export type PersonaAction = 'edit' | 'delete' | 'password'
+export const PERSONA_ACTIONS = ['edit', 'delete', 'password'] as const
+export type PersonaAction = (typeof PERSONA_ACTIONS)[number]
+export const isPersonaAction = oneOf(PERSONA_ACTIONS)
 
 /* The dialog for one action on one Persona: edit its fields, delete it with its Channel, or show its password. */
 export function PersonaActionDialog({ action, persona, onClose }: { action: PersonaAction; persona: PersonaRow; onClose: () => void }) {
@@ -41,7 +52,7 @@ function EditDialog({ persona, onClose }: { persona: PersonaRow; onClose: () => 
             { id: 'male', label: m.personas_gender_male() },
           ]}
           value={gender}
-          onChange={(value) => setGender(value as Gender)}
+          onChange={(value) => isGender(value) && setGender(value)}
         />
         <TextField label={m.personas_field_home_city()} value={homeCity} onChange={setHomeCity} isRequired />
         <TextField

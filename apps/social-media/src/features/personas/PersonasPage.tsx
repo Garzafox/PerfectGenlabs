@@ -13,7 +13,7 @@ import { Cell, Column, Row, Table, TableBody, TableHeader } from '#/ui/Table'
 
 import { ChannelStatusChip } from './ChannelStatusChip'
 import { NewPersonaDialog } from './NewPersonaDialog'
-import { PersonaActionDialog, type PersonaAction } from './PersonaActionDialog'
+import { PersonaActionDialog, isPersonaAction, type PersonaAction } from './PersonaActionDialog'
 import styles from './Personas.module.css'
 import { personasQuery, type PersonaRow } from './personas-api'
 
@@ -85,7 +85,7 @@ export function PersonasPage() {
                     <ActionMenu
                       label={m.personas_actions_for({ name: persona.name })}
                       actions={actions}
-                      onAction={(id) => setOpen({ action: id as PersonaAction, persona })}
+                      onAction={(id) => isPersonaAction(id) && setOpen({ action: id, persona })}
                     />
                   </Cell>
                 </Row>

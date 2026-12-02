@@ -10,7 +10,7 @@ import { TextField } from '#/ui/TextField'
 
 import { BirthdayField } from './BirthdayField'
 import styles from './Personas.module.css'
-import { personaErrorText, useCreatePersona, useSuggestNames, type Gender } from './personas-api'
+import { personaErrorText, useCreatePersona, useSuggestNames, isGender, type Gender } from './personas-api'
 
 const DEFAULTS = { homeCity: 'Monterrey, Nuevo León', origin: 'mexicana' }
 
@@ -62,7 +62,7 @@ export function NewPersonaDialog({ isOpen, onOpenChange }: { isOpen: boolean; on
             { id: 'male', label: m.personas_gender_male() },
           ]}
           value={gender}
-          onChange={(value) => setGender(value as Gender)}
+          onChange={(value) => isGender(value) && setGender(value)}
         />
         <TextField label={m.personas_field_home_city()} value={homeCity} onChange={setHomeCity} isRequired />
         <TextField

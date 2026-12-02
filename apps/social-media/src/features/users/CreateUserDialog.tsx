@@ -12,7 +12,7 @@ import { PasswordField } from './PasswordField'
 import { temporaryPassword } from './password'
 import { roleOptions } from './roles'
 import styles from './UserDialogs.module.css'
-import { AuthError, useUserChange, type Role } from './users-api'
+import { AuthError, useUserChange, isRole, type Role } from './users-api'
 
 export function CreateUserDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isOpen: boolean) => void }) {
   const change = useUserChange()
@@ -44,7 +44,7 @@ export function CreateUserDialog({ isOpen, onOpenChange }: { isOpen: boolean; on
           label={m.users_field_role()}
           options={roleOptions()}
           value={role}
-          onChange={(value) => setRole(value as Role)}
+          onChange={(value) => isRole(value) && setRole(value)}
           isDisabled={created !== null}
         />
         <PasswordField value={password} onRenew={created ? undefined : () => setPassword(temporaryPassword())} />

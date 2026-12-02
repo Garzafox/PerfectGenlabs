@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { authErrorText } from '#/lib/auth-errors'
+import { oneOf } from '#/lib/guards'
 import { m } from '#/paraglide/messages'
 import { Button } from '#/ui/Button'
 import { Dialog, DialogActions } from '#/ui/Dialog'
@@ -11,9 +12,11 @@ import { PasswordField } from './PasswordField'
 import { temporaryPassword } from './password'
 import { roleOptions } from './roles'
 import styles from './UserDialogs.module.css'
-import { AuthError, useUserChange, type Role, type TeamUser, type UserChange } from './users-api'
+import { AuthError, useUserChange, isRole, type Role, type TeamUser, type UserChange } from './users-api'
 
-export type UserAction = 'role' | 'password' | 'disable'
+export const USER_ACTIONS = ['role', 'password', 'disable'] as const
+export type UserAction = (typeof USER_ACTIONS)[number]
+export const isUserAction = oneOf(USER_ACTIONS)
 
 type Draft = { role: Role; password: string }
 
@@ -54,7 +57,7 @@ export function UserActionDialog({ action, user, onClose }: { action: UserAction
             label={m.users_field_role()}
             options={roleOptions()}
             value={draft.role}
-            onChange={(role) => setDraft({ ...draft, role: role as Role })}
+            onChange={(role) => isRole(role) && setDraft({ ...draft, role })}
           />
         )}
         {action === 'password' && (

@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@babel/parser": "7.29.9",
+    "@total-typescript/shoehorn": "0.1.2",
     "eslint-plugin-sonarjs": "4.2.2",
     "oxfmt": "0.77.0",
     "oxlint": "1.92.0",

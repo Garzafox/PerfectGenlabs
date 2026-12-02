@@ -81,18 +81,37 @@ export interface OpcionesCamara {
 
 export type Camara = ReturnType<typeof crearCamara>
 
+interface EstadoCamara {
+  id: ProductoId | null
+  view: Vista | null
+  zoomed: boolean
+  vistaDestino: Vista | null
+  yaw: number
+  yawT: number | null
+  vel: number
+  velArrastre: number
+  elev: number
+  zoom: number
+  zoomT: number
+  pan: number
+  panT: number
+  drag: boolean
+  pinch: number
+  W: number
+  H: number
+  s0: number
+}
+
 export function crearCamara(o: OpcionesCamara) {
-  const C = {
-    id: null as ProductoId | null,
-    view: 'frente' as Vista | null,
+  const C: EstadoCamara = {
+    id: null,
+    view: 'frente',
     zoomed: false,
-    /** The view the last snap asked for, so the toggle frames it while the tub is still turning there. */
-    snapView: null as Vista | null,
+    vistaDestino: null,
     yaw: 0,
-    yawT: null as number | null,
+    yawT: null,
     vel: 0,
-    /** Drag velocity, for the inertia on release. */
-    vx: 0,
+    velArrastre: 0,
     elev: ELEV,
     zoom: 1,
     zoomT: 1,
@@ -110,13 +129,12 @@ export function crearCamara(o: OpcionesCamara) {
   const wpp = (z: number) => (2 * sOf(z) * TANH) / C.H
   const zMax = () => Math.max(2.6, (C.s0 * 2 * TANH * 640) / (C.H * o.dprMax))
 
-  function setState(p: Partial<Pick<typeof C, 'id' | 'view' | 'zoomed'>>) {
-    let ch = false
-    for (const k of Object.keys(p) as Array<keyof typeof p>)
-      if (C[k] !== p[k]) {
-        ;(C as Record<string, unknown>)[k] = p[k]
-        ch = true
-      }
+  function setState(p: Partial<Pick<EstadoCamara, 'id' | 'view' | 'zoomed'>>) {
+    const { id = C.id, view = C.view, zoomed = C.zoomed } = p
+    const ch = id !== C.id || view !== C.view || zoomed !== C.zoomed
+    C.id = id
+    C.view = view
+    C.zoomed = zoomed
     if (ch) o.alCambiar?.()
     return ch
   }
@@ -187,7 +205,7 @@ export function crearCamara(o: OpcionesCamara) {
   }
 
   function snap(view: Vista) {
-    C.snapView = view
+    C.vistaDestino = view
     if (cerca(C.zoomT) && view !== 'frente') frameView(view)
     else {
       setYawT(yawOfU(uOf(requerir(C.id))[view]))
@@ -200,7 +218,7 @@ export function crearCamara(o: OpcionesCamara) {
   function acercar(k: 'in' | 'out' | 'toggle') {
     if (k === 'toggle') {
       if (cerca(C.zoomT)) return setZoom(1)
-      return frameView((C.yawT != null && C.snapView) || facing() || 'frente')
+      return frameView((C.yawT != null && C.vistaDestino) || facing() || 'frente')
     }
     setZoom(C.zoomT * (k === 'in' ? 1.4 : 1 / 1.4))
   }
@@ -251,7 +269,7 @@ export function crearCamara(o: OpcionesCamara) {
       C.elev = ELEV
       C.zoom = C.zoomT = 1
       C.pan = C.panT = 0
-      C.snapView = null
+      C.vistaDestino = null
       if (changed) C.id = id
       setState({ id, view: 'frente', zoomed: false })
       return changed
@@ -280,14 +298,14 @@ export function crearCamara(o: OpcionesCamara) {
       C.drag = true
       C.yawT = null
       C.vel = 0
-      C.vx = 0
+      C.velArrastre = 0
     },
     /** The pointer moved (dx, dy css px, `ms` since the last move): spin, and tilt, or pan when zoomed. */
     arrastrar(dx: number, dy: number, ms: number) {
       const w = wpp(C.zoom)
       const dYaw = ((-dx * w) / LR) * (C.zoom < 1.2 ? 1.15 : 1)
       C.yaw += dYaw
-      C.vx = C.vx * 0.6 + (dYaw / ms) * 1000 * 0.4
+      C.velArrastre = C.velArrastre * 0.6 + (dYaw / ms) * 1000 * 0.4
       if (cerca(C.zoom)) {
         C.panT += dy * w
         C.pan = C.panT
@@ -296,7 +314,7 @@ export function crearCamara(o: OpcionesCamara) {
     /** The last pointer is up. `lanzar`: it was still moving, so the tub spins on (unless reduced motion). */
     soltar(lanzar: boolean) {
       C.drag = false
-      if (lanzar && !o.rm) C.vel = limitar(C.vx, -14, 14)
+      if (lanzar && !o.rm) C.vel = limitar(C.velArrastre, -14, 14)
     },
     /** A second finger came down: pinches scale the zoom from here. */
     empezarPellizco() {

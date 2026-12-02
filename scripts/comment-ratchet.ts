@@ -49,7 +49,8 @@ export function scan(files: string[] = trackedFiles()): Counts {
 }
 
 export function readBaseline(): Counts {
-  return JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as Counts
+  const baseline: Counts = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+  return baseline
 }
 
 export function growth(current: Counts, baseline: Counts): { file: string; count: number; allowed: number }[] {

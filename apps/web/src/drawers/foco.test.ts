@@ -1,3 +1,4 @@
+import { fromAny } from '@total-typescript/shoehorn'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { atraparFoco, destinoTab, devolverFoco, primeroQue } from './foco'
 
@@ -33,12 +34,12 @@ describe('primeroQue', () => {
 
 /** An element as devolverFoco sees it. */
 function boton(nombre: string, { conectado = true, visible = true } = {}) {
-  return {
+  return fromAny<HTMLElement & { focus: ReturnType<typeof vi.fn> }, unknown>({
     nombre,
     isConnected: conectado,
     checkVisibility: () => visible,
     focus: vi.fn(),
-  } as unknown as HTMLElement & { focus: ReturnType<typeof vi.fn> }
+  })
 }
 
 describe('devolverFoco', () => {
@@ -75,8 +76,9 @@ describe('atraparFoco', () => {
   /** A drawer with controls, and the document's key handler. */
   function cajon(controles: Array<HTMLElement & { focus: ReturnType<typeof vi.fn> }>) {
     let onKey: ((e: Partial<KeyboardEvent>) => void) | undefined
+    const sinActivo: unknown = null
     const doc = {
-      activeElement: null as unknown,
+      activeElement: sinActivo,
       body: {},
       addEventListener: (_: string, f: typeof onKey) => (onKey = f),
       removeEventListener: vi.fn(() => (onKey = undefined)),
@@ -96,13 +98,13 @@ describe('atraparFoco', () => {
     vi.useFakeTimers()
     vi.stubGlobal('window', { setTimeout, clearTimeout })
     const oyentes: Record<string, (e: unknown) => void> = {}
-    const d = {
+    const d = fromAny<HTMLElement, unknown>({
       querySelectorAll: () => controles.map((c) => Object.assign(c, { offsetParent: {}, getAttribute: () => null })),
       querySelector: (sel: string) => (sel === 'button' ? controles[0] : null),
-      contains: (x: unknown) => controles.includes(x as never),
+      contains: (x: unknown) => controles.some((c) => c === x),
       addEventListener: (t: string, f: (e: unknown) => void) => (oyentes[t] = f),
       removeEventListener: vi.fn(),
-    } as unknown as HTMLElement
+    })
     const tecla = (key: string, shiftKey = false) => {
       const e = { key, shiftKey, preventDefault: vi.fn() }
       onKey?.(e)
@@ -150,7 +152,7 @@ describe('atraparFoco', () => {
     enfocar(menos)
     mutar()
     expect(x.focus).not.toHaveBeenCalled()
-    ;(menos as { isConnected: boolean }).isConnected = false
+    Object.assign(menos, { isConnected: false })
     doc.activeElement = doc.body
     mutar()
     expect(x.focus).toHaveBeenCalledWith({ preventScroll: true })

@@ -359,10 +359,18 @@ export const PRODUCTOS: readonly Producto[] = [
 export const notaPreparar = (p: Producto): Advertencia & { aviso: boolean } =>
   p.advertencia ? { ...p.advertencia, aviso: true } : { titulo: 'Ten en cuenta', texto: p.nota, aviso: false }
 
-export const PRODUCTO: Readonly<Record<ProductoId, Producto>> = Object.fromEntries(PRODUCTOS.map((p) => [p.id, p])) as Record<
-  ProductoId,
-  Producto
->
+const productoDe = (id: ProductoId): Producto =>
+  requerir(
+    PRODUCTOS.find((p) => p.id === id),
+    id,
+  )
+
+export const PRODUCTO: Readonly<Record<ProductoId, Producto>> = {
+  creatina: productoDe('creatina'),
+  electrolitos: productoDe('electrolitos'),
+  colageno: productoDe('colageno'),
+  'colageno-berry': productoDe('colageno-berry'),
+}
 
 /** What else the facility processes (allergen statement). */
 const PROCESA = 'ingredientes derivados de soya, leche, cacahuate, nueces, pescado, crustáceos, mariscos y trigo'

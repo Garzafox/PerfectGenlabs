@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ChannelStatusChip, type ChannelStatus } from '#/features/personas/ChannelStatusChip'
 import { personaErrorText, personasQuery, useRevealPassword, type PersonaRow } from '#/features/personas/personas-api'
 import { meQuery } from '#/lib/me'
+import { omitUndefined } from '#/lib/guards'
 import { m } from '#/paraglide/messages'
 import { getLocale } from '#/paraglide/runtime'
 import { Button } from '#/ui/Button'
@@ -44,10 +45,10 @@ type FactProps = {
   shown: string
   onCopy: () => void
   isCopied: boolean
-  isDisabled?: boolean
-  check?: FieldCheck
-  note?: string
-  noteAction?: { label: string; onPress: () => void; isPending: boolean }
+  isDisabled?: boolean | undefined
+  check?: FieldCheck | undefined
+  note?: string | undefined
+  noteAction?: { label: string; onPress: () => void; isPending: boolean } | undefined
 }
 
 const CHECK_MARK: Record<FieldCheck, string> = { ok: '✓', different: '!', empty: '' }
@@ -68,7 +69,7 @@ function Fact({ label, shown, onCopy, isCopied, isDisabled, check, note, noteAct
         )}
       </dt>
       <dd>{shown}</dd>
-      <Button variant="secondary" size="sm" onPress={onCopy} isDisabled={isDisabled}>
+      <Button variant="secondary" size="sm" onPress={onCopy} {...omitUndefined({ isDisabled })}>
         {isCopied ? m.live_copied() : m.live_copy()}
       </Button>
       {note && <p className={styles.note}>{note}</p>}
@@ -82,7 +83,12 @@ function Fact({ label, shown, onCopy, isCopied, isDisabled, check, note, noteAct
 }
 
 /* The birthday and the button that fills the three Instagram birthday lists. */
-type BirthdayRowProps = { birthday: string | null; check?: FieldCheck; canFill: boolean; send: (message: StudioMessage) => void }
+type BirthdayRowProps = {
+  birthday: string | null
+  check?: FieldCheck | undefined
+  canFill: boolean
+  send: (message: StudioMessage) => void
+}
 
 function BirthdayRow({ birthday, check, canFill, send }: BirthdayRowProps) {
   return (
