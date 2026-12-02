@@ -3,6 +3,7 @@
 // Waits for window.__ready (r3f-boot sets it after 3 rendered frames), prints the GL renderer string and any
 // console errors. Exit code 1 if WebGL is unavailable or the page never got ready.
 const { chromium } = require('playwright-core');
+const { entorno } = require('./entorno.cjs');
 const fs = require('fs'), path = require('path'), os = require('os');
 const [url, out, w = '900', hgt = '1100'] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const useChromium = process.argv.includes('--chromium');
@@ -14,7 +15,7 @@ function playwrightChromium() {
 const EXE = useChromium ? playwrightChromium() : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // Chrome >= 137 no longer falls back to SwiftShader silently: without --enable-unsafe-swiftshader a headless
 // run on a box without a usable GPU gets no WebGL context. ANGLE+SwiftShader is deterministic and works everywhere.
-const ARGS = (process.env.GL_ARGS || '--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --enable-webgl').split(' ');
+const ARGS = entorno.glArgs;
 (async () => {
   const browser = await chromium.launch({ executablePath: EXE, headless: true, args: ARGS });
   const page = await browser.newPage({ viewport: { width: +w, height: +hgt }, deviceScaleFactor: 1 });

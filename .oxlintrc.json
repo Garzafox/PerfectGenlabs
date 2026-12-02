@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["import", "typescript"],
-  "jsPlugins": ["eslint-plugin-sonarjs"],
+  "jsPlugins": ["eslint-plugin-sonarjs", "./scripts/oxlint-plugin-env.js"],
   "ignorePatterns": ["**/node_modules/**", "**/.output/**", "**/dist/**", "**/routeTree.gen.ts", "**/_generated/**", "**/prototype/**"],
   "rules": {
     "complexity": [
@@ -51,9 +51,23 @@
     "typescript/no-non-null-assertion": "error",
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
     "import/no-cycle": "error",
+    "genlabs-env/no-direct-env": "error",
     "sonarjs/cognitive-complexity": ["error", 15]
   },
   "overrides": [
+    {
+      "files": [
+        "apps/web/src/server/env.ts",
+        "apps/social-media/src/lib/env.ts",
+        "apps/social-media/convex/env.ts",
+        "apps/social-media/scripts/env.ts",
+        ".claude/skills/verify/scripts/env.mjs",
+        "**/*.config.ts"
+      ],
+      "rules": {
+        "genlabs-env/no-direct-env": "off"
+      }
+    },
     {
       "files": [
         "apps/social-media/convex/betterAuth/auth.ts",

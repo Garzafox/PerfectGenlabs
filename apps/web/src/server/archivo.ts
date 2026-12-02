@@ -7,6 +7,10 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { defineMiddleware } from 'nitro/h3'
 
+import { loadServerEnv } from './env'
+
+const env = loadServerEnv()
+
 const TIPOS: Record<string, string> = {
   css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8',
@@ -34,7 +38,7 @@ export async function buscarArchivado(dir: string, pathname: string) {
 }
 
 export default defineMiddleware(async (event, next) => {
-  const dir = process.env.ASSETS_ARCHIVE
+  const dir = env.assetsArchive
   if (!dir) return next()
   const archivado = await buscarArchivado(dir, new URL(event.req.url).pathname)
   if (!archivado) return next()

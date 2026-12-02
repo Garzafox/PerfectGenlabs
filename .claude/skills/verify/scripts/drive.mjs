@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, renameSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { verifyEnv } from './env.mjs'
 
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
 const flowName = process.argv[2]
@@ -15,7 +16,7 @@ if (!flowName) {
 
 const flow = (await import(pathToFileURL(join(flowDir, `${flowName}.mjs`)).href)).default
 const defaultPorts = { web: 3107, 'social-media': 3207 }
-const port = process.env.VERIFY_PORT ?? defaultPorts[flow.app]
+const port = verifyEnv.port ?? defaultPorts[flow.app]
 const base = `http://localhost:${port}`
 if (!/^http:\/\/localhost:\d+$/.test(base)) throw new Error(`refusing to drive ${base}`)
 
@@ -28,7 +29,7 @@ if (!existsSync(join(stateDir, 'vite.pid'))) {
 const requireFromApp = createRequire(join(root, 'apps/social-media/package.json'))
 const { chromium } = requireFromApp('patchright')
 
-const runName = process.env.VERIFY_RUN ?? flowName
+const runName = verifyEnv.run ?? flowName
 const outDir = resolve(root, '.verify/runs', runName)
 mkdirSync(outDir, { recursive: true })
 
@@ -47,7 +48,7 @@ const ctx = {
   page,
   base,
   outDir,
-  env: process.env,
+  env: verifyEnv.processEnv,
   stateDir,
   async shot(label) {
     n += 1

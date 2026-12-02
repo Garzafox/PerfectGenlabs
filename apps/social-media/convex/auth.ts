@@ -8,6 +8,7 @@ import { components } from './_generated/api'
 import type { DataModel } from './_generated/dataModel'
 import authConfig from './auth.config'
 import authSchema from './betterAuth/schema'
+import { convexEnv } from './env'
 import { DEFAULT_LOCALE, isLocale } from './shared/locales'
 
 /* A Standard Schema check, so that Better Auth accepts only the portal languages. The schema generator cannot write an
@@ -26,9 +27,10 @@ export const authComponent = createClient<DataModel, typeof authSchema>(componen
   local: { schema: authSchema },
 })
 
-export const createAuthOptions = (ctx: GenericCtx<DataModel>) =>
-  ({
-    ...(process.env.SITE_URL ? { baseURL: process.env.SITE_URL } : {}),
+export const createAuthOptions = (ctx: GenericCtx<DataModel>) => {
+  const { siteUrl } = convexEnv()
+  return {
+    ...(siteUrl ? { baseURL: siteUrl } : {}),
     database: authComponent.adapter(ctx),
     emailAndPassword: {
       enabled: true,
@@ -42,6 +44,7 @@ export const createAuthOptions = (ctx: GenericCtx<DataModel>) =>
       },
     },
     plugins: [admin(), convex({ authConfig })],
-  }) satisfies BetterAuthOptions
+  } satisfies BetterAuthOptions
+}
 
 export const createAuth = (ctx: GenericCtx<DataModel>) => betterAuth(createAuthOptions(ctx))
