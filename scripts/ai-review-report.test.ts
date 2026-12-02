@@ -129,6 +129,11 @@ describe('the AI review workflow', () => {
     assert.match(workflow, /name == "owner-merge"/)
   })
 
+  it('counts the owner-merge label only when a repository admin set it', () => {
+    assert.match(workflow, /\.event == "labeled" and \.label\.name == "owner-merge"/)
+    assert.match(workflow, /\[ "\$permission" = "admin" \]/)
+  })
+
   it('the review job cannot write to the repository', () => {
     assert.match(workflow, /--disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"/)
     assert.match(workflow, /contents: read/)

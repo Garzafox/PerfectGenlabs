@@ -127,7 +127,18 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          owner_merge=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --jq 'any(.[]; .name == "owner-merge")') || owner_merge=false
+          owner_merge=false
+          has_label=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --jq 'any(.[]; .name == "owner-merge")') || has_label=false
+          if [ "$has_label" = "true" ]; then
+            actor=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/events" --paginate \
+              --jq '.[] | select(.event == "labeled" and .label.name == "owner-merge") | .actor.login' | tail -n 1) || actor=""
+            permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$actor/permission" --jq '.permission' 2>/dev/null) || permission=""
+            if [ -n "$actor" ] && [ "$permission" = "admin" ]; then
+              owner_merge=true
+            else
+              echo "::warning title=AI review::The label owner-merge counts only when a repository admin sets it."
+            fi
+          fi
           printf '%s' "$REVIEW_JSON" > "$RUNNER_TEMP/review.json"
           status=0
           node .github/actions/ai-review-report/report.ts "$RUNNER_TEMP/comment.md" "$RUNNER_TEMP/review.json" "$HEAD_SHA" "$owner_merge" || status=$?
