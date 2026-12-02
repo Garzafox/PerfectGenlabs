@@ -81,14 +81,16 @@ export interface OpcionesCamara {
 
 export type Camara = ReturnType<typeof crearCamara>
 
-interface EstadoCamara {
+interface Estado {
   id: ProductoId | null
   view: Vista | null
   zoomed: boolean
+  /** The view the last snap asked for, so the toggle frames it while the tub is still turning there. */
   vistaDestino: Vista | null
   yaw: number
   yawT: number | null
   vel: number
+  /** Drag velocity, for the inertia on release. */
   velArrastre: number
   elev: number
   zoom: number
@@ -102,34 +104,36 @@ interface EstadoCamara {
   s0: number
 }
 
-export function crearCamara(o: OpcionesCamara) {
-  const C: EstadoCamara = {
-    id: null,
-    view: 'frente',
-    zoomed: false,
-    vistaDestino: null,
-    yaw: 0,
-    yawT: null,
-    vel: 0,
-    velArrastre: 0,
-    elev: ELEV,
-    zoom: 1,
-    zoomT: 1,
-    pan: 0,
-    panT: 0,
-    drag: false,
-    pinch: 1,
-    W: 400,
-    H: 400,
-    s0: 30,
-  }
+const estadoInicial = (): Estado => ({
+  id: null,
+  view: 'frente',
+  zoomed: false,
+  vistaDestino: null,
+  yaw: 0,
+  yawT: null,
+  vel: 0,
+  velArrastre: 0,
+  elev: ELEV,
+  zoom: 1,
+  zoomT: 1,
+  pan: 0,
+  panT: 0,
+  drag: false,
+  pinch: 1,
+  W: 400,
+  H: 400,
+  s0: 30,
+})
+
+function crearNucleo(o: OpcionesCamara) {
+  const C = estadoInicial()
   const sOf = (z: number) => C.s0 / z
   const cssPxPerCm = (z: number) => C.H / (2 * sOf(z) * TANH)
   /** cm per css px at the front surface */
   const wpp = (z: number) => (2 * sOf(z) * TANH) / C.H
   const zMax = () => Math.max(2.6, (C.s0 * 2 * TANH * 640) / (C.H * o.dprMax))
 
-  function setState(p: Partial<Pick<EstadoCamara, 'id' | 'view' | 'zoomed'>>) {
+  function setState(p: Partial<Pick<Estado, 'id' | 'view' | 'zoomed'>>) {
     const { id = C.id, view = C.view, zoomed = C.zoomed } = p
     const ch = id !== C.id || view !== C.view || zoomed !== C.zoomed
     C.id = id
@@ -168,6 +172,12 @@ export function crearCamara(o: OpcionesCamara) {
     return { z: Math.min(zMax(), Math.max(1.3, C.s0 / s)), cm }
   }
 
+  return { C, o, sOf, cssPxPerCm, wpp, zMax, setState, facing, readZoom }
+}
+
+type Nucleo = ReturnType<typeof crearNucleo>
+
+function crearMandos({ C, o, sOf, zMax, setState, facing, readZoom }: Nucleo) {
   function setYawT(target: number) {
     C.vel = 0
     C.yawT = C.yaw + wrapA(target - C.yaw)
@@ -223,76 +233,44 @@ export function crearCamara(o: OpcionesCamara) {
     setZoom(C.zoomT * (k === 'in' ? 1.4 : 1 / 1.4))
   }
 
+  return { setYawT, setZoom, snap, acercar }
+}
+
+type Mandos = ReturnType<typeof crearMandos>
+
+function crearTeclado({ C }: Nucleo, m: Mandos) {
+  const hecho = (accion: () => void) => () => {
+    accion()
+    return true
+  }
+  const girar = (signo: number) => hecho(() => m.setYawT((C.yawT ?? C.yaw) + signo * 15 * D2R))
+  const desplazar = (delta: number) => () => {
+    if (!cerca(C.zoomT)) return false
+    m.setZoom(C.zoomT, C.panT + delta)
+    return true
+  }
+  const acercar = (k: 'in' | 'out') => hecho(() => m.acercar(k))
+  const reiniciar = hecho(() => {
+    m.setZoom(1)
+    m.snap('frente')
+  })
+  const acciones = new Map<string, () => boolean>([
+    ['ArrowLeft', girar(-1)],
+    ['ArrowRight', girar(1)],
+    ['ArrowUp', desplazar(0.6)],
+    ['ArrowDown', desplazar(-0.6)],
+    ['+', acercar('in')],
+    ['=', acercar('in')],
+    ['-', acercar('out')],
+    ['_', acercar('out')],
+    ['0', reiniciar],
+    ['Home', reiniciar],
+  ])
+  return (k: string) => acciones.get(k)?.() ?? false
+}
+
+function crearGestos({ C, o, wpp, zMax, setState, facing, readZoom }: Nucleo, m: Mandos) {
   return {
-    get id() {
-      return C.id
-    },
-    get view() {
-      return C.view
-    },
-    get zoomed() {
-      return C.zoomed
-    },
-    get zoom() {
-      return C.zoom
-    },
-    get yaw() {
-      return C.yaw
-    },
-    get pan() {
-      return C.pan
-    },
-    get elev() {
-      return C.elev
-    },
-    get dragging() {
-      return C.drag
-    },
-    /** Css px per cm of label at the front surface, at the current zoom. */
-    pxPorCm: () => cssPxPerCm(C.zoom),
-    zMax,
-    readZoom: (view: Vista) => readZoom(view).z,
-
-    /** The stage's size in css px. */
-    medir(W: number, H: number) {
-      C.W = W
-      C.H = H
-      C.s0 = s0Of(W, H)
-    },
-
-    /** (Re)open on a product: front, no zoom, instantly. Returns whether the product changed. */
-    abrir(id: ProductoId) {
-      const changed = id !== C.id
-      C.yaw = 0
-      C.yawT = null
-      C.vel = 0
-      C.elev = ELEV
-      C.zoom = C.zoomT = 1
-      C.pan = C.panT = 0
-      C.vistaDestino = null
-      if (changed) C.id = id
-      setState({ id, view: 'frente', zoomed: false })
-      return changed
-    },
-
-    snap,
-    acercar,
-
-    /** A key on the stage. Returns false for keys it doesn't use, so they keep their default. */
-    tecla(k: string) {
-      if (k === 'ArrowLeft') setYawT((C.yawT ?? C.yaw) - 15 * D2R)
-      else if (k === 'ArrowRight') setYawT((C.yawT ?? C.yaw) + 15 * D2R)
-      else if (k === 'ArrowUp' && cerca(C.zoomT)) setZoom(C.zoomT, C.panT + 0.6)
-      else if (k === 'ArrowDown' && cerca(C.zoomT)) setZoom(C.zoomT, C.panT - 0.6)
-      else if (k === '+' || k === '=') acercar('in')
-      else if (k === '-' || k === '_') acercar('out')
-      else if (k === '0' || k === 'Home') {
-        setZoom(1)
-        snap('frente')
-      } else return false
-      return true
-    },
-
     /** A finger or the mouse goes down: the tub stops where it is. */
     agarrar() {
       C.drag = true
@@ -327,13 +305,13 @@ export function crearCamara(o: OpcionesCamara) {
     },
     /** Double tap: zoom out if zoomed, else zoom in to read the panel, centred on the label point under the finger if any. */
     tocarDoble(punto: () => Punto | null) {
-      if (cerca(C.zoomT)) return setZoom(1)
+      if (cerca(C.zoomT)) return m.setZoom(1)
       const hit = punto()
       const v = facing() || 'tabla'
       const rz = readZoom(v === 'frente' ? 'tabla' : v).z
-      if (!hit) return setZoom(rz)
-      setYawT(C.yaw + Math.atan2(hit.x, hit.z))
-      setZoom(Math.max(rz, 1.8), hit.y - CY)
+      if (!hit) return m.setZoom(rz)
+      m.setYawT(C.yaw + Math.atan2(hit.x, hit.z))
+      m.setZoom(Math.max(rz, 1.8), hit.y - CY)
     },
     /** A wheel step with the cursor at `cursor()` (css px from the stage's centre), which stays over the same point of the
         label. Returns false when the drawer should scroll instead: until the reader is zoomed, only a pinch (ctrl + wheel)
@@ -346,55 +324,127 @@ export function crearCamara(o: OpcionesCamara) {
       const w1 = wpp(z)
       C.yawT = (C.yawT ?? C.yaw) + (cx * (w0 - w1)) / LR
       C.vel = 0
-      setZoom(z, C.panT + cy * (w1 - w0))
+      m.setZoom(z, C.panT + cy * (w1 - w0))
       return true
     },
+  }
+}
+
+function avanzarYaw(C: Estado, dt: number) {
+  if (C.drag) return false
+  if (C.yawT != null) {
+    const k = 1 - Math.exp(-dt * 7.5)
+    const d = C.yawT - C.yaw
+    C.yaw += d * k
+    if (Math.abs(d) >= 0.0008) return true
+    C.yaw = C.yawT
+    C.yawT = null
+    return false
+  }
+  if (Math.abs(C.vel) > 0.002) {
+    C.yaw += C.vel * dt
+    C.vel *= Math.exp(-dt / 0.55)
+    return true
+  }
+  C.vel = 0
+  return false
+}
+
+function avanzarHacia(valor: number, meta: number, k: number) {
+  if (Math.abs(meta - valor) > 0.0005) return { valor: valor + (meta - valor) * k, moviendo: true }
+  return { valor: meta, moviendo: false }
+}
+
+function avanzar({ C, sOf }: Nucleo, dtRaw: number): { moviendo: boolean; pose: Pose } {
+  const dt = Math.min(dtRaw, 1 / 20)
+  let moviendo = avanzarYaw(C, dt)
+  const kz = 1 - Math.exp(-dt * 8)
+  const z = avanzarHacia(C.zoom, C.zoomT, kz)
+  C.zoom = z.valor
+  const half = sOf(C.zoom) * TANH
+  const zf = suave(C.zoom, 1, 1.35)
+  /* the view never leaves the tub: from the label's foot to the lid */
+  const lo = Math.min(0, M.labelY0 + half * 0.55 - CY)
+  const hi = Math.max(0, M.lidTop - half * 0.6 - CY)
+  C.panT = limitar(C.panT, lo, hi)
+  const p = avanzarHacia(C.pan, C.panT, kz)
+  C.pan = p.valor
+  moviendo = moviendo || z.moviendo || p.moviendo
+  const elev = C.elev * (1 - suave(C.zoom, 1, 1.7))
+  const fov = FOV - 11 * suave(C.zoom, 1.1, 2.4)
+  const mira = CY + C.pan * zf
+  const cam = camara(half, fov, elev, mira)
+  return { moviendo, pose: { fov, y: cam.y, z: cam.z, mira, giro: -C.yaw } }
+}
+
+export function crearCamara(o: OpcionesCamara) {
+  const n = crearNucleo(o)
+  const { C } = n
+  const m = crearMandos(n)
+  return {
+    get id() {
+      return C.id
+    },
+    get view() {
+      return C.view
+    },
+    get zoomed() {
+      return C.zoomed
+    },
+    get zoom() {
+      return C.zoom
+    },
+    get yaw() {
+      return C.yaw
+    },
+    get pan() {
+      return C.pan
+    },
+    get elev() {
+      return C.elev
+    },
+    get dragging() {
+      return C.drag
+    },
+    pxPorCm: () => n.cssPxPerCm(C.zoom),
+    zMax: n.zMax,
+    readZoom: (view: Vista) => n.readZoom(view).z,
+
+    /** The stage's size in css px. */
+    medir(W: number, H: number) {
+      C.W = W
+      C.H = H
+      C.s0 = s0Of(W, H)
+    },
+
+    abrir(id: ProductoId) {
+      const changed = id !== C.id
+      C.yaw = 0
+      C.yawT = null
+      C.vel = 0
+      C.elev = ELEV
+      C.zoom = C.zoomT = 1
+      C.pan = C.panT = 0
+      C.vistaDestino = null
+      if (changed) C.id = id
+      n.setState({ id, view: 'frente', zoomed: false })
+      return changed
+    },
+
+    snap: m.snap,
+    acercar: m.acercar,
+
+    /** A key on the stage. Returns false for keys it doesn't use, so they keep their default. */
+    tecla: crearTeclado(n, m),
+    ...crearGestos(n, m),
 
     /** Moves `dt` seconds on: eases toward the targets, spins on with inertia, keeps the view on the tub. */
-    paso(dtRaw: number): { moviendo: boolean; pose: Pose } {
-      const dt = Math.min(dtRaw, 1 / 20)
-      let moviendo = false
-      if (!C.drag) {
-        if (C.yawT != null) {
-          const k = 1 - Math.exp(-dt * 7.5)
-          const d = C.yawT - C.yaw
-          C.yaw += d * k
-          if (Math.abs(d) < 0.0008) {
-            C.yaw = C.yawT
-            C.yawT = null
-          } else moviendo = true
-        } else if (Math.abs(C.vel) > 0.002) {
-          C.yaw += C.vel * dt
-          C.vel *= Math.exp(-dt / 0.55)
-          moviendo = true
-        } else C.vel = 0
-      }
-      const kz = 1 - Math.exp(-dt * 8)
-      if (Math.abs(C.zoomT - C.zoom) > 0.0005) {
-        C.zoom += (C.zoomT - C.zoom) * kz
-        moviendo = true
-      } else C.zoom = C.zoomT
-      const half = sOf(C.zoom) * TANH
-      const zf = suave(C.zoom, 1, 1.35)
-      /* the view never leaves the tub: from the label's foot to the lid */
-      const lo = Math.min(0, M.labelY0 + half * 0.55 - CY)
-      const hi = Math.max(0, M.lidTop - half * 0.6 - CY)
-      C.panT = limitar(C.panT, lo, hi)
-      if (Math.abs(C.panT - C.pan) > 0.0005) {
-        C.pan += (C.panT - C.pan) * kz
-        moviendo = true
-      } else C.pan = C.panT
-      const elev = C.elev * (1 - suave(C.zoom, 1, 1.7))
-      const fov = FOV - 11 * suave(C.zoom, 1.1, 2.4)
-      const mira = CY + C.pan * zf
-      const cam = camara(half, fov, elev, mira)
-      return { moviendo, pose: { fov, y: cam.y, z: cam.z, mira, giro: -C.yaw } }
-    },
+    paso: (dtRaw: number) => avanzar(n, dtRaw),
 
     /** Once the tub has settled, the view follows the panel in front. Returns whether it changed. */
     seguirVista() {
-      const f = facing()
-      return C.yawT == null && f !== C.view && setState({ view: f })
+      const f = n.facing()
+      return C.yawT == null && f !== C.view && n.setState({ view: f })
     },
   }
 }

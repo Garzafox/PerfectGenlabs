@@ -13,7 +13,7 @@
     "format:check": "oxfmt --check",
     "lint:comments": "node scripts/comment-ratchet.ts",
     "test:comments": "node --test scripts/comment-ratchet.test.ts",
-    "test:lint": "node --test scripts/lint-strict.test.ts scripts/env-lint.test.ts"
+    "test:lint": "node --test scripts/lint-strict.test.ts scripts/oxlint-exceptions.test.ts scripts/env-lint.test.ts"
   },
   "devDependencies": {
     "@babel/parser": "7.29.9",

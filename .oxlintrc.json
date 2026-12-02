@@ -310,57 +310,7 @@
           }
         ]
       }
-    },
-    // </convex-boundaries>
-    // Time-limited exceptions for apps/web (issue #73). Each entry turns off only the rules that file fails today.
-    // Fix a file, then remove its entry. The list must be empty before the social-media portal goes to production.
-    {
-      "files": ["apps/web/src/data/pedido.ts", "apps/web/src/drawers/lector/LabelReader.tsx"],
-      "rules": {
-        "complexity": "off",
-        "sonarjs/cognitive-complexity": "off"
-      }
-    },
-    {
-      "files": [
-        "apps/web/src/drawers/CartDrawer.tsx",
-        "apps/web/src/drawers/lector/visor.ts",
-        "apps/web/src/routes/aviso-privacidad.tsx",
-        "apps/web/src/sections/etiqueta/Etiqueta.tsx",
-        "apps/web/src/sections/preparar/Preparar.tsx",
-        "apps/web/src/sections/tablero/Board.tsx"
-      ],
-      "rules": {
-        "max-lines-per-function": "off"
-      }
-    },
-    {
-      "files": ["apps/web/src/drawers/lector/camara.ts"],
-      "rules": {
-        "complexity": "off",
-        "max-lines-per-function": "off"
-      }
-    },
-    {
-      "files": ["apps/web/src/drawers/lector/lector.ts"],
-      "rules": {
-        "complexity": "off",
-        "max-lines-per-function": "off",
-        "max-params": "off"
-      }
-    },
-    {
-      "files": ["apps/web/src/sections/ingredientes/Ingredientes.tsx"],
-      "rules": {
-        "max-lines-per-function": "off",
-        "max-params": "off"
-      }
-    },
-    {
-      "files": ["apps/web/src/sections/tienda/giro.ts"],
-      "rules": {
-        "complexity": "off"
-      }
     }
+    // </convex-boundaries>
   ]
 }
