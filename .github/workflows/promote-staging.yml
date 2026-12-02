@@ -34,6 +34,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      sha: ${{ steps.pushed.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # nosemgrep: yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout
         with:
@@ -64,3 +66,50 @@ jobs:
       # fails on purpose: someone committed straight to staging.
       - name: Fast-forward staging
         run: git push origin HEAD:staging
+
+      - name: Record the commit that staging now holds
+        id: pushed
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  health-gate:
+    name: Health gate (${{ matrix.app }})
+    needs: promote
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: web
+            url: ${{ vars.STAGING_WEB_URL }}
+            smoke_paths: / /sitemap.xml /robots.txt
+          - app: social-media
+            url: ${{ vars.STAGING_SOCIAL_URL }}
+            smoke_paths: /sign-in
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.promote.outputs.sha }}
+
+      - name: Wait for staging to serve this commit
+        env:
+          APP_NAME: ${{ matrix.app }}
+          HEALTH_BASE_URL: ${{ matrix.url }}
+          EXPECTED_SHA: ${{ needs.promote.outputs.sha }}
+          SMOKE_PATHS: ${{ matrix.smoke_paths }}
+          TIMEOUT_SECONDS: 900
+        run: bash .github/scripts/health-gate.sh
+
+      - name: Open or update a deploy-failure issue
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENV_NAME: staging
+          APP_NAME: ${{ matrix.app }}
+          HEALTH_BASE_URL: ${{ matrix.url }}
+          COMMIT_SHA: ${{ needs.promote.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/deploy-alert.sh

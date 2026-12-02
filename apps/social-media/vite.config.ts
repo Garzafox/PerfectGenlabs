@@ -5,6 +5,8 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
 
+import { resolveReleaseSha } from './src/lib/release-sha'
+
 /* Security headers on every response. The portal is internal, so no page can be framed by another site. */
 const security = {
   headers: {
@@ -21,6 +23,7 @@ const security = {
 const oneMonth = { headers: { 'cache-control': 'public, max-age=2592000, stale-while-revalidate=86400' } }
 
 const config = defineConfig({
+  define: { __RELEASE_SHA__: JSON.stringify(resolveReleaseSha(process.env['GIT_SHA'], import.meta.dirname)) },
   resolve: { tsconfigPaths: true },
   server: { watch: { ignored: ['**/convex/**'] } },
   /* The Better Auth component must be bundled for SSR, or Node cannot resolve its imports (Convex + Better Auth guide). */

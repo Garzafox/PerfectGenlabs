@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TiendaRouteImport } from './routes/_tienda'
 import { Route as AvisoPrivacidadRouteImport } from './routes/aviso-privacidad'
+import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TiendaIndexRouteImport } from './routes/_tienda/index'
@@ -23,6 +24,11 @@ const TiendaRoute = TiendaRouteImport.update({
 const AvisoPrivacidadRoute = AvisoPrivacidadRouteImport.update({
   id: '/aviso-privacidad',
   path: '/aviso-privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthzRoute = HealthzRouteImport.update({
+  id: '/healthz',
+  path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -49,12 +55,14 @@ const TiendaProductoRoute = TiendaProductoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof TiendaIndexRoute
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
+  '/healthz': typeof HealthzRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$producto': typeof TiendaProductoRoute
 }
 export interface FileRoutesByTo {
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
+  '/healthz': typeof HealthzRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$producto': typeof TiendaProductoRoute
@@ -64,6 +72,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_tienda': typeof TiendaRouteWithChildren
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
+  '/healthz': typeof HealthzRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_tienda/$producto': typeof TiendaProductoRoute
@@ -72,13 +81,25 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml' | '/$producto'
+    | '/'
+    | '/aviso-privacidad'
+    | '/healthz'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/$producto'
   fileRoutesByTo: FileRoutesByTo
-  to: '/aviso-privacidad' | '/robots.txt' | '/sitemap.xml' | '/$producto' | '/'
+  to:
+    | '/aviso-privacidad'
+    | '/healthz'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/$producto'
+    | '/'
   id:
     | '__root__'
     | '/_tienda'
     | '/aviso-privacidad'
+    | '/healthz'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_tienda/$producto'
@@ -88,6 +109,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   TiendaRoute: typeof TiendaRouteWithChildren
   AvisoPrivacidadRoute: typeof AvisoPrivacidadRoute
+  HealthzRoute: typeof HealthzRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
@@ -106,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/aviso-privacidad'
       fullPath: '/aviso-privacidad'
       preLoaderRoute: typeof AvisoPrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/healthz': {
+      id: '/healthz'
+      path: '/healthz'
+      fullPath: '/healthz'
+      preLoaderRoute: typeof HealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -155,6 +184,7 @@ const TiendaRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   TiendaRoute: TiendaRouteWithChildren,
   AvisoPrivacidadRoute: AvisoPrivacidadRoute,
+  HealthzRoute: HealthzRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }

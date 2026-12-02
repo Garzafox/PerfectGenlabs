@@ -37,6 +37,9 @@ jobs:
       - name: Format
         run: pnpm format:check
 
+      - name: Health gate script test
+        run: pnpm test:gate
+
   comment-ratchet:
     runs-on: ubuntu-latest
     timeout-minutes: 10

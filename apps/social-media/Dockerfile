@@ -29,6 +29,9 @@ ARG VITE_CONVEX_SITE_URL
 RUN test -n "$VITE_CONVEX_URL" && test -n "$VITE_CONVEX_SITE_URL" || (echo 'Set the VITE_CONVEX_URL and VITE_CONVEX_SITE_URL build arguments.' >&2 && exit 1)
 
 COPY apps/social-media apps/social-media
+COPY .gi[t]/HEA[D] .gi[t]/packed-refs* /app/.git/
+COPY .gi[t]/refs* /app/.git/refs/
+ARG GIT_SHA
 WORKDIR /app/apps/social-media
 RUN VITE_CONVEX_URL="$VITE_CONVEX_URL" VITE_CONVEX_SITE_URL="$VITE_CONVEX_SITE_URL" pnpm run build
 

@@ -14,6 +14,7 @@
     "lint:comments": "node scripts/comment-ratchet.ts",
     "test:comments": "node --test scripts/comment-ratchet.test.ts",
     "test:lint": "node --test scripts/lint-strict.test.ts scripts/oxlint-exceptions.test.ts scripts/env-lint.test.ts",
+    "test:gate": "node --test scripts/health-gate.test.ts",
     "test:e2e": "pnpm -r --workspace-concurrency=1 run test:e2e"
   },
   "devDependencies": {
