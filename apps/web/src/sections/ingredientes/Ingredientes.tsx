@@ -1,5 +1,4 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import { MiniTub } from '#/components/MiniTub'
 import { Mu } from '#/components/Mu'
 import { ProductName } from '#/components/ProductName'
@@ -21,8 +20,9 @@ interface Cable {
   retraso: number
 }
 
-const PRIMERO = Object.keys(INGREDIENTES)[0] as IngredienteId
-const ingredienteDe = (pid: ProductoId) => requerir((Object.keys(INGREDIENTES) as IngredienteId[]).find((k) => INGREDIENTES[k].en[pid]))
+const IDS_INGREDIENTE: readonly IngredienteId[] = GRUPOS.flatMap((g) => g.ids)
+const PRIMERO = requerir(IDS_INGREDIENTE[0])
+const ingredienteDe = (pid: ProductoId) => requerir(IDS_INGREDIENTE.find((k) => INGREDIENTES[k].en[pid]))
 
 /** Lo que hay dentro (desktop only): ingredient chips → leopard-framed definition card → the products that contain it. */
 export function Ingredientes() {
@@ -108,14 +108,14 @@ export function Ingredientes() {
           <svg className={cx(s.wires, giro > 0 && s.anim)} viewBox={cables.box} aria-hidden="true" key={giro}>
             {cables.lista.map((c, i) => (
               <g key={i}>
-                <path className={s.line} d={c.d} pathLength={1} style={{ '--ld': `${c.retraso}ms` } as CSSProperties} />
+                <path className={s.line} d={c.d} pathLength={1} style={{ '--ld': `${c.retraso}ms` }} />
                 <rect
                   className={s.cap}
                   x={(c.x - 7).toFixed(1)}
                   y={(c.y - 6).toFixed(1)}
                   width={12}
                   height={12}
-                  style={{ '--cd': `${c.retraso + 450}ms` } as CSSProperties}
+                  style={{ '--cd': `${c.retraso + 450}ms` }}
                 />
               </g>
             ))}

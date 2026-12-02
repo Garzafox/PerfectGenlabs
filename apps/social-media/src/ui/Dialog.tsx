@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
 
+import { cx } from './cx'
 import styles from './Dialog.module.css'
 
 export type DialogProps = {
@@ -14,10 +15,10 @@ export type DialogProps = {
 /* A modal dialog with a title. The caller keeps the open state. */
 export function Dialog({ title, isOpen, onOpenChange, children, role = 'dialog' }: DialogProps) {
   return (
-    <ModalOverlay className={styles.overlay} isOpen={isOpen} onOpenChange={onOpenChange} isDismissable>
-      <Modal className={styles.modal}>
-        <AriaDialog className={styles.dialog} role={role}>
-          <Heading slot="title" className={styles.heading}>
+    <ModalOverlay className={cx(styles.overlay)} isOpen={isOpen} onOpenChange={onOpenChange} isDismissable>
+      <Modal className={cx(styles.modal)}>
+        <AriaDialog className={cx(styles.dialog)} role={role}>
+          <Heading slot="title" className={cx(styles.heading)}>
             {title}
           </Heading>
           {children}

@@ -49,10 +49,22 @@
     "typescript/consistent-type-imports": "error",
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
     "import/no-cycle": "error",
     "sonarjs/cognitive-complexity": ["error", 15]
   },
   "overrides": [
+    {
+      "files": [
+        "apps/social-media/convex/betterAuth/auth.ts",
+        "apps/social-media/convex/shared/auth.ts",
+        "apps/social-media/convex/shared/builders.ts",
+        "apps/social-media/convex/shared/composeTables.ts"
+      ],
+      "rules": {
+        "typescript/consistent-type-assertions": "off"
+      }
+    },
     {
       "files": ["**/*.tsx"],
       "rules": {

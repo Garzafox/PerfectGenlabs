@@ -85,7 +85,8 @@ export function readRegion(config: string): unknown[] {
     throw new Error(`.oxlintrc.json has no "${START_MARKER}" region.`)
   }
   const body = config.slice(start + START_MARKER.length, end).trim()
-  return JSON.parse(`[${body.replace(/,(\s*[\]}])/g, '$1').replace(/,\s*$/, '')}]`) as unknown[]
+  const parsed: unknown[] = JSON.parse(`[${body.replace(/,(\s*[\]}])/g, '$1').replace(/,\s*$/, '')}]`)
+  return parsed
 }
 
 export function writeRegion(config: string, overrides: Override[]): string {

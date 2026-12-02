@@ -8,7 +8,7 @@ import { chromium, type BrowserContext, type CDPSession, type Locator, type Page
 import { WebSocketServer, type RawData, type WebSocket } from 'ws'
 
 import type { ControlMode, HelperMessage, Modifier, SignUpForm, SignUpState, StudioMessage } from '../src/features/live-browser/protocol.ts'
-import { LIVE_BROWSER_PORT, MODIFIERS, toPagePoint } from '../src/features/live-browser/protocol.ts'
+import { isModifier, LIVE_BROWSER_PORT, MODIFIERS, toPagePoint } from '../src/features/live-browser/protocol.ts'
 
 /* Only Studio pages can connect. Without this check any web page could control the signed-in browser. */
 const STUDIO_ORIGINS = new Set([
@@ -20,14 +20,24 @@ const STUDIO_ORIGINS = new Set([
 
 const profile = fileURLToPath(new URL('../.chrome-profile', import.meta.url))
 
-const state = {
-  mode: 'script' as ControlMode,
+type HelperState = {
+  mode: ControlMode
+  step: string
+  page: Page | null
+  cdp: CDPSession | null
+  size: { width: number; height: number }
+  lastFrame: HelperMessage | null
+  waiters: (() => void)[]
+}
+
+const state: HelperState = {
+  mode: 'script',
   step: 'Abrir el navegador',
-  page: null as Page | null,
-  cdp: null as CDPSession | null,
+  page: null,
+  cdp: null,
   size: { width: 1280, height: 800 },
-  lastFrame: null as HelperMessage | null,
-  waiters: [] as (() => void)[],
+  lastFrame: null,
+  waiters: [],
 }
 
 const server = new WebSocketServer({
@@ -95,9 +105,9 @@ async function syncModifiers(page: Page, wanted: Modifier[]) {
 }
 
 async function press(page: Page, { action, key, modifiers }: Extract<StudioMessage, { type: 'key' }>) {
-  if ((MODIFIERS as readonly string[]).includes(key)) {
-    if (action === 'down') held.add(key as Modifier)
-    else held.delete(key as Modifier)
+  if (isModifier(key)) {
+    if (action === 'down') held.add(key)
+    else held.delete(key)
   } else {
     await syncModifiers(page, modifiers)
   }
@@ -256,7 +266,8 @@ server.on('connection', (socket: WebSocket) => {
   socket.send(JSON.stringify(signUpMessage()))
   socket.on('message', (raw) => {
     try {
-      enqueue(JSON.parse(decodeMessage(raw)) as StudioMessage)
+      const message: StudioMessage = JSON.parse(decodeMessage(raw))
+      enqueue(message)
     } catch {
       console.error('Bad message from the Studio.')
     }

@@ -62,7 +62,7 @@ const METODO: Array<[test: (href: string) => boolean, metodo: string]> = [
 export function useEventosContacto() {
   useEffect(() => {
     const clic = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('a[href]')
+      const a = e.target instanceof Element ? e.target.closest('a[href]') : null
       if (!a || a.hasAttribute('data-pedido')) return
       const href = a.getAttribute('href') ?? ''
       const m = METODO.find(([t]) => t(href))

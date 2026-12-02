@@ -24,7 +24,7 @@ export function Drawer({
   tituloId: string
   cerrarLabel: string
   antesDelTitulo?: ReactNode
-  className?: string
+  className?: string | undefined
   children: ReactNode
 }) {
   const { cajon: abiertoAhora, cerrar } = useCajon()

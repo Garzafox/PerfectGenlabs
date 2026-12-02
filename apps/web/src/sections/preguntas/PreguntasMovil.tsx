@@ -9,6 +9,8 @@ import { useOrden } from '#/state/orden'
 import ui from '#/components/ui.module.css'
 import s from './PreguntasMovil.module.css'
 
+const FLECHAS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
+
 const LISTA = PREGUNTAS.filter((q) => q.solo !== 'escritorio')
 
 /** The tablet range of PreguntasMovil.module.css, where every answer shows as a card. */
@@ -27,8 +29,8 @@ export function PreguntasMovil() {
     if (foco) botones.current[k]?.focus()
   }
   const tecla = (e: KeyboardEvent) => {
-    const d = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key]
-    const k = botones.current.indexOf(document.activeElement as HTMLButtonElement)
+    const d = FLECHAS[e.key]
+    const k = botones.current.findIndex((b) => b === document.activeElement)
     if (!d || k < 0) return
     e.preventDefault()
     elegir((k + d + LISTA.length) % LISTA.length, true)

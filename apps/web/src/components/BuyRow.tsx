@@ -10,7 +10,7 @@ import s from './BuyRow.module.css'
     price and buy button: both rendered here so no page can leave them out (the advertencia goes wherever the product is
     sold: Electrolitos, sodium, RLGSMP 7-III). Two siblings, so the caller's layout places each. `envio` adds the
     free-shipping rule after the price. */
-export function BuyRow({ p, envio = false, className }: { p: Producto; envio?: boolean; className?: string }) {
+export function BuyRow({ p, envio = false, className }: { p: Producto; envio?: boolean; className?: string | undefined }) {
   return (
     <>
       <div className={cx(s.buy, className)}>

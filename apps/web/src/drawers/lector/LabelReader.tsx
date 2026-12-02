@@ -12,6 +12,7 @@ import { crearVisor } from './visor'
 import s from './LabelReader.module.css'
 
 const VISTAS: Record<Vista, string> = { frente: 'Frente', tabla: 'Información nutrimental', instr: 'Instrucciones' }
+const ORDEN_VISTAS: readonly Vista[] = ['frente', 'tabla', 'instr']
 
 /** Still for a view: the turntable's front frame, or the frames that face the nutrition table / instructions. */
 const fija = (id: ProductoId, v: Vista, f: Formato) => (v === 'frente' ? imagenes.giro(id, 0, f, true) : imagenes.fija(id, v, f))
@@ -93,7 +94,7 @@ export function LabelReader({ id, abierto }: { id: ProductoId; abierto: boolean 
         </div>
       </div>
       <div className={s.views} role="group" aria-label="Panel de la etiqueta">
-        {(Object.keys(VISTAS) as Vista[]).map((k) => (
+        {ORDEN_VISTAS.map((k) => (
           <button type="button" key={k} aria-pressed={k === vista} onClick={() => visor.snap(k)}>
             {VISTAS[k]}
           </button>

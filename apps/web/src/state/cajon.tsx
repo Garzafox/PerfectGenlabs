@@ -31,7 +31,7 @@ export function CajonProvider({ children }: { children: ReactNode }) {
   cajonRef.current = cajon
 
   const abrir = useCallback((c: Cajon, desde?: HTMLElement | null) => {
-    if (!cajonRef.current) ultimoFoco.current = desde ?? (document.activeElement as HTMLElement | null)
+    if (!cajonRef.current) ultimoFoco.current = desde ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     setCajon(c)
   }, [])
   const abrirCarrito = useCallback((desde?: HTMLElement | null) => abrir('carrito', desde), [abrir])

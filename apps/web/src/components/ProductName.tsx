@@ -10,7 +10,7 @@ const ACENTOS: Partial<Record<ProductoId, { clase: string; letras: number[] }>> 
 }
 
 /** The product name in PGL Tina, as lettered on the tub. Size comes from the parent's className. */
-export function ProductName({ p, className, as: Tag = 'span' }: { p: Producto; className?: string; as?: 'span' | 'h3' }) {
+export function ProductName({ p, className, as: Tag = 'span' }: { p: Producto; className?: string | undefined; as?: 'span' | 'h3' }) {
   const texto = p.nombre.toUpperCase()
   const acento = ACENTOS[p.id]
   if (!acento) return <Tag className={cx(s.z, className)}>{texto}</Tag>
@@ -30,6 +30,6 @@ export function ProductName({ p, className, as: Tag = 'span' }: { p: Producto; c
 }
 
 /** The flavour in PGL Tina ("SIN SABOR", red "CITRUS PUNCH" …). */
-export function ProductFlavor({ p, className }: { p: Producto; className?: string }) {
+export function ProductFlavor({ p, className }: { p: Producto; className?: string | undefined }) {
   return <span className={cx(s.z, s.flavor, p.saborRojo && s.red, className)}>{p.sabor.toUpperCase()}</span>
 }

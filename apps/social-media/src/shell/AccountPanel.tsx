@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
 import type { Me } from '#/lib/me'
-import { changeLocale, signOut, type Locale } from '#/lib/session'
+import { changeLocale, signOut } from '#/lib/session'
 import { m } from '#/paraglide/messages'
-import { getLocale } from '#/paraglide/runtime'
+import { getLocale, isLocale } from '#/paraglide/runtime'
 import { Button } from '#/ui/Button'
 import { Chip } from '#/ui/Chip'
 import { Select } from '#/ui/Select'
@@ -33,8 +33,9 @@ export function AccountPanel({ user }: { user: Me }) {
         value={getLocale()}
         isDisabled={isBusy}
         onChange={(locale) => {
+          if (!isLocale(locale)) return
           setBusy(true)
-          void changeLocale(locale as Locale)
+          void changeLocale(locale)
         }}
       />
       <Button variant="secondary" isDisabled={isBusy} onPress={() => void signOut()}>

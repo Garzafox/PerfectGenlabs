@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import { cx } from '#/lib/cx'
 import { useAviso } from '#/state/aviso'
 import { useCajon } from '#/state/cajon'
@@ -31,7 +30,7 @@ export function Toast() {
     <div
       ref={el}
       className={cx(s.toast, aviso && s.on)}
-      style={bottom != null ? ({ '--tb': `${bottom}px` } as CSSProperties) : undefined}
+      style={bottom != null ? { '--tb': `${bottom}px` } : undefined}
       onMouseEnter={() => pausarAviso(true)}
       onMouseLeave={() => pausarAviso(false)}
       onFocus={() => pausarAviso(true)}

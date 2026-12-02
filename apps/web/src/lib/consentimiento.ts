@@ -143,11 +143,11 @@ function arrancar(a: Arranque, leer: typeof leerEleccion, permitir: typeof permi
       u.onload = function () {
         const umami = window.umami
         if (umami) for (const [n, d] of window.umamiCola || []) umami.track(n, d)
-        window.umamiCola = undefined
+        delete window.umamiCola
       }
       /* blocked or down: stop queueing */
       u.onerror = function () {
-        window.umamiCola = undefined
+        delete window.umamiCola
       }
       document.head.appendChild(u)
     }

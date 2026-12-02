@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { spawnSync } from 'node:child_process'
@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const scratchDir = join(root, 'apps/web/src/lintGuardScratch')
+
+const CAST_EXCEPTION_LIMIT = 5
 
 const VIOLATIONS: Record<string, string> = {
   'typescript(no-floating-promises)': 'async function task() {}\nexport function run() {\n  task()\n}\n',
@@ -17,6 +19,7 @@ const VIOLATIONS: Record<string, string> = {
   'typescript(only-throw-error)': "export function fail() {\n  throw 'text'\n}\n",
   'typescript(consistent-type-imports)': "import { ProductoId } from '#/data/productos'\nexport const id = (value: ProductoId) => value\n",
   'typescript(no-explicit-any)': 'export const anything: any = 1\n',
+  'typescript(consistent-type-assertions)': "export const size = ('text' as string).length\n",
   'typescript(no-non-null-assertion)': 'export const size = (text: string | undefined) => text!.length\n',
 }
 
@@ -29,7 +32,7 @@ function lintScratch(files: Record<string, string>) {
       cwd: root,
       encoding: 'utf8',
     })
-    const report = JSON.parse(run.stdout) as { diagnostics: Array<{ code: string; severity: string }> }
+    const report: { diagnostics: Array<{ code: string; severity: string }> } = JSON.parse(run.stdout)
     return { status: run.status, diagnostics: report.diagnostics }
   } finally {
     rmSync(scratchDir, { recursive: true, force: true })
@@ -47,6 +50,24 @@ describe('strict lint', () => {
     }
   })
 
+  it('allows as const and satisfies', () => {
+    const run = lintScratch({ clean: "export const kind = 'a' as const\nexport const size = { width: 1 } satisfies { width: number }\n" })
+    assert.equal(run.status, 0)
+    assert.deepEqual(run.diagnostics, [])
+  })
+
+  it('keeps the cast exception list from growing', () => {
+    const text = readFileSync(join(root, '.oxlintrc.json'), 'utf8')
+    const config: { overrides: Array<{ files: string[]; rules: Record<string, unknown> }> } = JSON.parse(
+      text.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[\]}])/g, '$1'),
+    )
+    const files = config.overrides
+      .filter((override) => override.rules['typescript/consistent-type-assertions'] === 'off')
+      .flatMap((override) => override.files)
+    assert.ok(files.length <= CAST_EXCEPTION_LIMIT, `${files.length} cast exceptions, the limit is ${CAST_EXCEPTION_LIMIT}`)
+    for (const file of files) assert.ok(existsSync(join(root, file)), `${file} does not exist`)
+  })
+
   it('passes a file without banned patterns', () => {
     const run = lintScratch({ clean: 'export const double = (value: number) => value * 2\n' })
     assert.equal(run.status, 0)
@@ -55,14 +76,14 @@ describe('strict lint', () => {
 
   it('keeps the strict TypeScript flags in tsconfig.base.json', () => {
     const text = readFileSync(join(root, 'tsconfig.base.json'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-    const { compilerOptions } = JSON.parse(text) as { compilerOptions: Record<string, unknown> }
-    for (const flag of ['strict', 'noUncheckedIndexedAccess', 'noImplicitReturns', 'noImplicitOverride']) {
+    const { compilerOptions }: { compilerOptions: Record<string, unknown> } = JSON.parse(text)
+    for (const flag of ['strict', 'noUncheckedIndexedAccess', 'noImplicitReturns', 'noImplicitOverride', 'exactOptionalPropertyTypes']) {
       assert.equal(compilerOptions[flag], true, `${flag} is not true`)
     }
   })
 
   it('runs the lint script with deny-warnings', () => {
-    const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> }
+    const { scripts }: { scripts: Record<string, string> } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
     assert.match(scripts.lint ?? '', /--deny-warnings/)
   })
 })

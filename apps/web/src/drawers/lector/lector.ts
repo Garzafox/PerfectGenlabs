@@ -32,7 +32,7 @@ import {
   Vector2,
   WebGLRenderer,
 } from 'three'
-import type { Material, MeshPhysicalMaterialParameters, Object3D } from 'three'
+import type { MeshPhysicalMaterialParameters, Object3D } from 'three'
 import type { ProductoId } from '#/data/productos'
 import { imagenes } from '#/data/productos'
 import { requerir } from '#/lib/requerir'
@@ -322,7 +322,7 @@ function soltarMallas(root: Object3D) {
   root.traverse((ob) => {
     if (!(ob instanceof Mesh)) return
     ob.geometry.dispose()
-    for (const m of [ob.material].flat() as Material[]) {
+    for (const m of Array.isArray(ob.material) ? ob.material : [ob.material]) {
       for (const v of Object.values(m)) if (v instanceof Texture) v.dispose()
       m.dispose()
     }
@@ -369,11 +369,12 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   pm.dispose()
   soltarMallas(studio)
   scene.add(new AmbientLight(0xffffff, 0.18))
-  for (const [p, k] of [
+  const luces: Array<[[number, number, number], number]> = [
     [[-7, 11, 13], 1.55],
     [[9, 4, 7], 0.45],
     [[2, 9, -14], 1.1],
-  ] as Array<[[number, number, number], number]>) {
+  ]
+  for (const [p, k] of luces) {
     const l = new DirectionalLight(0xffffff, k)
     l.position.set(...p)
     scene.add(l)
@@ -389,7 +390,10 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
   scene.add(group)
   group.add(new Mesh(bodyGeometry(), new MeshPhysicalMaterial(MAT.body)))
   group.add(new Mesh(lidGeometry(), new MeshPhysicalMaterial(MAT.lid)))
-  const label = new Mesh(labelGeometry(), new MeshBasicMaterial({ visible: false }) as MeshBasicMaterial | MeshPhysicalMaterial)
+  const label = new Mesh<ReturnType<typeof labelGeometry>, MeshBasicMaterial | MeshPhysicalMaterial>(
+    labelGeometry(),
+    new MeshBasicMaterial({ visible: false }),
+  )
   group.add(label)
   const patchGroup = new Group()
   group.add(patchGroup)
@@ -421,17 +425,29 @@ export function mount(stage: HTMLElement, host: HTMLElement, o: OpcionesLector):
     mesh: Mesh<CylinderGeometry, MeshPhysicalMaterial>
   }
   const dprMaxZ = Math.min(devicePixelRatio || 1, 3)
-  const C = {
+  interface EstadoLector {
+    hires: boolean
+    dprZ: number | null
+    lastUi: number
+    map: Texture | null
+    rim: Texture | null
+    texId: ProductoId | null
+    frames: number
+    live: boolean
+    paused: boolean
+    patches: Parche[] | null
+  }
+  const C: EstadoLector = {
     hires: false,
-    dprZ: null as number | null,
+    dprZ: null,
     lastUi: 0,
-    map: null as Texture | null,
-    rim: null as Texture | null,
-    texId: null as ProductoId | null,
+    map: null,
+    rim: null,
+    texId: null,
     frames: 0,
     live: false,
     paused: false,
-    patches: null as Parche[] | null,
+    patches: null,
   }
   const emit = () => o.onState?.({ id: cam.id, view: cam.view, zoomed: cam.zoomed, hires: !!C.patches, zoom: cam.zoom })
   const cam = crearCamara({ rm: !!o.rm, dprMax: dprMaxZ, alCambiar: emit })
