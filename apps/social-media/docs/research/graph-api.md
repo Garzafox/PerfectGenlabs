@@ -78,41 +78,41 @@ flowchart LR
 
 ## 3. Permissions, access and limits
 
-| Topic | Fact | Source |
-|---|---|---|
-| Login type | Unified login: host `graph.facebook.com`, needs a business portfolio, no Facebook Page needed. Meta recommends it for new apps. | S2 |
-| Publish permission | `instagram_basic`, `instagram_content_publish` | S1 |
-| Insights permission | `instagram_basic`, `instagram_manage_insights` (and `pages_read_engagement` in the Facebook Login description) | S3, S4 |
-| Extra permissions | `ads_management` and `ads_read` only if the app user has a Business Manager role on the Page | S1, S3 |
-| Token type | Business Integration System User (BISU) token. Default: never expires. Option `set_token_expires_in_60_days`: 60 days. | S1, S8 |
-| Token loss | The client business can remove the app under Connected apps. The token then stops working. | S8 |
-| Standard Access | Default. For apps that serve only accounts you own or manage. | S2 |
-| Advanced Access | Needed to serve accounts you do not manage. Needs App Review and Business Verification. | S2 |
-| Development mode | No App Review. Only people with a role on the app can use the permissions. | S7 |
-| Live mode | Each permission needs App Review. | S7 |
-| Publish limit | 100 API-published Posts in 24 hours (moving). A carousel counts as one. The same page also says 50. Read `GET /IG_ID/content_publishing_limit`. | S1 |
-| API call limit | Calls in 24 hours = 4800 x number of impressions. Rolling window. For each app and each app user. | S2 |
-| Carousel | Up to 20 items. Put `is_ai_generated` on the parent only. | S1 |
-| Image format | JPEG only. MPO and JPS are not supported. | S1 |
-| Media hosting | Public URL while Meta fetches it. Or a resumable upload to `rupload.facebook.com` (Facebook Login). | S1 |
-| Container life | A container expires after 24 hours if you do not publish it. | S1 |
-| Status polling | Once each minute, at most 5 minutes. | S1 |
-| Webhook for Posts | `story_insights` works with Unified login. No webhook gives publish status or Post metrics. | S5, S6 |
-| Post metric delay | Up to 48 hours. Missing data returns an empty list, not 0. | S3 |
-| Post metric retention | Up to 2 years. | S3 |
-| Story metrics | Available 24 hours only. Under 5 viewers: error 10. | S3 |
-| Channel metrics | `period=day`. `follower_count`, `online_followers`, `follows_and_unfollows` and `follower_demographics` need 100 followers. | S4 |
-| Channel time range | `since` and `until` are Unix times. Default: last 24 hours. The page gives no maximum. | S4 |
-| Video specs | Not on the content publishing page. Not verified. | S1 |
+| Topic                 | Fact                                                                                                                                            | Source |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Login type            | Unified login: host `graph.facebook.com`, needs a business portfolio, no Facebook Page needed. Meta recommends it for new apps.                 | S2     |
+| Publish permission    | `instagram_basic`, `instagram_content_publish`                                                                                                  | S1     |
+| Insights permission   | `instagram_basic`, `instagram_manage_insights` (and `pages_read_engagement` in the Facebook Login description)                                  | S3, S4 |
+| Extra permissions     | `ads_management` and `ads_read` only if the app user has a Business Manager role on the Page                                                    | S1, S3 |
+| Token type            | Business Integration System User (BISU) token. Default: never expires. Option `set_token_expires_in_60_days`: 60 days.                          | S1, S8 |
+| Token loss            | The client business can remove the app under Connected apps. The token then stops working.                                                      | S8     |
+| Standard Access       | Default. For apps that serve only accounts you own or manage.                                                                                   | S2     |
+| Advanced Access       | Needed to serve accounts you do not manage. Needs App Review and Business Verification.                                                         | S2     |
+| Development mode      | No App Review. Only people with a role on the app can use the permissions.                                                                      | S7     |
+| Live mode             | Each permission needs App Review.                                                                                                               | S7     |
+| Publish limit         | 100 API-published Posts in 24 hours (moving). A carousel counts as one. The same page also says 50. Read `GET /IG_ID/content_publishing_limit`. | S1     |
+| API call limit        | Calls in 24 hours = 4800 x number of impressions. Rolling window. For each app and each app user.                                               | S2     |
+| Carousel              | Up to 20 items. Put `is_ai_generated` on the parent only.                                                                                       | S1     |
+| Image format          | JPEG only. MPO and JPS are not supported.                                                                                                       | S1     |
+| Media hosting         | Public URL while Meta fetches it. Or a resumable upload to `rupload.facebook.com` (Facebook Login).                                             | S1     |
+| Container life        | A container expires after 24 hours if you do not publish it.                                                                                    | S1     |
+| Status polling        | Once each minute, at most 5 minutes.                                                                                                            | S1     |
+| Webhook for Posts     | `story_insights` works with Unified login. No webhook gives publish status or Post metrics.                                                     | S5, S6 |
+| Post metric delay     | Up to 48 hours. Missing data returns an empty list, not 0.                                                                                      | S3     |
+| Post metric retention | Up to 2 years.                                                                                                                                  | S3     |
+| Story metrics         | Available 24 hours only. Under 5 viewers: error 10.                                                                                             | S3     |
+| Channel metrics       | `period=day`. `follower_count`, `online_followers`, `follows_and_unfollows` and `follower_demographics` need 100 followers.                     | S4     |
+| Channel time range    | `since` and `until` are Unix times. Default: last 24 hours. The page gives no maximum.                                                          | S4     |
+| Video specs           | Not on the content publishing page. Not verified.                                                                                               | S1     |
 
 ## 4. Publish by format
 
-| Format | Container request | Notes |
-|---|---|---|
-| Image | `POST /IG_ID/media` with `image_url`, `caption`, `alt_text`, `is_ai_generated=true` | JPEG only. `alt_text` works for images only. |
-| Carousel | Child: `image_url`, `is_carousel_item=true`. Parent: `media_type=CAROUSEL`, `children=id1,id2`. | Up to 20 items. First item sets the crop (1:1 default). |
-| Reel | `media_type=REELS`, `video_url` | A published reel shows `media_type=VIDEO`. Use `media_product_type` to find reels. |
-| Story | `media_type=STORIES`, `image_url` or `video_url` | A published story shows `IMAGE` or `VIDEO`. |
+| Format   | Container request                                                                               | Notes                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Image    | `POST /IG_ID/media` with `image_url`, `caption`, `alt_text`, `is_ai_generated=true`             | JPEG only. `alt_text` works for images only.                                       |
+| Carousel | Child: `image_url`, `is_carousel_item=true`. Parent: `media_type=CAROUSEL`, `children=id1,id2`. | Up to 20 items. First item sets the crop (1:1 default).                            |
+| Reel     | `media_type=REELS`, `video_url`                                                                 | A published reel shows `media_type=VIDEO`. Use `media_product_type` to find reels. |
+| Story    | `media_type=STORIES`, `image_url` or `video_url`                                                | A published story shows `IMAGE` or `VIDEO`.                                        |
 
 All formats then use `GET /CONTAINER_ID?fields=status_code` and `POST /IG_ID/media_publish`.
 Status values: `IN_PROGRESS`, `FINISHED`, `ERROR`, `EXPIRED`, `PUBLISHED`. [S1]
@@ -122,16 +122,16 @@ The first slice needs only the image format ([#70](https://github.com/Garzafox/P
 
 Post metrics (`GET /MEDIA_ID/insights`): [S3]
 
-| Metric | Image or carousel | Reel | Story |
-|---|---|---|---|
-| `reach` | yes | yes | yes |
-| `saved` | yes | yes | no |
-| `shares` | yes | yes | yes |
-| `views` | yes | yes | yes |
-| `likes`, `comments` | yes | yes | no |
-| `follows` (new followers from the Post) | yes | no | yes |
-| `profile_visits`, `profile_activity` | yes | no | yes |
-| `ig_reels_avg_watch_time` | no | yes | no |
+| Metric                                  | Image or carousel | Reel | Story |
+| --------------------------------------- | ----------------- | ---- | ----- |
+| `reach`                                 | yes               | yes  | yes   |
+| `saved`                                 | yes               | yes  | no    |
+| `shares`                                | yes               | yes  | yes   |
+| `views`                                 | yes               | yes  | yes   |
+| `likes`, `comments`                     | yes               | yes  | no    |
+| `follows` (new followers from the Post) | yes               | no   | yes   |
+| `profile_visits`, `profile_activity`    | yes               | no   | yes   |
+| `ig_reels_avg_watch_time`               | no                | yes  | no    |
 
 - `impressions` is deprecated for media after 2 July 2024. Use `views`.
 - The response `period` is always `lifetime`.
@@ -164,19 +164,19 @@ The `views` row names the breakdown `follower_type` in one place and `follow_typ
 
 ## 8. Risks and recommendation
 
-| # | Risk | Effect | Mitigation |
-|---|---|---|---|
-| 1 | Publish limit is 50 or 100 in 24 hours (the page says both). | A busy Channel stops. | Plan with 50. Read `content_publishing_limit` before each publish. Do not retry blindly. |
-| 2 | Development mode may not allow Standard Access publish for tester accounts. Meta does not say it in one sentence. | The whole plan needs App Review. | Run the live test (section 9) before the build. |
-| 3 | Each Channel must join the business portfolio, and only people with a role can sign in. | Channel setup stays semi-manual. See [#72](https://github.com/Garzafox/PerfectGenlabs/issues/72). | Keep the guided steps. Move to Live mode with Advanced Access only if the portal serves accounts that the company does not own. |
-| 4 | A BISU token can stop working when the client business removes the app, or after 60 days when that option is on. | Publishing fails without notice. | Choose the never-expire configuration. Check the token with `GET /me` each day. Set the Channel state to `reconnect` on error code 190. |
-| 5 | Story metrics expire after 24 hours. Under 5 viewers there is no data. | Missing Story data. | Use the `story_insights` webhook, and a read at 20 hours as a fallback. |
-| 6 | Metrics lag up to 48 hours. | A fresh Post shows empty data. | Show "pending", not 0. Read again at 1, 24, 72 hours and 7 days. Keep each snapshot. |
-| 7 | Follower metrics need 100 followers. | New Channels have no daily follower data. | Count followers from the profile field `followers_count`. Not verified for Unified login. |
-| 8 | Meta needs a public image URL. | A private R2 bucket cannot serve Meta. | Use a signed R2 URL with a short life for each publish. |
-| 9 | The Graph API version changes. The docs use v27.0. | Metrics and fields change. | Pin the version in one adapter constant. Read the changelog each quarter. |
-| 10 | AI label. Meta added `is_ai_generated` on 2026-06-22. | Posts may carry no label. | Set `is_ai_generated=true` on each Persona Post. This matches the AI flag in [#67](https://github.com/Garzafox/PerfectGenlabs/issues/67). |
-| 11 | Account risk. A new account that posts only by API may look like a bot. | Instagram can limit the Channel. | Keep the human setup and a slow start. This risk is the same for the browser worker, and larger there. |
+| #   | Risk                                                                                                              | Effect                                                                                            | Mitigation                                                                                                                                |
+| --- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Publish limit is 50 or 100 in 24 hours (the page says both).                                                      | A busy Channel stops.                                                                             | Plan with 50. Read `content_publishing_limit` before each publish. Do not retry blindly.                                                  |
+| 2   | Development mode may not allow Standard Access publish for tester accounts. Meta does not say it in one sentence. | The whole plan needs App Review.                                                                  | Run the live test (section 9) before the build.                                                                                           |
+| 3   | Each Channel must join the business portfolio, and only people with a role can sign in.                           | Channel setup stays semi-manual. See [#72](https://github.com/Garzafox/PerfectGenlabs/issues/72). | Keep the guided steps. Move to Live mode with Advanced Access only if the portal serves accounts that the company does not own.           |
+| 4   | A BISU token can stop working when the client business removes the app, or after 60 days when that option is on.  | Publishing fails without notice.                                                                  | Choose the never-expire configuration. Check the token with `GET /me` each day. Set the Channel state to `reconnect` on error code 190.   |
+| 5   | Story metrics expire after 24 hours. Under 5 viewers there is no data.                                            | Missing Story data.                                                                               | Use the `story_insights` webhook, and a read at 20 hours as a fallback.                                                                   |
+| 6   | Metrics lag up to 48 hours.                                                                                       | A fresh Post shows empty data.                                                                    | Show "pending", not 0. Read again at 1, 24, 72 hours and 7 days. Keep each snapshot.                                                      |
+| 7   | Follower metrics need 100 followers.                                                                              | New Channels have no daily follower data.                                                         | Count followers from the profile field `followers_count`. Not verified for Unified login.                                                 |
+| 8   | Meta needs a public image URL.                                                                                    | A private R2 bucket cannot serve Meta.                                                            | Use a signed R2 URL with a short life for each publish.                                                                                   |
+| 9   | The Graph API version changes. The docs use v27.0.                                                                | Metrics and fields change.                                                                        | Pin the version in one adapter constant. Read the changelog each quarter.                                                                 |
+| 10  | AI label. Meta added `is_ai_generated` on 2026-06-22.                                                             | Posts may carry no label.                                                                         | Set `is_ai_generated=true` on each Persona Post. This matches the AI flag in [#67](https://github.com/Garzafox/PerfectGenlabs/issues/67). |
+| 11  | Account risk. A new account that posts only by API may look like a bot.                                           | Instagram can limit the Channel.                                                                  | Keep the human setup and a slow start. This risk is the same for the browser worker, and larger there.                                    |
 
 ### Recommendation for the portal design
 
@@ -238,15 +238,15 @@ Run the requests with sops (`sops exec-env apps/social-media/secrets.sops.env '.
 
 Questions that only a live call answers:
 
-| Question | Request |
-|---|---|
-| 50 or 100 Posts in 24 hours? | Step 2 |
-| Does a role user publish in Development mode without App Review? | Step 3 |
-| Do reel and story publish work with Unified login? | Step 4 |
-| Do carousel insights work on the parent ID? | Step 5 |
-| Which key does the `views` breakdown use? | Step 6 |
-| Does `followers_count` work under 100 followers? | Step 6 |
-| Does the token expire? | Step 7 |
+| Question                                                         | Request |
+| ---------------------------------------------------------------- | ------- |
+| 50 or 100 Posts in 24 hours?                                     | Step 2  |
+| Does a role user publish in Development mode without App Review? | Step 3  |
+| Do reel and story publish work with Unified login?               | Step 4  |
+| Do carousel insights work on the parent ID?                      | Step 5  |
+| Which key does the `views` breakdown use?                        | Step 6  |
+| Does `followers_count` work under 100 followers?                 | Step 6  |
+| Does the token expire?                                           | Step 7  |
 
 ## Existing repo code
 
