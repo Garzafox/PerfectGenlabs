@@ -15,10 +15,13 @@ export const latestInstagramCode = personasAction({
   role: 'admin',
   args: { personaId: v.id('personas') },
   handler: async (ctx, args): Promise<FoundCode | null> => {
+    ctx.event.enrich({ persona: { id: args.personaId } })
     const channel = await ctx.runQuery(internal.personas.channelSecrets.channelOf, { personaId: args.personaId })
     if (!channel) throw appError('INVALID', 'This Persona has no Channel.')
     try {
-      return findInstagramCode(await recentMailTo(config.mailApiKey, channel.mailAddress, MAILS_TO_READ))
+      const found = findInstagramCode(await recentMailTo(config.mailApiKey, channel.mailAddress, MAILS_TO_READ))
+      ctx.event.enrich({ channel: { id: channel.id }, instagram_code: { found: found !== null } })
+      return found
     } catch (error) {
       if (error instanceof MailError) throw appError('PROVIDER_FAILED', error.message)
       throw error

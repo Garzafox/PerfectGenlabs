@@ -52,6 +52,7 @@ export const create = personasMutation({
     const personaId = await ctx.db.insert('personas', { name, gender: args.gender, homeCity, origin, birthday, createdBy: ctx.user.id })
     const mailAddress = mailAddressFor(handle)
     const channelId = await ctx.db.insert('channels', { personaId, platform: 'instagram', handle, mailAddress, status: 'setup' })
+    ctx.event.enrich({ persona: { id: personaId }, channel: { id: channelId } })
     await ctx.scheduler.runAfter(0, internal.personas.channelSecrets.issuePassword, { channelId })
     return { personaId, channelId, handle, mailAddress }
   },
@@ -78,6 +79,7 @@ export const update = personasMutation({
     if (taken && taken.personaId !== args.personaId) {
       throw appError('ALREADY_DONE', `The handle @${handle} already belongs to a Channel.`)
     }
+    ctx.event.enrich({ persona: { id: args.personaId } })
     await ctx.db.patch('personas', args.personaId, { name, gender: args.gender, homeCity, origin, birthday })
     const mailAddress = mailAddressFor(handle)
     let channelId = channel?._id
@@ -104,6 +106,7 @@ export const update = personasMutation({
 export const remove = personasMutation({
   args: { personaId: v.id('personas') },
   handler: async (ctx, args) => {
+    ctx.event.enrich({ persona: { id: args.personaId } })
     const persona = await ctx.db.get('personas', args.personaId)
     if (!persona) {
       return null
@@ -152,6 +155,7 @@ export const list = personasQuery({
 export const markAccountCreated = personasMutation({
   args: { personaId: v.id('personas') },
   handler: async (ctx, args) => {
+    ctx.event.enrich({ persona: { id: args.personaId } })
     const channel = await ctx.db
       .query('channels')
       .withIndex('by_personaId', (q) => q.eq('personaId', args.personaId))
@@ -171,6 +175,7 @@ export const markAccountCreated = personasMutation({
 export const setSentHandle = personasMutation({
   args: { personaId: v.id('personas'), handle: v.string() },
   handler: async (ctx, args) => {
+    ctx.event.enrich({ persona: { id: args.personaId } })
     const handle = toHandle(args.handle)
     if (!isValidHandle(handle)) {
       throw appError('INVALID', `"${args.handle}" is not a valid Instagram handle.`)
