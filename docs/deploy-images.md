@@ -24,22 +24,24 @@ flowchart LR
   DP --> H[production health gate]
 ```
 
-| Item           | Value                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------- |
-| Image          | `ghcr.io/garzafox/perfect-genlabs-web:<40-character sha>`                                   |
-| Deploy         | Always by digest: `ghcr.io/garzafox/perfect-genlabs-web@sha256:<hex>`. A tag can move.      |
-| Build          | `.github/actions/web-image`. It skips the build when GHCR already has the tag (a re-run).   |
-| Deploy call    | `.github/actions/deploy-image`: Dokploy API `application.update`, then `application.deploy` |
-| Build argument | `GIT_SHA` only. `/healthz` reports it.                                                      |
+| Item           | Value                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| Image          | `ghcr.io/garzafox/perfect-genlabs-web:<40-character sha>`                                        |
+| Deploy         | Always by digest: `ghcr.io/garzafox/perfect-genlabs-web@sha256:<hex>`. A tag can move.           |
+| Build          | Steps in `promote-staging.yml`. They skip the build when GHCR already has the tag (a re-run).    |
+| Deploy call    | `.github/scripts/dokploy-deploy.sh`: Dokploy API `application.update`, then `application.deploy` |
+| Build argument | `GIT_SHA` only. `/healthz` reports it.                                                           |
 
 1. `promote-staging.yml` builds the image before the Convex deploy. A build that fails changes nothing.
 2. After the push to `staging`, it deploys the digest to the staging app.
 3. `release.yml` builds nothing. It finds the digest of the staging commit in GHCR and deploys that digest to production. If GHCR has no image for the commit, the release stops before anything changes.
 4. After the deploy, `release.yml` runs the health gate against production. A failure opens a `deploy-failure` issue.
 
+Before production changes, the release checks that staging serves the commit and that GHCR has its image. After the push, the gate can only report. The Swarm "Update Config" of owner step 5 keeps the old container when the new one fails its `HEALTHCHECK`. Xuntas uses the same order.
+
 ### The deploy call
 
-`.github/actions/deploy-image` follows the Xuntas action of the same name.
+`.github/scripts/dokploy-deploy.sh` follows the Xuntas action `deploy-image`. `scripts/dokploy-deploy.test.ts` tests it with a fake `curl`.
 
 1. It sends `application.update` with `applicationId` and `dockerImage` only. The GHCR pull login stays as the owner set it in Dokploy. No registry credential passes through the job.
 2. It sends `application.deploy` once. `update` is idempotent, so it retries. `deploy` is not, because a retry can queue a second deploy.
@@ -115,9 +117,10 @@ Do staging first.
 7. Click "Save".
 8. In the "Deploy Settings" card, turn "Autodeploy" off. A push to the branch must not deploy.
 9. Open the tab "Deployments". Make sure that rollbacks are off ("Configure Rollbacks"). GHCR already keeps each image.
-10. Click "Deploy". Wait until the deploy is "Done".
-11. Open `https://staging.perfect-genlabs.com/healthz` (or `https://perfect-genlabs.com/healthz`). Make sure that `sha` is the commit of the image.
-12. Add the variable `DOKPLOY_WEB_APP_ID` to the matching GitHub Environment (step 4 table).
+10. Open the tab "Advanced", then "Swarm Settings", then "Update Config". Set `Order: start-first`, `FailureAction: rollback`, `Monitor: 60s`, `Parallelism: 1`, `Delay: 10s`. Click "Save". The old container then serves until the new one passes its `HEALTHCHECK`, and a new container that fails rolls back. Xuntas uses the same values.
+11. Click "Deploy". Wait until the deploy is "Done".
+12. Open `https://staging.perfect-genlabs.com/healthz` (or `https://perfect-genlabs.com/healthz`). Make sure that `sha` is the commit of the image.
+13. Add the variable `DOKPLOY_WEB_APP_ID` to the matching GitHub Environment (step 4 table).
 
 ### 6. Check
 

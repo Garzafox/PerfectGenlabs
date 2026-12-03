@@ -6,20 +6,6 @@ const root = resolve(import.meta.dirname, '../../..')
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
 
 const workflowFiles = readdirSync(join(root, '.github/workflows')).filter((name) => name.endsWith('.yml'))
-const compositeActions = readdirSync(join(root, '.github/actions')).filter((name) =>
-  existsSync(join(root, '.github/actions', name, 'action.yml')),
-)
-const LOCAL_ACTION = /^\.\/\.github\/actions\/([\w-]+)$/
-
-const usesOf = (source: string) => [...source.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((m) => m[1] ?? '')
-
-function expectPinned(uses: readonly string[]) {
-  for (const ref of uses) {
-    const local = LOCAL_ACTION.exec(ref)?.[1]
-    if (local) expect(compositeActions).toContain(local)
-    else expect(ref).toMatch(/@[0-9a-f]{40}$/)
-  }
-}
 const ci = read('.github/workflows/ci.yml')
 const body = ci.slice(ci.search(/^jobs:$/m))
 
@@ -38,13 +24,9 @@ function jobIds(source: string): string[] {
 
 describe('workflow hardening', () => {
   it.each(workflowFiles)('%s pins every action to a full commit SHA', (file) => {
-    const uses = usesOf(read(`.github/workflows/${file}`))
+    const uses = [...read(`.github/workflows/${file}`).matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((m) => m[1] ?? '')
     expect(uses.length).toBeGreaterThan(0)
-    expectPinned(uses)
-  })
-
-  it.each(compositeActions)('the composite action %s pins every action to a full commit SHA', (name) => {
-    expectPinned(usesOf(read(`.github/actions/${name}/action.yml`)))
+    for (const ref of uses) expect(ref).toMatch(/@[0-9a-f]{40}$/)
   })
 
   it.each(workflowFiles)('%s limits the default token and bounds each job', (file) => {

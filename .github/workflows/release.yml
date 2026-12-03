@@ -1,7 +1,5 @@
 # Manual promotion of `staging` to `production`. This is the release button
 # (Actions → "Release staging to production" → Run workflow).
-#
-# It builds nothing. It deploys the web image that staging runs: docs/deploy-images.md (issue #146).
 
 name: Release staging to production
 
@@ -104,11 +102,11 @@ jobs:
 
       - name: Deploy the web image to Dokploy production
         if: vars.DOKPLOY_WEB_APP_ID != ''
-        uses: ./.github/actions/deploy-image
-        with:
-          api-key: ${{ secrets.DOKPLOY_API_KEY }}
-          app-id: ${{ vars.DOKPLOY_WEB_APP_ID }}
-          image: ghcr.io/garzafox/perfect-genlabs-web@${{ steps.web-image.outputs.digest }}
+        env:
+          API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          APP_ID: ${{ vars.DOKPLOY_WEB_APP_ID }}
+          IMAGE: ghcr.io/garzafox/perfect-genlabs-web@${{ steps.web-image.outputs.digest }}
+        run: bash .github/scripts/dokploy-deploy.sh
 
       - name: Dokploy still builds from git
         if: vars.DOKPLOY_WEB_APP_ID == ''
