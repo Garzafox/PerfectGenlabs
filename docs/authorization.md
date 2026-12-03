@@ -18,10 +18,12 @@ All signed-in users share the Persona data. A Persona has no owner check by desi
 1. Each public function uses a builder from `makeBuilders` in `apps/social-media/convex/shared/builders.ts`.
 2. The builder calls `requireUser` before the handler. `requireUser` reads the Better Auth session again on each call.
 3. Without a session, the call fails with `UNAUTHENTICATED`.
-4. With the `role` option, a user without that role gets `FORBIDDEN`.
-5. With the `flag` option (actions only), a kill switch that is off gives `DISABLED`.
-6. Internal builders do no check. A client cannot call an internal function.
-7. Only `shared/builders.ts` imports `_generated/server`. `scripts/wide-event-coverage.test.ts` and `pnpm boundaries` check this.
+4. A disabled user (`banned: true`) gets `UNAUTHENTICATED`.
+5. A user with a temporary password gets `PASSWORD_CHANGE_REQUIRED`. Only `users/me:get` (option `allowTemporaryPassword`) answers. See `docs/auth.md`.
+6. With the `role` option, a user without that role gets `FORBIDDEN`.
+7. With the `flag` option (actions only), a kill switch that is off gives `DISABLED`.
+8. Internal builders do no check. A client cannot call an internal function.
+9. Only `shared/builders.ts` imports `_generated/server`. `scripts/wide-event-coverage.test.ts` and `pnpm boundaries` check this.
 
 ## Public Convex functions
 
@@ -41,7 +43,7 @@ Add a row in the same pull request as a new public function.
 | `personas/personas:remove`                  | mutation | `signed-in`  | `none`                | Deletes one Persona and its Channels, with the encrypted password. | `personasMutation`                        |
 | `personas/personas:setSentHandle`           | mutation | `signed-in`  | `none`                | Changes the handle of one Channel.                                 | `personasMutation`                        |
 | `personas/personas:update`                  | mutation | `signed-in`  | `none`                | Changes one Persona and its Channel handle and mail address.       | `personasMutation`                        |
-| `users/me:get`                              | query    | `signed-in`  | `none`                | Reads the caller's own name, email, main role and language.        | `usersQuery`                              |
+| `users/me:get`                              | query    | `signed-in`  | `none`                | Reads the caller's own name, email, main role and language.        | `usersQuery({ allowTemporaryPassword })`  |
 
 ## Internal Convex functions
 
