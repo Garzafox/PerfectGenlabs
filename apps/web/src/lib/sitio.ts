@@ -38,6 +38,7 @@ export const migasProducto = (p: Producto): Miga[] => [
 const EN_SITEMAP = {
   '/': ['/'],
   '/$producto': PRODUCTOS.map((p) => rutaProducto(p.id)),
+  '/api/csp-report': [],
   '/aviso-privacidad': ['/aviso-privacidad'],
   '/healthz': [],
   '/robots.txt': [],
