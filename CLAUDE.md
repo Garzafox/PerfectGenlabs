@@ -78,7 +78,7 @@ Do not use `gh pr merge`. Do not use `--admin`. Do not enable auto-merge.
 
 This project uses the Convex **Professional (Pro)** plan. Do not ask the owner which plan is in use.
 Pro includes 250 GB-hours each month of Node action compute. Extra use costs $0.30 for each GB-hour (source: https://www.convex.dev/pricing).
-Convex bills Node action compute at the memory size set in `node.defaultMemoryMb`.
+Convex bills Node action compute at the memory size in `node.defaultMemoryMb`. The repo does not set this value, so the Convex default applies.
 
 ## CI/CD rule
 
