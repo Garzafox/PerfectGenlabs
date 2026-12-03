@@ -17,7 +17,12 @@ export class ConvexEnvError extends Error {
 }
 
 export function parseConvexEnv(source: Readonly<Record<string, string | undefined>>): ConvexEnv {
-  const present = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''))
+  const present = Object.fromEntries(
+    schema.keyof().options.flatMap((name) => {
+      const value = source[name]
+      return value === undefined || value === '' ? [] : [[name, value]]
+    }),
+  )
   const parsed = schema.safeParse(present)
   if (!parsed.success) {
     throw new ConvexEnvError(parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`))
