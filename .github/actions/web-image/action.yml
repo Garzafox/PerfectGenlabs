@@ -1,7 +1,3 @@
-# Builds the web image once for a commit and pushes it to GHCR (issue #146). The image has no value for an
-# environment, so staging and production run the same digest. When the tag already exists (a re-run), the action
-# reuses it and builds nothing. The image holds no secret: the build gets only GIT_SHA.
-
 name: Web image
 description: Build and push ghcr.io/garzafox/perfect-genlabs-web:<sha> if it is not in GHCR, and return its digest.
 

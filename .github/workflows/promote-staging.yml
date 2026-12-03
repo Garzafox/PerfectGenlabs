@@ -2,10 +2,7 @@
 #
 # Branch flow:  main  →  staging  →  production
 #
-# Order: the web image first, Convex second, the branch and the container last (issue #146, docs/deploy-images.md).
-# The job builds the web image once and pushes it to GHCR as perfect-genlabs-web:<sha>. release.yml promotes the
-# same digest to production. When the `staging` GitHub Environment has DOKPLOY_WEB_APP_ID, the job points the Dokploy
-# app at the digest and deploys it. Without it, Dokploy still builds the branch itself after the push.
+# Order and image pipeline: docs/deploy-images.md (issue #146).
 # It waits for CI (ci.yml) to pass on `main` instead of re-running the checks, and `workflow_run` fires on
 # failure too: that is why the job's `if` checks the conclusion.
 
@@ -52,7 +49,6 @@ jobs:
         id: head
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      # Before Convex and the branch: a build that fails changes nothing.
       - name: Build and push the web image
         id: web-image
         uses: ./.github/actions/web-image

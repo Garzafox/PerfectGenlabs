@@ -37,6 +37,16 @@ flowchart LR
 3. `release.yml` builds nothing. It finds the digest of the staging commit in GHCR and deploys that digest to production. If GHCR has no image for the commit, the release stops before anything changes.
 4. After the deploy, `release.yml` runs the health gate against production. A failure opens a `deploy-failure` issue.
 
+### The deploy call
+
+`.github/actions/deploy-image` follows the Xuntas action of the same name.
+
+1. It sends `application.update` with `applicationId` and `dockerImage` only. The GHCR pull login stays as the owner set it in Dokploy. No registry credential passes through the job.
+2. It sends `application.deploy` once. `update` is idempotent, so it retries. `deploy` is not, because a retry can queue a second deploy.
+3. It refuses a tag and any other repository. A tag can move. A digest names one image.
+4. The API key goes to `curl` in a header file with mode 600, not in the command line.
+5. The deploy is queued when the call returns. The health gate waits for the new container.
+
 ### One image for both environments
 
 The `web` image has no value for an environment. Vite writes no environment URL into the bundle, and the runtime reads only `ASSETS_ARCHIVE` and `PORT`. So the image that passed staging is the image that runs in production.

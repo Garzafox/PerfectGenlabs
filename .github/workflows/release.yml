@@ -1,10 +1,7 @@
 # Manual promotion of `staging` to `production`. This is the release button
 # (Actions → "Release staging to production" → Run workflow).
 #
-# It builds nothing. promote-staging.yml built the web image of the staging commit and pushed it to GHCR. This
-# workflow deploys the same digest to production (issue #146, docs/deploy-images.md). When the `production` GitHub
-# Environment has DOKPLOY_WEB_APP_ID, the workflow points the Dokploy app at the digest and deploys it. Without it,
-# Dokploy still builds the `production` branch itself after the push (the Dokploy GitHub App's webhook).
+# It builds nothing. It deploys the web image that staging runs: docs/deploy-images.md (issue #146).
 
 name: Release staging to production
 
@@ -63,7 +60,6 @@ jobs:
           TIMEOUT_SECONDS: 120
         run: EXPECTED_SHA="$(git rev-parse HEAD)" bash .github/scripts/health-gate.sh
 
-      # The digest that staging runs. A missing image stops the release before anything changes.
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io

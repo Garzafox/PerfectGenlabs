@@ -1,15 +1,3 @@
-# Points a Dokploy app at an image in GHCR and deploys it (issue #146). The pattern is the `deploy-image` action of
-# the Xuntas repository. Two calls to the Dokploy API, each with the `x-api-key` header:
-#
-#   1. POST application.update  {applicationId, dockerImage}
-#   2. POST application.deploy  {applicationId}
-#
-# The image is a digest reference, never a tag: a tag can move. The action refuses another repository.
-# application.update changes only the image. The GHCR pull login stays as the owner set it in Dokploy, so no
-# registry credential passes through this job. update is idempotent and retries. deploy is not, so it runs once.
-# The API key goes to curl through a header file (mode 600), not argv. The deploy is queued when the call returns:
-# the health gate waits for the new container.
-
 name: Deploy image to Dokploy
 description: Set the Docker image of a Dokploy app to a digest reference and deploy it.
 
