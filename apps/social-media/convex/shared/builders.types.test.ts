@@ -30,6 +30,12 @@ function channelFunctions(builders: ChannelBuilders) {
       await ctx.db.query('personas').collect()
     },
   })
+  builders.mutation({
+    // @ts-expect-error
+    flag: 'name-suggestions',
+    args: {},
+    handler: async () => null,
+  })
   builders.internalMutation({
     args: {},
     handler: async (ctx) => {

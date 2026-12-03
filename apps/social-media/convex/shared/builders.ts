@@ -36,7 +36,8 @@ export type CurrentUser = {
 }
 
 /* The options of a public builder. `role` permits only users that have this role. */
-export type AccessOptions = { role?: Role; flag?: FlagName }
+export type RoleOption = { role?: Role }
+export type AccessOptions = RoleOption & { flag?: FlagName }
 
 /* Reads the user from the Better Auth session. This read is fresh, so a changed role or a ban has an effect at once. */
 export async function requireUser(
@@ -96,14 +97,14 @@ export function makeBuilders<Tables extends TableName>() {
   return {
     query: customQuery(query, {
       args: {},
-      input: async (ctx, _args, options: AccessOptions) => ({
+      input: async (ctx, _args, options: RoleOption) => ({
         ctx: { db: readerOf(ctx.db), user: await requireUser(ctx, options) },
         args: {},
       }),
     }),
     mutation: customMutation(instrumentedMutation, {
       args: {},
-      input: async (ctx, _args, options: AccessOptions) => ({
+      input: async (ctx, _args, options: RoleOption) => ({
         ctx: { db: writerOf(ctx.db), user: await signedIn(ctx, options), event: eventOf(ctx) },
         args: {},
       }),
