@@ -6,9 +6,13 @@ import { AppShell } from '#/shell/AppShell'
 
 /* The signed-in layout. Its guard sends a signed-out user to /sign-in (issue #69). */
 export const Route = createFileRoute('/_app')({
-  beforeLoad: ({ context, location }) => {
+  beforeLoad: async ({ context, location }) => {
     if (!context.isAuthenticated) {
       throw redirect({ to: '/sign-in', search: { redirect: location.href } })
+    }
+    const me = await context.queryClient.ensureQueryData(meQuery)
+    if (me.mustChangePassword) {
+      throw redirect({ to: '/change-password' })
     }
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),

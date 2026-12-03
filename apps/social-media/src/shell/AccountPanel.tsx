@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import type { Me } from '#/lib/me'
@@ -38,6 +39,9 @@ export function AccountPanel({ user }: { user: Me }) {
           void changeLocale(locale)
         }}
       />
+      <Link to="/change-password" className={styles.link}>
+        {m.account_change_password()}
+      </Link>
       <Button variant="secondary" isDisabled={isBusy} onPress={() => void signOut()}>
         {m.account_sign_out()}
       </Button>

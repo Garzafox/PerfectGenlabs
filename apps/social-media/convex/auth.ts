@@ -7,6 +7,7 @@ import { admin } from 'better-auth/plugins/admin'
 import { components } from './_generated/api'
 import type { DataModel } from './_generated/dataModel'
 import authConfig from './auth.config'
+import { authHooks, RATE_LIMIT, sessionHooks } from './authPolicy'
 import authSchema from './betterAuth/schema'
 import { convexEnv } from './env'
 import { DEFAULT_LOCALE, isLocale } from './shared/locales'
@@ -41,8 +42,12 @@ export const createAuthOptions = (ctx: GenericCtx<DataModel>) => {
       additionalFields: {
         /* The language of the portal for this user (issue #69). The browser keeps a copy in a cookie. */
         locale: { type: 'string', required: false, defaultValue: DEFAULT_LOCALE, input: true, validator: { input: localeSchema } },
+        temporaryPasswordExpiresAt: { type: 'number', required: false, input: false },
       },
     },
+    rateLimit: RATE_LIMIT,
+    hooks: authHooks(ctx),
+    databaseHooks: { session: sessionHooks },
     plugins: [admin(), convex({ authConfig })],
   } satisfies BetterAuthOptions
 }

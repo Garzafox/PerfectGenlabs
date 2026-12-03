@@ -6,6 +6,7 @@ Each file lists one user flow, how to reach it and how to prove it. Read the fil
 | --- | --- | --- | --- |
 | Store and cart | `web` | `web-cart` | [store-cart.md](store-cart.md) |
 | Sign-in and users | `social-media` | `studio-sign-in` | [studio-sign-in.md](studio-sign-in.md) |
+| Password change and temporary passwords | `social-media` | `studio-password` | [docs/auth.md](../../../../docs/auth.md) |
 | Product label, ingredients, FAQ | `web` | none yet | [web-content.md](web-content.md) |
 | Personas and Instagram browser | `social-media` | none yet | [studio-personas.md](studio-personas.md) |
 

@@ -32,6 +32,7 @@ import type * as shared_roles from "../shared/roles.js";
 import type * as users_bootstrap from "../users/bootstrap.js";
 import type * as users_builders from "../users/builders.js";
 import type * as users_me from "../users/me.js";
+import type * as users_signInLimit from "../users/signInLimit.js";
 import type * as users_tables from "../users/tables.js";
 
 import type {
@@ -65,6 +66,7 @@ declare const fullApi: ApiFromModules<{
   "users/bootstrap": typeof users_bootstrap;
   "users/builders": typeof users_builders;
   "users/me": typeof users_me;
+  "users/signInLimit": typeof users_signInLimit;
   "users/tables": typeof users_tables;
 }>;
 

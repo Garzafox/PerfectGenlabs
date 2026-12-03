@@ -51,7 +51,6 @@
   "apps/social-media/src/features/users/password.ts": 3,
   "apps/social-media/src/features/users/users-api.ts": 2,
   "apps/social-media/src/lib/auth-client.ts": 1,
-  "apps/social-media/src/lib/auth-errors.ts": 1,
   "apps/social-media/src/lib/auth-server.ts": 1,
   "apps/social-media/src/lib/env.ts": 1,
   "apps/social-media/src/lib/me.ts": 1,
