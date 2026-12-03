@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { buildCsp, cspHeaders, generateNonce, originOf, parseCspReport, receiveCspReport, websocketOriginOf } from './csp'
+import { buildCsp, cspHeaders, generateNonce, originOf, parseCspReport, readCapped, receiveCspReport, websocketOriginOf } from './csp'
 import { SECURITY_HEADERS } from './headers'
 
 const input = { convexUrl: 'https://happy-otter-123.convex.cloud', convexSiteUrl: 'https://happy-otter-123.convex.site', nonce: 'abc==' }
@@ -123,5 +123,29 @@ describe('receiveCspReport', () => {
       JSON.stringify({ event: 'csp_violation', directive: 'img-src', blocked: 'https://x.test/a.png', page: '' }),
     )
     warn.mockRestore()
+  })
+})
+
+describe('readCapped', () => {
+  const chunked = (size: number) => {
+    const opciones = {
+      method: 'POST',
+      body: new ReadableStream({
+        start(controller) {
+          for (let sent = 0; sent < size; sent += 1024) controller.enqueue(new Uint8Array(1024).fill(120))
+          controller.close()
+        },
+      }),
+      duplex: 'half',
+    }
+    return new Request('http://localhost/api/csp-report', opciones)
+  }
+
+  it('reads a small chunked body with no content-length', async () => {
+    expect(await readCapped(chunked(2048), 16 * 1024)).toHaveLength(2048)
+  })
+
+  it('stops a chunked body that passes the limit', async () => {
+    expect(await readCapped(chunked(64 * 1024), 16 * 1024)).toBe('')
   })
 })

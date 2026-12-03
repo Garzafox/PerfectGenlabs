@@ -85,9 +85,25 @@ export function leerReporteCsp(texto: string): Violacion[] {
   })
 }
 
+export async function leerConTope(request: Request, tope: number): Promise<string> {
+  if (!request.body) return ''
+  const lector = request.body.getReader()
+  const decodificador = new TextDecoder()
+  let texto = ''
+  let tamano = 0
+  for (let leido = await lector.read(); !leido.done; leido = await lector.read()) {
+    tamano += leido.value.byteLength
+    if (tamano > tope) {
+      await lector.cancel()
+      return ''
+    }
+    texto += decodificador.decode(leido.value, { stream: true })
+  }
+  return texto + decodificador.decode()
+}
+
 export async function recibirReporteCsp(request: Request): Promise<Response> {
-  const largo = Number(request.headers.get('content-length') ?? 0)
-  const texto = largo > MAX_REPORTE ? '' : await request.text()
+  const texto = await leerConTope(request, MAX_REPORTE)
   for (const v of leerReporteCsp(texto)) console.warn(JSON.stringify({ evento: 'csp_violation', ...v }))
   return new Response(null, { status: 204 })
 }

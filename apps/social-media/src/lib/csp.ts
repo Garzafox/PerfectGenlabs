@@ -90,9 +90,25 @@ export function parseCspReport(text: string): CspViolation[] {
   })
 }
 
+export async function readCapped(request: Request, max: number): Promise<string> {
+  if (!request.body) return ''
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  let size = 0
+  for (let read = await reader.read(); !read.done; read = await reader.read()) {
+    size += read.value.byteLength
+    if (size > max) {
+      await reader.cancel()
+      return ''
+    }
+    text += decoder.decode(read.value, { stream: true })
+  }
+  return text + decoder.decode()
+}
+
 export async function receiveCspReport(request: Request): Promise<Response> {
-  const length = Number(request.headers.get('content-length') ?? 0)
-  const text = length > MAX_REPORT_BYTES ? '' : await request.text()
+  const text = await readCapped(request, MAX_REPORT_BYTES)
   for (const violation of parseCspReport(text)) console.warn(JSON.stringify({ event: 'csp_violation', ...violation }))
   return new Response(null, { status: 204 })
 }

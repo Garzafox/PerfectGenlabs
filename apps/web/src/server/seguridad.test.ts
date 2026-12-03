@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { CABECERAS_SEGURIDAD } from './cabeceras'
-import { cabecerasCsp, leerReporteCsp, nuevoNonce, politicaCsp, recibirReporteCsp } from './seguridad'
+import { cabecerasCsp, leerConTope, leerReporteCsp, nuevoNonce, politicaCsp, recibirReporteCsp } from './seguridad'
 
 const directiva = (csp: string, nombre: string) =>
   csp
@@ -106,5 +106,29 @@ describe('recibirReporteCsp', () => {
       JSON.stringify({ evento: 'csp_violation', directiva: 'img-src', bloqueado: 'https://x.test/a.png', pagina: '' }),
     )
     aviso.mockRestore()
+  })
+})
+
+describe('leerConTope', () => {
+  const porPartes = (tamano: number) => {
+    const opciones = {
+      method: 'POST',
+      body: new ReadableStream({
+        start(control) {
+          for (let enviado = 0; enviado < tamano; enviado += 1024) control.enqueue(new Uint8Array(1024).fill(120))
+          control.close()
+        },
+      }),
+      duplex: 'half',
+    }
+    return new Request('http://localhost/api/csp-report', opciones)
+  }
+
+  it('reads a small chunked body with no content-length', async () => {
+    expect(await leerConTope(porPartes(2048), 16 * 1024)).toHaveLength(2048)
+  })
+
+  it('stops a chunked body that passes the limit', async () => {
+    expect(await leerConTope(porPartes(64 * 1024), 16 * 1024)).toBe('')
   })
 })
