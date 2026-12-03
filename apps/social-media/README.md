@@ -80,8 +80,8 @@ Each context is a plain folder in `convex/` (issue [#66](https://github.com/Garz
 1. Better Auth has two roles: `admin` and `user` (shown as "Equipo"). Admins manage users on `/settings/users`.
 2. An admin makes each user with a temporary password and gives it to the person through a safe channel. The portal
    sends no email. An admin can also change a role, set a new temporary password, and disable or enable a user.
-3. The language is a setting on the user (`locale`). The browser keeps a copy in the `PARAGLIDE_LOCALE` cookie. After
-   sign-in, the saved language wins.
+3. The language is a setting on the user (`locale`). The browser keeps a copy in the `__Host-PARAGLIDE_LOCALE` cookie. It has `Secure`,
+   `SameSite=Lax` and no `Domain`. The dev server uses `PARAGLIDE_LOCALE`. After sign-in, the saved language wins.
 
 ## Deploy
 
