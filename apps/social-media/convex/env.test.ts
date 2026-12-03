@@ -16,7 +16,10 @@ describe('convex env', () => {
   })
 
   it('reads each variable by name, because the Convex runtime does not list the keys of process.env', () => {
-    const unlisted = new Proxy<Record<string, string | undefined>>({}, { get: (_target, name) => (name === 'SITE_URL' ? 'https://studio.example.com' : undefined) })
+    const unlisted = new Proxy<Record<string, string | undefined>>(
+      {},
+      { get: (_target, name) => (name === 'SITE_URL' ? 'https://studio.example.com' : undefined) },
+    )
     expect(Object.keys(unlisted)).toEqual([])
     expect(parseConvexEnv(unlisted).siteUrl).toBe('https://studio.example.com')
   })
