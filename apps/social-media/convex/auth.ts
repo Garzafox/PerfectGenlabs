@@ -46,7 +46,7 @@ export const createAuthOptions = (ctx: GenericCtx<DataModel>) => {
       },
     },
     rateLimit: RATE_LIMIT,
-    hooks: authHooks,
+    hooks: authHooks(ctx),
     databaseHooks: { session: sessionHooks },
     plugins: [admin(), convex({ authConfig })],
   } satisfies BetterAuthOptions

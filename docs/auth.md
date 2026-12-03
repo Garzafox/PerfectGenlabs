@@ -23,8 +23,11 @@ There are two limits. Both keep their counts in the `rateLimit` table of the Bet
 `authHooks.before` counts the sign-in attempts for each email, from all addresses. This limit stops a password guess on one account, also when the attacker uses many addresses.
 
 - 5 attempts in 60 s for each email. The 6th attempt gets HTTP 429 with the code `TOO_MANY_ATTEMPTS`.
+- A successful sign-in sets the count of that email to zero. So the limit counts failed attempts.
+- The internal mutation `users/signInLimit:consume` reads and writes the count in one Convex transaction. Parallel attempts cannot pass the limit.
 - The key is a SHA-256 hash of the email in lower case. The table does not keep the email.
-- An attacker can block the sign-in of one known email for one minute at a time. This is the cost of the limit.
+- Better Auth deletes the rows of the `rateLimit` table that are older than the longest window (60 s). So the table does not grow with each email.
+- An attacker can block the sign-in of one known email for one minute at a time. This is the cost of a limit for each account.
 
 ### Limit for each address
 

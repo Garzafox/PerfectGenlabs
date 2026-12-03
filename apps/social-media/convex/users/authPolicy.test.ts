@@ -2,10 +2,10 @@ import { convexTest } from 'convex-test'
 import { describe, expect, it } from 'vitest'
 
 import { api, components, internal } from '../_generated/api'
-import { ADDRESS_SIGN_IN_LIMIT, EMAIL_SIGN_IN_LIMIT } from '../authPolicy'
+import { ADDRESS_SIGN_IN_LIMIT } from '../authPolicy'
 import authSchema from '../betterAuth/schema'
 import schema from '../schema'
-import { commonPasswordListSize, isCommonPassword, TEMPORARY_PASSWORD_LIFETIME_MS } from '../shared/passwords'
+import { commonPasswordListSize, EMAIL_SIGN_IN_LIMIT, isCommonPassword, TEMPORARY_PASSWORD_LIFETIME_MS } from '../shared/passwords'
 import { authModules, modules } from '../test.setup'
 
 type Test = ReturnType<typeof convexTest>
@@ -253,6 +253,28 @@ describe('sign-in rate limit (ASVS V6.3.1)', () => {
     expect(emailRows).toHaveLength(2)
     expect(emailRows.some((row) => String(row.key).includes(admin.email))).toBe(false)
     expect(emailRows).toEqual(expect.arrayContaining([expect.objectContaining({ count: EMAIL_SIGN_IN_LIMIT.max })]))
+  })
+
+  it('starts the email count again after a successful sign-in', async () => {
+    const t = setup()
+    await t.mutation(internal.users.bootstrap.createFirstAdmin, admin)
+    for (let attempt = 0; attempt < EMAIL_SIGN_IN_LIMIT.max - 1; attempt++) {
+      expect((await signIn(t, { ...admin, password: 'wrong-password-x' })).status).toBe(401)
+    }
+    expect((await signIn(t, admin)).status).toBe(200)
+    for (let attempt = 0; attempt < EMAIL_SIGN_IN_LIMIT.max - 1; attempt++) {
+      expect((await signIn(t, { ...admin, password: 'wrong-password-x' })).status).toBe(401)
+    }
+    expect((await signIn(t, admin)).status).toBe(200)
+  })
+
+  it('counts parallel attempts for one email in one step each', async () => {
+    const t = setup()
+    await t.mutation(internal.users.bootstrap.createFirstAdmin, admin)
+    const attempts = Array.from({ length: EMAIL_SIGN_IN_LIMIT.max + 3 }, () => signIn(t, { ...admin, password: 'wrong-password-x' }))
+    const statuses = (await Promise.all(attempts)).map((result) => result.status)
+    expect(statuses.filter((status) => status === 401)).toHaveLength(EMAIL_SIGN_IN_LIMIT.max)
+    expect(statuses.filter((status) => status === 429)).toHaveLength(3)
   })
 
   it('allows 30 sign-in attempts a minute from one address, and does not block other addresses', async () => {

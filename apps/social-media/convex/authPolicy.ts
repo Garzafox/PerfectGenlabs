@@ -1,7 +1,17 @@
 import type { BetterAuthOptions } from 'better-auth'
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api'
 
-import { isCommonPassword, isTemporaryPasswordExpired, mustChangePassword, TEMPORARY_PASSWORD_LIFETIME_MS } from './shared/passwords'
+import { requireRunMutationCtx, type GenericCtx } from '@convex-dev/better-auth/utils'
+
+import { internal } from './_generated/api'
+import type { DataModel } from './_generated/dataModel'
+import {
+  emailSignInKey,
+  isCommonPassword,
+  isTemporaryPasswordExpired,
+  mustChangePassword,
+  TEMPORARY_PASSWORD_LIFETIME_MS,
+} from './shared/passwords'
 
 export const AUTH_ERRORS = {
   PASSWORD_TOO_COMMON: {
@@ -25,7 +35,6 @@ const NEW_PASSWORD_FIELD: Readonly<Record<string, string>> = {
   '/reset-password': 'newPassword',
 }
 
-export const EMAIL_SIGN_IN_LIMIT = { window: 60, max: 5 }
 export const ADDRESS_SIGN_IN_LIMIT = { window: 60, max: 30 }
 
 export const RATE_LIMIT = {
@@ -57,29 +66,6 @@ function newPasswordIn(path: string, body: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined
 }
 
-async function emailLimitKey(email: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email.trim().toLowerCase()))
-  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
-  return `email:${hex}|/sign-in/email`
-}
-
-async function consumeEmailSignIn(adapter: HookContext['context']['adapter'], email: string, now: number): Promise<boolean> {
-  const key = await emailLimitKey(email)
-  const where = [{ field: 'key', value: key }]
-  const row = await adapter.findOne<{ count: number; lastRequest: number }>({ model: 'rateLimit', where })
-  if (!row) {
-    await adapter.create({ model: 'rateLimit', data: { key, count: 1, lastRequest: now } })
-    return true
-  }
-  if (now - Number(row.lastRequest) >= EMAIL_SIGN_IN_LIMIT.window * 1000) {
-    await adapter.update({ model: 'rateLimit', where, update: { count: 1, lastRequest: now } })
-    return true
-  }
-  if (row.count >= EMAIL_SIGN_IN_LIMIT.max) return false
-  await adapter.update({ model: 'rateLimit', where, update: { count: row.count + 1, lastRequest: now } })
-  return true
-}
-
 function bodyEmail(body: unknown): string | undefined {
   if (typeof body !== 'object' || body === null) return undefined
   const email: unknown = Reflect.get(body, 'email')
@@ -100,11 +86,19 @@ function bodyUserId(body: unknown): string | undefined {
   return typeof id === 'string' ? id : undefined
 }
 
-async function limitEmailSignIn(ctx: HookContext): Promise<void> {
+async function limitEmailSignIn(ctx: HookContext, convexCtx: GenericCtx<DataModel>): Promise<void> {
   const email = ctx.path === '/sign-in/email' ? bodyEmail(ctx.body) : undefined
-  if (email !== undefined && !(await consumeEmailSignIn(ctx.context.adapter, email, Date.now()))) {
+  if (email === undefined) return
+  const key = await emailSignInKey(email)
+  if (!(await requireRunMutationCtx(convexCtx).runMutation(internal.users.signInLimit.consume, { key }))) {
     throw APIError.from('TOO_MANY_REQUESTS', AUTH_ERRORS.TOO_MANY_ATTEMPTS)
   }
+}
+
+async function clearEmailSignIn(ctx: HookContext, convexCtx: GenericCtx<DataModel>): Promise<void> {
+  const email = bodyEmail(ctx.body)
+  if (email === undefined) return
+  await requireRunMutationCtx(convexCtx).runMutation(internal.users.signInLimit.reset, { key: await emailSignInKey(email) })
 }
 
 function refuseCommonPassword(ctx: HookContext): void {
@@ -129,36 +123,38 @@ async function refuseAdminWithTemporaryPassword(ctx: HookContext): Promise<void>
   }
 }
 
-export const authHooks = {
-  before: createAuthMiddleware(async (ctx) => {
-    await limitEmailSignIn(ctx)
-    refuseCommonPassword(ctx)
-    if (ctx.path === '/change-password') return prepareChangePassword(ctx)
-    if (ctx.path.startsWith('/admin/')) await refuseAdminWithTemporaryPassword(ctx)
-    return undefined
-  }),
-  after: createAuthMiddleware(async (ctx) => {
-    const returned = ctx.context.returned
-    if (isAPIError(returned)) return
-    const { internalAdapter } = ctx.context
-    const expiresAt = Date.now() + TEMPORARY_PASSWORD_LIFETIME_MS
-    if (ctx.path === '/admin/create-user') {
-      const userId = returnedUserId(returned)
-      if (userId) await internalAdapter.updateUser(userId, { temporaryPasswordExpiresAt: expiresAt })
-    }
-    if (ctx.path === '/admin/set-user-password') {
-      const userId = bodyUserId(ctx.body)
-      if (userId) {
-        await internalAdapter.updateUser(userId, { temporaryPasswordExpiresAt: expiresAt })
-        await internalAdapter.deleteUserSessions(userId)
+export const authHooks = (convexCtx: GenericCtx<DataModel>) =>
+  ({
+    before: createAuthMiddleware(async (ctx) => {
+      await limitEmailSignIn(ctx, convexCtx)
+      refuseCommonPassword(ctx)
+      if (ctx.path === '/change-password') return prepareChangePassword(ctx)
+      if (ctx.path.startsWith('/admin/')) await refuseAdminWithTemporaryPassword(ctx)
+      return undefined
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      const returned = ctx.context.returned
+      if (isAPIError(returned)) return
+      if (ctx.path === '/sign-in/email') await clearEmailSignIn(ctx, convexCtx)
+      const { internalAdapter } = ctx.context
+      const expiresAt = Date.now() + TEMPORARY_PASSWORD_LIFETIME_MS
+      if (ctx.path === '/admin/create-user') {
+        const userId = returnedUserId(returned)
+        if (userId) await internalAdapter.updateUser(userId, { temporaryPasswordExpiresAt: expiresAt })
       }
-    }
-    if (ctx.path === '/change-password') {
-      const userId = returnedUserId(returned)
-      if (userId) await internalAdapter.updateUser(userId, { temporaryPasswordExpiresAt: null })
-    }
-  }),
-} satisfies BetterAuthOptions['hooks']
+      if (ctx.path === '/admin/set-user-password') {
+        const userId = bodyUserId(ctx.body)
+        if (userId) {
+          await internalAdapter.updateUser(userId, { temporaryPasswordExpiresAt: expiresAt })
+          await internalAdapter.deleteUserSessions(userId)
+        }
+      }
+      if (ctx.path === '/change-password') {
+        const userId = returnedUserId(returned)
+        if (userId) await internalAdapter.updateUser(userId, { temporaryPasswordExpiresAt: null })
+      }
+    }),
+  }) satisfies BetterAuthOptions['hooks']
 
 export const sessionHooks = {
   create: {
