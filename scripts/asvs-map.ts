@@ -75,3 +75,12 @@ export function idProblems(rows: Row[], expected: readonly string[]): string[] {
   }
   return problems
 }
+
+export function countLines(rows: Row[]): string[] {
+  const sections = [...new Set(rows.map((row) => row.section))]
+  return sections.flatMap((section) => {
+    const own = rows.filter((row) => row.section === section)
+    const counts = STATUSES.map((status) => `${status}: ${own.filter((row) => row.status === status).length}`)
+    return [`${section}: ${own.length} rows`, ...counts.map((line) => `  ${line}`)]
+  })
+}
