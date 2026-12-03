@@ -59,16 +59,16 @@ export async function requireUser(
   }
 }
 
-type Definition = { handler: (ctx: object, args: unknown) => unknown }
+type Definition = { handler: (ctx: object, ...args: unknown[]) => unknown }
 
-function instrument<B>(base: B, kind: Kind, visibility: Visibility): B {
-  const build = base as unknown as (definition: Definition) => unknown
+function instrument<B extends (definition: Definition) => unknown>(base: B, kind: Kind, visibility: Visibility): B {
   const instrumented = (definition: Definition) =>
-    build({
+    base({
       ...definition,
-      handler: (ctx: object, args: unknown) => runWithEvent({ kind, visibility, ctx, work: async () => definition.handler(ctx, args) }),
+      handler: (ctx: object, ...args: unknown[]) =>
+        runWithEvent({ kind, visibility, ctx, work: async () => definition.handler(ctx, ...args) }),
     })
-  return instrumented as unknown as B
+  return Object.assign(instrumented, base)
 }
 
 async function signedIn(ctx: GenericQueryCtx<DataModel> | GenericActionCtx<DataModel>, options: AccessOptions) {
@@ -90,21 +90,21 @@ const instrumentedInternalAction = instrument(internalAction, 'action', 'interna
    fails the typecheck. Public builders always need a signed-in user. Internal builders do no auth check. There is no
    builder for signed-out users. */
 export function makeBuilders<Tables extends TableName>() {
-  type Reader = ContextReader<DataModel, Tables>
-  type Writer = ContextWriter<DataModel, Tables>
+  const readerOf = (db: GenericDatabaseReader<DataModel>): ContextReader<DataModel, Tables> => ({ ...db })
+  const writerOf = (db: GenericDatabaseWriter<DataModel>): ContextWriter<DataModel, Tables> => db
 
   return {
     query: customQuery(query, {
       args: {},
       input: async (ctx, _args, options: AccessOptions) => ({
-        ctx: { db: ctx.db as unknown as Reader, user: await requireUser(ctx, options) },
+        ctx: { db: readerOf(ctx.db), user: await requireUser(ctx, options) },
         args: {},
       }),
     }),
     mutation: customMutation(instrumentedMutation, {
       args: {},
       input: async (ctx, _args, options: AccessOptions) => ({
-        ctx: { db: ctx.db as unknown as Writer, user: await signedIn(ctx, options), event: eventOf(ctx) },
+        ctx: { db: writerOf(ctx.db), user: await signedIn(ctx, options), event: eventOf(ctx) },
         args: {},
       }),
     }),
@@ -118,11 +118,11 @@ export function makeBuilders<Tables extends TableName>() {
     }),
     internalQuery: customQuery(internalQuery, {
       args: {},
-      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Reader }, args: {} }),
+      input: async (ctx) => ({ ctx: { db: readerOf(ctx.db) }, args: {} }),
     }),
     internalMutation: customMutation(instrumentedInternalMutation, {
       args: {},
-      input: async (ctx) => ({ ctx: { db: ctx.db as unknown as Writer, event: eventOf(ctx) }, args: {} }),
+      input: async (ctx) => ({ ctx: { db: writerOf(ctx.db), event: eventOf(ctx) }, args: {} }),
     }),
     internalAction: customAction(instrumentedInternalAction, {
       args: {},

@@ -2,7 +2,7 @@ import { defineSchema, defineTable, type DataModelFromSchemaDefinition } from 'c
 import { v } from 'convex/values'
 import { describe, expect, it } from 'vitest'
 
-import type { ContextReader, ContextWriter } from './builders'
+import type { ContextReader, ContextWriter, makeBuilders } from './builders'
 
 /* A data model with tables of two contexts. `pnpm typecheck` checks the @ts-expect-error lines (issue #66). */
 const schema = defineSchema({
@@ -19,8 +19,29 @@ async function personasCode(db: ContextReader<TwoContexts, 'channels'>, writer: 
   await writer.insert('posts', { caption: 'x' })
 }
 
+type ChannelBuilders = ReturnType<typeof makeBuilders<'channels'>>
+
+function channelFunctions(builders: ChannelBuilders) {
+  builders.query({
+    args: {},
+    handler: async (ctx) => {
+      await ctx.db.query('channels').collect()
+      // @ts-expect-error personas belongs to another context, so the channels db does not know it.
+      await ctx.db.query('personas').collect()
+    },
+  })
+  builders.internalMutation({
+    args: {},
+    handler: async (ctx) => {
+      // @ts-expect-error the db of a mutation knows only its own tables too.
+      await ctx.db.query('personas').collect()
+    },
+  })
+}
+
 describe('context builders', () => {
   it('give each context a db that knows only its own tables', () => {
     expect(personasCode).toBeTypeOf('function')
+    expect(channelFunctions).toBeTypeOf('function')
   })
 })

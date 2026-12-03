@@ -15,6 +15,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppBrowserRouteImport } from './routes/_app/browser'
 import { Route as AppPersonasRouteImport } from './routes/_app/personas'
+import { Route as ApiCspReportRouteImport } from './routes/api/csp-report'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -47,6 +48,11 @@ const AppPersonasRoute = AppPersonasRouteImport.update({
   path: '/personas',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiCspReportRoute = ApiCspReportRouteImport.update({
+  id: '/api/csp-report',
+  path: '/api/csp-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSettingsUsersRoute = AppSettingsUsersRouteImport.update({
   id: '/settings/users',
   path: '/settings/users',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/browser': typeof AppBrowserRoute
   '/personas': typeof AppPersonasRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/browser': typeof AppBrowserRoute
   '/personas': typeof AppPersonasRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/': typeof AppIndexRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/_app/browser': typeof AppBrowserRoute
   '/_app/personas': typeof AppPersonasRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/_app/': typeof AppIndexRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/browser'
     | '/personas'
+    | '/api/csp-report'
     | '/settings/users'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/browser'
     | '/personas'
+    | '/api/csp-report'
     | '/'
     | '/settings/users'
     | '/api/auth/$'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/_app/browser'
     | '/_app/personas'
+    | '/api/csp-report'
     | '/_app/'
     | '/_app/settings/users'
     | '/api/auth/$'
@@ -122,6 +134,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   HealthzRoute: typeof HealthzRoute
   SignInRoute: typeof SignInRoute
+  ApiCspReportRoute: typeof ApiCspReportRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -169,6 +182,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPersonasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/csp-report': {
+      id: '/api/csp-report'
+      path: '/api/csp-report'
+      fullPath: '/api/csp-report'
+      preLoaderRoute: typeof ApiCspReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/settings/users': {
       id: '/_app/settings/users'
       path: '/settings/users'
@@ -206,6 +226,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   HealthzRoute: HealthzRoute,
   SignInRoute: SignInRoute,
+  ApiCspReportRoute: ApiCspReportRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
@@ -213,10 +234,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

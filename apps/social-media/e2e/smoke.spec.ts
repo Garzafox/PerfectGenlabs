@@ -35,3 +35,30 @@ test('a signed-out visitor to the home page is sent to sign-in', async ({ page }
   await expect(page).toHaveURL(/\/sign-in/)
   await expect(page.locator('input[type="password"]')).toBeVisible()
 })
+
+test('every response carries the security headers, and pages a report-only CSP with their nonce', async ({ request }) => {
+  for (const path of ['/sign-in', '/healthz', '/fonts/sofia-sans-latin.woff2']) {
+    const headers = (await request.get(path)).headers()
+    expect(headers['strict-transport-security'], path).toBe('max-age=31536000')
+    expect(headers['x-content-type-options'], path).toBe('nosniff')
+    expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin')
+    expect(headers['permissions-policy'], path).toContain('camera=()')
+    expect(headers['content-security-policy'], path).toBe("frame-ancestors 'none'")
+  }
+  const page = await request.get('/sign-in')
+  const policy = page.headers()['content-security-policy-report-only'] ?? ''
+  const nonce = /'nonce-([^']+)'/.exec(policy)?.[1]
+  expect(nonce).toBeTruthy()
+  const scripts = [...(await page.text()).matchAll(/<script\b[^>]*>/g)].map((match) => match[0])
+  expect(scripts.length).toBeGreaterThan(0)
+  for (const script of scripts) expect(script).toContain(`nonce="${nonce}"`)
+  expect(page.headers()['content-type']).toBe('text/html; charset=utf-8')
+})
+
+test('the CSP report endpoint takes a report', async ({ request }) => {
+  const response = await request.post('/api/csp-report', {
+    headers: { 'content-type': 'application/csp-report' },
+    data: { 'csp-report': { 'effective-directive': 'img-src', 'blocked-uri': 'https://example.org/x.png' } },
+  })
+  expect(response.status()).toBe(204)
+})

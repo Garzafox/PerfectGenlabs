@@ -69,12 +69,6 @@
       }
     },
     {
-      "files": ["apps/social-media/convex/shared/builders.ts"],
-      "rules": {
-        "typescript/consistent-type-assertions": "off"
-      }
-    },
-    {
       "files": ["**/*.tsx"],
       "rules": {
         "max-lines-per-function": [

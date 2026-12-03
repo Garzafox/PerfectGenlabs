@@ -16,6 +16,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TiendaIndexRouteImport } from './routes/_tienda/index'
 import { Route as TiendaProductoRouteImport } from './routes/_tienda/$producto'
+import { Route as ApiCspReportRouteImport } from './routes/api/csp-report'
 
 const TiendaRoute = TiendaRouteImport.update({
   id: '/_tienda',
@@ -51,6 +52,11 @@ const TiendaProductoRoute = TiendaProductoRouteImport.update({
   path: '/$producto',
   getParentRoute: () => TiendaRoute,
 } as any)
+const ApiCspReportRoute = ApiCspReportRouteImport.update({
+  id: '/api/csp-report',
+  path: '/api/csp-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof TiendaIndexRoute
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$producto': typeof TiendaProductoRoute
+  '/api/csp-report': typeof ApiCspReportRoute
 }
 export interface FileRoutesByTo {
   '/aviso-privacidad': typeof AvisoPrivacidadRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$producto': typeof TiendaProductoRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/': typeof TiendaIndexRoute
 }
 export interface FileRoutesById {
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_tienda/$producto': typeof TiendaProductoRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/_tienda/': typeof TiendaIndexRoute
 }
 export interface FileRouteTypes {
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/$producto'
+    | '/api/csp-report'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/aviso-privacidad'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/$producto'
+    | '/api/csp-report'
     | '/'
   id:
     | '__root__'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_tienda/$producto'
+    | '/api/csp-report'
     | '/_tienda/'
   fileRoutesById: FileRoutesById
 }
@@ -112,6 +124,7 @@ export interface RootRouteChildren {
   HealthzRoute: typeof HealthzRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiCspReportRoute: typeof ApiCspReportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TiendaProductoRouteImport
       parentRoute: typeof TiendaRoute
     }
+    '/api/csp-report': {
+      id: '/api/csp-report'
+      path: '/api/csp-report'
+      fullPath: '/api/csp-report'
+      preLoaderRoute: typeof ApiCspReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -187,16 +207,18 @@ const rootRouteChildren: RootRouteChildren = {
   HealthzRoute: HealthzRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiCspReportRoute: ApiCspReportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

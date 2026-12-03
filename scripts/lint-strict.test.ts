@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const scratchDir = join(root, 'apps/web/src/lintGuardScratch')
 
-const CAST_EXCEPTION_LIMIT = 2
+const CAST_EXCEPTION_LIMIT = 0
 
 const VIOLATIONS: Record<string, string> = {
   'typescript(no-floating-promises)': 'async function task() {}\nexport function run() {\n  task()\n}\n',
