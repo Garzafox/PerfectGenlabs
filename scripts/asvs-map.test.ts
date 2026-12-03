@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { evidencePaths, idProblems, parseRows, rowProblems } from './asvs-map.ts'
+import { countLines, evidencePaths, idProblems, parseRows, rowProblems } from './asvs-map.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const map = readFileSync(join(root, 'docs/asvs.md'), 'utf8')
@@ -114,6 +114,20 @@ describe('docs/asvs.md', () => {
   it('states that it is a checklist, not a certification and not legal advice', () => {
     assert.match(map, /not a certification/)
     assert.match(map, /not legal advice/)
+  })
+})
+
+describe('the counts', () => {
+  it('derives the counts from the rows, not from the doc', () => {
+    assert.doesNotMatch(map, /^\| `(met|gap|not applicable)` +\|/m)
+    assert.match(map, /pnpm asvs:counts/)
+  })
+
+  it('counts the rows of each status in each section', () => {
+    const lines = countLines(
+      parseRows(`${row('V0.0.1 | Canary. | A control. | `docs/asvs.md` | met |  ')}${row('V0.0.2 | Canary. | None | None | gap | #1 ')}`),
+    )
+    assert.deepEqual(lines, ['Level 1: 2 rows', '  met: 1', '  gap: 1', '  not applicable: 0'])
   })
 })
 

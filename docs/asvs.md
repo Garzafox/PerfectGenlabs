@@ -29,6 +29,7 @@ Stripe checkout (#36) is not built. Add its rows when the checkout adds an endpo
 5. A `not applicable` row has a reason in the last column.
 6. The test fails when a row has no control and no `not applicable` reason.
 7. "Library default" in `Evidence` means that Better Auth or Convex does the check and this repo has no test of its own.
+8. This file has no count of rows for each status. Run `pnpm asvs:counts` to get the counts from the rows.
 
 ## When to update this file
 
