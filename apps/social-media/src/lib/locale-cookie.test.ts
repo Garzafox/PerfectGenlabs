@@ -1,3 +1,8 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { compile } from '@inlang/paraglide-js'
 import { describe, expect, it } from 'vitest'
 
 import { localeCookieOptions } from './locale-cookie'
@@ -18,5 +23,24 @@ describe('localeCookieOptions', () => {
 
   it('never sets a Domain, which the __Host- prefix forbids', () => {
     expect(localeCookieOptions('build')).not.toHaveProperty('cookieDomain')
+  })
+})
+
+describe('the compiled Paraglide runtime', () => {
+  it('has the build cookie options', async () => {
+    const outdir = mkdtempSync(join(tmpdir(), 'paraglide-cookie-'))
+    try {
+      await compile({
+        project: join(import.meta.dirname, '../../project.inlang'),
+        outdir,
+        ...localeCookieOptions('build'),
+      })
+      const runtime = readFileSync(join(outdir, 'runtime.js'), 'utf8')
+      expect(runtime).toContain('export const cookieName = "__Host-PARAGLIDE_LOCALE";')
+      expect(runtime).toMatch(/export const cookieSecure = [^\n]*\(true\);/)
+      expect(runtime).toMatch(/export const cookieSameSite =\s*[^\n]*"lax"/)
+    } finally {
+      rmSync(outdir, { recursive: true, force: true })
+    }
   })
 })
