@@ -14,6 +14,7 @@ import { authComponent } from '../auth'
 import { appError } from './errors'
 import { requireFlagOn, type FlagName } from './flags'
 import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
+import { mustChangePassword } from './passwords'
 import { hasRole, mainRole, type Role } from './roles'
 import { eventOf, runWithEvent, type Kind, type Visibility } from './wideEvent'
 
@@ -33,10 +34,11 @@ export type CurrentUser = {
   email: string
   role: Role
   locale: Locale
+  mustChangePassword: boolean
 }
 
 /* The options of a public builder. `role` permits only users that have this role. */
-export type RoleOption = { role?: Role }
+export type RoleOption = { role?: Role; allowTemporaryPassword?: boolean }
 export type AccessOptions = RoleOption & { flag?: FlagName }
 
 /* Reads the user from the Better Auth session. This read is fresh, so a changed role or a ban has an effect at once. */
@@ -48,6 +50,13 @@ export async function requireUser(
   if (!authUser) {
     throw appError('UNAUTHENTICATED', 'Sign in first.')
   }
+  if (authUser.banned === true) {
+    throw appError('UNAUTHENTICATED', 'This user is disabled.')
+  }
+  const temporaryPassword = mustChangePassword(authUser.temporaryPasswordExpiresAt)
+  if (temporaryPassword && !options.allowTemporaryPassword) {
+    throw appError('PASSWORD_CHANGE_REQUIRED', 'Change the temporary password first.')
+  }
   if (options.role && !hasRole(authUser.role, options.role)) {
     throw appError('FORBIDDEN', `This function needs the role "${options.role}".`)
   }
@@ -57,6 +66,7 @@ export async function requireUser(
     email: authUser.email,
     role: mainRole(authUser.role),
     locale: isLocale(authUser.locale) ? authUser.locale : DEFAULT_LOCALE,
+    mustChangePassword: temporaryPassword,
   }
 }
 

@@ -16,6 +16,9 @@ export const createFirstAdmin = usersInternalMutation({
       throw appError('ALREADY_DONE', 'A user exists. An admin adds the other users on /settings/users.')
     }
     const { user } = await authApi(ctx).createUser({ body: { ...args, role: 'admin' } })
+    await ctx.runMutation(components.betterAuth.adapter.updateOne, {
+      input: { model: 'user', where: [{ field: '_id', value: user.id }], update: { temporaryPasswordExpiresAt: null } },
+    })
     return { id: user.id, email: user.email }
   },
 })
