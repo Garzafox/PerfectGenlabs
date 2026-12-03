@@ -5,19 +5,10 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
 
+import { SECURITY_HEADERS } from './src/lib/headers'
 import { resolveReleaseSha } from './src/lib/release-sha'
 
-/* Security headers on every response. The portal is internal, so no page can be framed by another site. */
-const security = {
-  headers: {
-    'strict-transport-security': 'max-age=31536000',
-    'x-content-type-options': 'nosniff',
-    'referrer-policy': 'strict-origin-when-cross-origin',
-    'content-security-policy': "frame-ancestors 'none'",
-    'x-frame-options': 'DENY',
-    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-  },
-}
+const security = { headers: SECURITY_HEADERS }
 
 /* Fonts and patterns keep their names across deploys, so they get one month and not the immutable cache of /assets/. */
 const oneMonth = { headers: { 'cache-control': 'public, max-age=2592000, stale-while-revalidate=86400' } }
