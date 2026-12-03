@@ -139,3 +139,21 @@ describe('uptime-alert.sh', () => {
     assert.doesNotMatch(readFileSync(gh.log, 'utf8'), /issue (create|close|comment)/)
   })
 })
+
+describe('uptime-run.sh', () => {
+  it('checks the next site when the alert of a site fails', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'failing-gh-'))
+    writeFileSync(join(dir, 'gh'), '#!/usr/bin/env bash\nexit 1\n')
+    chmodSync(join(dir, 'gh'), 0o755)
+    const down = await listen((_request, response) => {
+      response.writeHead(502).end()
+    })
+    const up = await listen((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, sha: SHA }))
+    })
+    const result = await run('uptime-run.sh', { SITES: `first|${down}\nsecond|${up}`, RUN_URL: 'https://run.test', FAKE_BIN: dir })
+    assert.equal(result.code, 1, result.output)
+    assert.match(result.output, /The alert for first failed/)
+    assert.match(result.output, /second \(http:\/\/127\.0\.0\.1:\d+\): up/)
+  })
+})
