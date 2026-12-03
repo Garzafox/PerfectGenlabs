@@ -1,0 +1,45 @@
+# Uptime check for the web app, outside the VPS (issue #147).
+#
+# Every 10 minutes it requests /healthz on production and staging. A build without /healthz falls back to /.
+# A site that fails 3 tries gets an issue with the label `uptime`, assigned to the owner. The next good check closes it.
+# GitHub can start a scheduled run some minutes late. See docs/uptime.md.
+
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # One job for all sites: GitHub bills each job as at least one minute, so a matrix would double the cost.
+  check:
+    name: Check the sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Check each site and open or close its issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ALERT_ASSIGNEE: gggfox
+          NTFY_TOPIC_URL: ${{ secrets.NTFY_TOPIC_URL }}
+          SITES: |
+            production web|https://perfect-genlabs.com
+            staging web|https://staging.perfect-genlabs.com
+        run: bash .github/scripts/uptime-run.sh
