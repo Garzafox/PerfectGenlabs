@@ -48,7 +48,8 @@ describe('workflow hardening', () => {
     expect(jobBlock('coverage')).toMatch(/app: \[web, social-media\]/)
     expect(jobBlock('secret-scan')).toContain('.gitleaks.toml')
     expect(jobBlock('code-scan')).toMatch(/image: \S+@sha256:[0-9a-f]{64}/)
-    expect(jobBlock('audit')).toContain('pnpm audit --audit-level=high')
+    expect(jobBlock('audit')).toContain('pnpm audit:gate')
+    expect(jobBlock('audit')).not.toContain('continue-on-error')
   })
 })
 
