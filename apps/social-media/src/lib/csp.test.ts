@@ -106,6 +106,11 @@ describe('parseCspReport', () => {
     expect(parseCspReport(text)).toEqual([{ directive: 'connect-src', blocked: 'wss://x.test', page: 'https://studio.test/' }])
   })
 
+  it('reads at most ten items of one batch', () => {
+    const item = { body: { effectiveDirective: 'img-src', blockedURL: 'https://x.test/a.png' } }
+    expect(parseCspReport(JSON.stringify(Array.from({ length: 50 }, () => item)))).toHaveLength(10)
+  })
+
   it('ignores bad JSON, other shapes and large bodies', () => {
     expect(parseCspReport('nope')).toEqual([])
     expect(parseCspReport('[1, null, {"x": 1}]')).toEqual([])

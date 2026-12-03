@@ -89,6 +89,11 @@ describe('leerReporteCsp', () => {
     expect(leerReporteCsp(texto)).toEqual([{ directiva: 'script-src-elem', bloqueado: 'inline', pagina: 'https://perfect-genlabs.com/' }])
   })
 
+  it('reads at most ten items of one batch', () => {
+    const item = { body: { effectiveDirective: 'img-src', blockedURL: 'https://x.test/a.png' } }
+    expect(leerReporteCsp(JSON.stringify(Array.from({ length: 50 }, () => item)))).toHaveLength(10)
+  })
+
   it('ignores bad JSON, other shapes and large bodies', () => {
     expect(leerReporteCsp('nope')).toEqual([])
     expect(leerReporteCsp('[1, null, {"x": 1}]')).toEqual([])

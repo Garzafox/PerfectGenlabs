@@ -1,6 +1,7 @@
 export const CSP_REPORT_PATH = '/api/csp-report'
 const REPORT_GROUP = 'csp'
 const MAX_REPORT_BYTES = 16 * 1024
+const MAX_REPORT_ITEMS = 10
 
 export type CspInput = Readonly<{ convexUrl: string; convexSiteUrl: string; nonce: string }>
 
@@ -83,7 +84,7 @@ export function parseCspReport(text: string): CspViolation[] {
   } catch {
     return []
   }
-  return (Array.isArray(data) ? data : [data]).flatMap((item: unknown) => {
+  return (Array.isArray(data) ? data : [data]).slice(0, MAX_REPORT_ITEMS).flatMap((item: unknown) => {
     if (!isRecord(item)) return []
     const body = item['csp-report'] ?? item['body']
     return isRecord(body) ? [toViolation(body)] : []

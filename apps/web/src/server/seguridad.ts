@@ -45,6 +45,7 @@ export function nuevoNonce(): string {
 }
 
 const MAX_REPORTE = 16 * 1024
+const MAX_VIOLACIONES = 10
 
 export type Violacion = Readonly<{ directiva: string; bloqueado: string; pagina: string }>
 
@@ -78,7 +79,7 @@ export function leerReporteCsp(texto: string): Violacion[] {
   } catch {
     return []
   }
-  return (Array.isArray(datos) ? datos : [datos]).flatMap((item: unknown) => {
+  return (Array.isArray(datos) ? datos : [datos]).slice(0, MAX_VIOLACIONES).flatMap((item: unknown) => {
     if (!esRegistro(item)) return []
     const cuerpo = item['csp-report'] ?? item['body']
     return esRegistro(cuerpo) ? [violacion(cuerpo)] : []
