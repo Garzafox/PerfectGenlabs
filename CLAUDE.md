@@ -74,6 +74,12 @@ Fix each finding, or reply with the reason you do not fix it. Do not report the 
 Agents do not merge pull requests in this repo. The owner merges.
 Do not use `gh pr merge`. Do not use `--admin`. Do not enable auto-merge.
 
+## Convex plan
+
+This project uses the Convex **Professional (Pro)** plan. Do not ask the owner which plan is in use.
+Pro includes 250 GB-hours each month of Node action compute. Extra use costs $0.30 for each GB-hour (source: https://www.convex.dev/pricing).
+Convex bills Node action compute at the memory size in `node.defaultMemoryMb`. The repo does not set this value, so the Convex default applies.
+
 ## CI/CD rule
 
 CI/CD workflow changes wait for the owner. Do not edit `.github/workflows/` unless the owner asks for it in the issue.
