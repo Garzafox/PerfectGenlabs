@@ -25,11 +25,6 @@ const ALLOWED_OFF: string[][] = [
   ['**/*.test.ts', '**/*.test.tsx'],
   ['apps/social-media/src/ui/**'],
   ['apps/social-media/convex/betterAuth/**'],
-  [
-    'apps/social-media/convex/betterAuth/auth.ts',
-    'apps/social-media/convex/shared/auth.ts',
-    'apps/social-media/convex/shared/composeTables.ts',
-  ],
 ]
 
 function stripComments(text: string): string {
