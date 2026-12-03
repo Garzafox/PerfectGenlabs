@@ -1,10 +1,10 @@
 # Manual promotion of `staging` to `production`. This is the release button
 # (Actions → "Release staging to production" → Run workflow).
 #
-# Dokploy's production app tracks the `production` branch with autoDeploy on,
-# so everything that lands there goes live. Pushes made with GITHUB_TOKEN do
-# not trigger other workflows, but the Dokploy GitHub App's webhook does
-# arrive, so the push below is the deploy.
+# It builds nothing. promote-staging.yml built the web image of the staging commit and pushed it to GHCR. This
+# workflow deploys the same digest to production (issue #146, docs/deploy-images.md). When the `production` GitHub
+# Environment has DOKPLOY_WEB_APP_ID, the workflow points the Dokploy app at the digest and deploys it. Without it,
+# Dokploy still builds the `production` branch itself after the push (the Dokploy GitHub App's webhook).
 
 name: Release staging to production
 
@@ -22,9 +22,12 @@ jobs:
   release:
     name: Fast-forward production to staging
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    environment: production
+    timeout-minutes: 30
     permissions:
       contents: write
+      issues: write
+      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,18 +49,38 @@ jobs:
       - name: Staging must serve this commit and pass the health gate (web)
         env:
           APP_NAME: web
-          HEALTH_BASE_URL: ${{ vars.STAGING_WEB_URL }}
+          HEALTH_BASE_URL: ${{ vars.STAGING_WEB_URL || 'https://staging.perfect-genlabs.com' }}
           SMOKE_PATHS: / /sitemap.xml /robots.txt
           TIMEOUT_SECONDS: 120
         run: EXPECTED_SHA="$(git rev-parse HEAD)" bash .github/scripts/health-gate.sh
 
       - name: Staging must serve this commit and pass the health gate (social-media)
+        if: vars.STAGING_SOCIAL_URL != ''
         env:
           APP_NAME: social-media
           HEALTH_BASE_URL: ${{ vars.STAGING_SOCIAL_URL }}
           SMOKE_PATHS: /sign-in
           TIMEOUT_SECONDS: 120
         run: EXPECTED_SHA="$(git rev-parse HEAD)" bash .github/scripts/health-gate.sh
+
+      # The digest that staging runs. A missing image stops the release before anything changes.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Find the web image of this commit
+        id: web-image
+        run: |
+          image="ghcr.io/garzafox/perfect-genlabs-web:$(git rev-parse HEAD)"
+          digest="$(docker buildx imagetools inspect "$image" --format '{{json .Manifest}}' | jq -r '.digest // empty')" || digest=""
+          if ! [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error title=Web image::GHCR has no $image. Run 'Promote main to staging' for this commit first. Nothing was released."
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "- web image: \`ghcr.io/garzafox/perfect-genlabs-web@$digest\`" >> "$GITHUB_STEP_SUMMARY"
 
       # The social-media backend goes first (issue #69). If the Convex deploy fails, the branch does not move, and
       # Dokploy builds nothing. Each backend change must work with the previous frontend.
@@ -80,4 +103,35 @@ jobs:
       # Fast-forward, without --force: a hotfix pushed straight to
       # `production` makes this fail instead of being silently overwritten.
       - name: Fast-forward production
+        id: fast-forward
         run: git push origin HEAD:production
+
+      - name: Deploy the web image to Dokploy production
+        if: vars.DOKPLOY_WEB_APP_ID != ''
+        uses: ./.github/actions/deploy-image
+        with:
+          api-key: ${{ secrets.DOKPLOY_API_KEY }}
+          app-id: ${{ vars.DOKPLOY_WEB_APP_ID }}
+          image: ghcr.io/garzafox/perfect-genlabs-web@${{ steps.web-image.outputs.digest }}
+
+      - name: Dokploy still builds from git
+        if: vars.DOKPLOY_WEB_APP_ID == ''
+        run: echo "::notice title=Dokploy::The production Environment has no DOKPLOY_WEB_APP_ID. Dokploy builds the production branch itself. See docs/deploy-images.md."
+
+      - name: Production must serve this commit and pass the health gate (web)
+        env:
+          APP_NAME: web
+          HEALTH_BASE_URL: ${{ vars.PRODUCTION_WEB_URL || 'https://perfect-genlabs.com' }}
+          SMOKE_PATHS: / /sitemap.xml /robots.txt
+          TIMEOUT_SECONDS: 900
+        run: EXPECTED_SHA="$(git rev-parse HEAD)" bash .github/scripts/health-gate.sh
+
+      - name: Open or update a deploy-failure issue
+        if: (failure() || cancelled()) && steps.fast-forward.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENV_NAME: production
+          APP_NAME: web
+          HEALTH_BASE_URL: ${{ vars.PRODUCTION_WEB_URL || 'https://perfect-genlabs.com' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: COMMIT_SHA="$(git rev-parse HEAD)" bash .github/scripts/deploy-alert.sh

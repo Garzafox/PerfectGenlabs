@@ -2,9 +2,11 @@
 #
 # Branch flow:  main  →  staging  →  production
 #
-# Dokploy's staging app tracks the `staging` branch with autoDeploy on, so the
-# push at the end of this job is the deploy. It waits for CI (ci.yml) to pass
-# on `main` instead of re-running the checks, and `workflow_run` fires on
+# Order: the web image first, Convex second, the branch and the container last (issue #146, docs/deploy-images.md).
+# The job builds the web image once and pushes it to GHCR as perfect-genlabs-web:<sha>. release.yml promotes the
+# same digest to production. When the `staging` GitHub Environment has DOKPLOY_WEB_APP_ID, the job points the Dokploy
+# app at the digest and deploys it. Without it, Dokploy still builds the branch itself after the push.
+# It waits for CI (ci.yml) to pass on `main` instead of re-running the checks, and `workflow_run` fires on
 # failure too: that is why the job's `if` checks the conclusion.
 
 name: Promote main to staging
@@ -31,9 +33,11 @@ jobs:
       (github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    environment: staging
+    timeout-minutes: 30
     permissions:
       contents: write
+      packages: write
     outputs:
       sha: ${{ steps.pushed.outputs.sha }}
     steps:
@@ -43,6 +47,18 @@ jobs:
           # checkout is the default branch's tip, which may be newer.
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
           fetch-depth: 0
+
+      - name: Read the commit to promote
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Before Convex and the branch: a build that fails changes nothing.
+      - name: Build and push the web image
+        id: web-image
+        uses: ./.github/actions/web-image
+        with:
+          sha: ${{ steps.head.outputs.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       # The social-media backend goes first (issue #69). If the Convex deploy fails, the branch does not move, and
       # Dokploy builds nothing. Each backend change must work with the previous frontend.
@@ -71,6 +87,18 @@ jobs:
         id: pushed
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Deploy the web image to Dokploy staging
+        if: vars.DOKPLOY_WEB_APP_ID != ''
+        uses: ./.github/actions/deploy-image
+        with:
+          api-key: ${{ secrets.DOKPLOY_API_KEY }}
+          app-id: ${{ vars.DOKPLOY_WEB_APP_ID }}
+          image: ghcr.io/garzafox/perfect-genlabs-web@${{ steps.web-image.outputs.digest }}
+
+      - name: Dokploy still builds from git
+        if: vars.DOKPLOY_WEB_APP_ID == ''
+        run: echo "::notice title=Dokploy::The staging Environment has no DOKPLOY_WEB_APP_ID. Dokploy builds the staging branch itself. See docs/deploy-images.md."
+
   health-gate:
     name: Health gate (${{ matrix.app }})
     needs: promote
@@ -84,17 +112,23 @@ jobs:
       matrix:
         include:
           - app: web
-            url: ${{ vars.STAGING_WEB_URL }}
+            url: ${{ vars.STAGING_WEB_URL || 'https://staging.perfect-genlabs.com' }}
             smoke_paths: / /sitemap.xml /robots.txt
           - app: social-media
             url: ${{ vars.STAGING_SOCIAL_URL }}
             smoke_paths: /sign-in
     steps:
+      - name: Studio has no staging URL yet
+        if: matrix.url == ''
+        run: echo "::notice title=Health gate::No staging URL for ${{ matrix.app }}. Set the repository variable to check it (#144)."
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.url != ''
         with:
           ref: ${{ needs.promote.outputs.sha }}
 
       - name: Wait for staging to serve this commit
+        if: matrix.url != ''
         env:
           APP_NAME: ${{ matrix.app }}
           HEALTH_BASE_URL: ${{ matrix.url }}
@@ -104,7 +138,7 @@ jobs:
         run: bash .github/scripts/health-gate.sh
 
       - name: Open or update a deploy-failure issue
-        if: failure() || cancelled()
+        if: (failure() || cancelled()) && matrix.url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ENV_NAME: staging

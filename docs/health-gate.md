@@ -52,7 +52,7 @@ Vite replaces `__RELEASE_SHA__` when it builds. The value comes from the first s
 2. The `.git` folder of the build context: `HEAD`, the loose ref, or `packed-refs`.
 3. The text `unknown`.
 
-Dokploy builds from a clone of the `staging` branch, so source 2 holds the pushed commit. Each `Dockerfile` copies only `.git/HEAD`, `.git/packed-refs` and `.git/refs`.
+The workflows build the `web` image with `GIT_SHA` (see `docs/deploy-images.md`). Before the switch to GHCR, Dokploy built from a clone of the branch, so source 2 held the pushed commit. Each `Dockerfile` copies only `.git/HEAD`, `.git/packed-refs` and `.git/refs`.
 The copy does not fail when the build context has no `.git` folder. The code is in `src/server/release-sha.ts` (web) and `src/lib/release-sha.ts` (social-media).
 
 ## The gate
@@ -76,6 +76,10 @@ The copy does not fail when the build context has no `.git` folder. The code is 
 
 `release.yml` runs the same script for both staging apps before it deploys Convex and moves `production`.
 If staging does not serve the commit of the `staging` branch, the release stops.
+After it deploys the web image to production, `release.yml` runs the script against production. A failure opens a `deploy-failure` issue.
+
+The web URLs have defaults in the workflows: `https://staging.perfect-genlabs.com` and `https://perfect-genlabs.com`.
+The Studio gate runs only when `STAGING_SOCIAL_URL` is set. Studio has no deployment yet (#144).
 
 ## Smoke checks
 
@@ -90,8 +94,8 @@ The Playwright smoke tests (`test:e2e`) start their own local server and fail on
 
 ## Owner steps
 
-1. Set the repository variable `STAGING_WEB_URL`. Use the public base URL of the staging web app, with no trailing slash.
-2. Set the repository variable `STAGING_SOCIAL_URL`. Use the public base URL of the staging Studio app.
+1. Optional: set the repository variable `STAGING_WEB_URL` or `PRODUCTION_WEB_URL` to change a default web URL. Use no trailing slash.
+2. When Studio deploys, set the repository variable `STAGING_SOCIAL_URL`. Use the public base URL of the staging Studio app.
 3. Check the first staging deploy after the merge. If the gate reports `unknown-sha`, set the Dokploy build argument `GIT_SHA` or fix the build context.
 
 ## Test
