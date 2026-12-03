@@ -159,6 +159,30 @@ describe('temporary passwords (ASVS V6.4.1)', () => {
     expect(me.mustChangePassword).toBe(false)
   })
 
+  it('does not force a user from before this change, who has no temporaryPasswordExpiresAt field', async () => {
+    const t = setup()
+    const now = Date.now()
+    const userId = await t.run(async (ctx) => {
+      const user = await ctx.runMutation(components.betterAuth.adapter.create, {
+        input: {
+          model: 'user',
+          data: { email: 'old@studio.test', name: 'Old User', emailVerified: true, role: 'user', createdAt: now, updatedAt: now },
+        },
+      })
+      return String(user._id)
+    })
+    const sessionId = await t.run(async (ctx) => {
+      const session = await ctx.runMutation(components.betterAuth.adapter.create, {
+        input: { model: 'session', data: { userId, token: 'old-session-token', expiresAt: now + 60_000, createdAt: now, updatedAt: now } },
+      })
+      return String(session._id)
+    })
+    expect((await userByEmail(t, 'old@studio.test'))?.temporaryPasswordExpiresAt).toBeUndefined()
+    const asOld = t.withIdentity({ subject: userId, sessionId })
+    expect((await asOld.query(api.users.me.get, {})).mustChangePassword).toBe(false)
+    await expect(asOld.query(api.personas.personas.list, {})).resolves.toEqual([])
+  })
+
   it('makes a new user change the temporary password before any other function', async () => {
     const t = setup()
     await withMember(t)
