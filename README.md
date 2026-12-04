@@ -58,8 +58,8 @@ age -d perfect-genlabs-age-key.age >> ~/.config/sops/age/keys.txt
    `Dockerfile.dockerignore` that lets in only the root workspace files, `tsconfig.base.json` and its own folder.
    `apps/web` has both.
 4. A job of its own in `.github/workflows/ci.yml`, with `working-directory: apps/<name>`. The `lint` job covers every app.
-5. One Dokploy app per environment in project **Perfect Genlabs**, tracking the branches below, with watch paths
-   `apps/<name>/**` and the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` and `tsconfig.base.json`.
+5. One Dokploy app per environment in project **Perfect Genlabs**, with the Docker provider and an image that GitHub
+   Actions builds and pushes to GHCR. Follow [`docs/deploy-images.md`](docs/deploy-images.md).
 6. If it has a Convex backend: one Convex project with a `staging` deployment next to `production`, and one dev
    deployment for each developer. Put each deploy key in the app's `secrets.sops.env` and in a GitHub Actions secret
    (`CONVEX_DEPLOY_KEY_STAGING`, `CONVEX_DEPLOY_KEY_PRODUCTION`). Add an `npx convex deploy` step to
@@ -68,8 +68,9 @@ age -d perfect-genlabs-age-key.age >> ~/.config/sops/age/keys.txt
 
 ## Deploy
 
-Dokploy builds each app's `Dockerfile`. Each environment's app tracks a branch and redeploys on every push to it that
-touches its watch paths:
+GitHub Actions builds the `web` image once and pushes it to GHCR as `ghcr.io/garzafox/perfect-genlabs-web:<sha>`.
+Dokploy pulls the image by digest. The promotions below deploy it. See [`docs/deploy-images.md`](docs/deploy-images.md)
+(issue #146). Until the owner switches a Dokploy app to the Docker provider, that app still builds its branch:
 
 | Branch       | How it moves                                                                                     |
 | ------------ | ------------------------------------------------------------------------------------------------ |
@@ -84,4 +85,5 @@ release.
 
 The branches are the repo's, so a release ships every app that changed since the last one. Both promotions are
 fast-forward only: a commit pushed straight to `staging` or `production` makes the next promotion fail instead of being
-overwritten. To roll back, push the previous commit (recorded in the release run's summary) to `production`.
+overwritten. To roll back the web app, deploy the previous digest (recorded in the release run's summary) in Dokploy.
+See [`docs/deploy-images.md`](docs/deploy-images.md#rollback).

@@ -2,9 +2,7 @@
 #
 # Branch flow:  main  →  staging  →  production
 #
-# Dokploy's staging app tracks the `staging` branch with autoDeploy on, so the
-# push at the end of this job is the deploy. It waits for CI (ci.yml) to pass
-# on `main` instead of re-running the checks, and `workflow_run` fires on
+# It waits for CI (ci.yml) to pass on `main` instead of re-running the checks, and `workflow_run` fires on
 # failure too: that is why the job's `if` checks the conclusion.
 
 name: Promote main to staging
@@ -31,9 +29,11 @@ jobs:
       (github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    environment: staging
+    timeout-minutes: 30
     permissions:
       contents: write
+      packages: write
     outputs:
       sha: ${{ steps.pushed.outputs.sha }}
     steps:
@@ -43,6 +43,77 @@ jobs:
           # checkout is the default branch's tip, which may be newer.
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
           fetch-depth: 0
+
+      - name: Read the commit to promote
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Look for the image in GHCR
+        id: existing
+        env:
+          IMAGE: ghcr.io/garzafox/perfect-genlabs-web:${{ steps.head.outputs.sha }}
+          SHA: ${{ steps.head.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Web image::The sha must have 40 hexadecimal characters (got '$SHA')."
+            exit 1
+          fi
+          digest="$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Manifest}}' 2>/dev/null | jq -r '.digest // empty')" || digest=""
+          if [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "GHCR already has $IMAGE ($digest). The build is skipped."
+            echo "digest=$digest" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and push the web image
+        id: build
+        if: steps.existing.outputs.digest == ''
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: runtime
+          push: true
+          platforms: linux/amd64
+          provenance: false
+          tags: ghcr.io/garzafox/perfect-genlabs-web:${{ steps.head.outputs.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.head.outputs.sha }}
+          build-args: |
+            GIT_SHA=${{ steps.head.outputs.sha }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Check the digest
+        id: web-image
+        env:
+          DIGEST: ${{ steps.existing.outputs.digest || steps.build.outputs.digest }}
+          IMAGE: ghcr.io/garzafox/perfect-genlabs-web
+        run: |
+          set -euo pipefail
+          if ! [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error title=Web image::No valid digest (got '$DIGEST'). Nothing was deployed."
+            exit 1
+          fi
+          docker buildx imagetools inspect "$IMAGE@$DIGEST" >/dev/null ||
+            { echo "::error title=Web image::GHCR has no image $IMAGE@$DIGEST. Nothing was deployed."; exit 1; }
+          echo "digest=$DIGEST" >>"$GITHUB_OUTPUT"
+          echo "- web image: \`$IMAGE@$DIGEST\`" >>"$GITHUB_STEP_SUMMARY"
 
       # The social-media backend goes first (issue #69). If the Convex deploy fails, the branch does not move, and
       # Dokploy builds nothing. Each backend change must work with the previous frontend.
@@ -71,6 +142,18 @@ jobs:
         id: pushed
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Deploy the web image to Dokploy staging
+        if: vars.DOKPLOY_WEB_APP_ID != ''
+        env:
+          API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          APP_ID: ${{ vars.DOKPLOY_WEB_APP_ID }}
+          IMAGE: ghcr.io/garzafox/perfect-genlabs-web@${{ steps.web-image.outputs.digest }}
+        run: bash .github/scripts/dokploy-deploy.sh
+
+      - name: Dokploy still builds from git
+        if: vars.DOKPLOY_WEB_APP_ID == ''
+        run: echo "::notice title=Dokploy::The staging Environment has no DOKPLOY_WEB_APP_ID. Dokploy builds the staging branch itself. See docs/deploy-images.md."
+
   health-gate:
     name: Health gate (${{ matrix.app }})
     needs: promote
@@ -84,17 +167,23 @@ jobs:
       matrix:
         include:
           - app: web
-            url: ${{ vars.STAGING_WEB_URL }}
+            url: ${{ vars.STAGING_WEB_URL || 'https://staging.perfect-genlabs.com' }}
             smoke_paths: / /sitemap.xml /robots.txt
           - app: social-media
             url: ${{ vars.STAGING_SOCIAL_URL }}
             smoke_paths: /sign-in
     steps:
+      - name: Studio has no staging URL yet
+        if: matrix.url == ''
+        run: echo "::notice title=Health gate::No staging URL for ${{ matrix.app }}. Set the repository variable to check it (#144)."
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.url != ''
         with:
           ref: ${{ needs.promote.outputs.sha }}
 
       - name: Wait for staging to serve this commit
+        if: matrix.url != ''
         env:
           APP_NAME: ${{ matrix.app }}
           HEALTH_BASE_URL: ${{ matrix.url }}
@@ -104,7 +193,7 @@ jobs:
         run: bash .github/scripts/health-gate.sh
 
       - name: Open or update a deploy-failure issue
-        if: failure() || cancelled()
+        if: (failure() || cancelled()) && matrix.url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ENV_NAME: staging

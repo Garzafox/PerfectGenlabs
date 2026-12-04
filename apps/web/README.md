@@ -27,8 +27,10 @@ pnpm check:copy http://localhost:3000/     # report in .cumplimiento/
 
 ## Deploy
 
-Dokploy (project **Perfect Genlabs**, apps `web` in `staging` and `production`) builds this folder's `Dockerfile` from the
-repo root and serves it behind Traefik with Let's Encrypt certificates. Branches and releases are in the
+GitHub Actions builds this folder's `Dockerfile` from the repo root and pushes the image to GHCR
+(`ghcr.io/garzafox/perfect-genlabs-web:<sha>`). Dokploy (project **Perfect Genlabs**, apps `web` in `staging` and
+`production`) pulls it by digest and serves it behind Traefik with Let's Encrypt certificates. See
+[`docs/deploy-images.md`](../../docs/deploy-images.md). Branches and releases are in the
 [root README](../../README.md#deploy):
 
 | Environment  | URL                                 |
@@ -36,12 +38,11 @@ repo root and serves it behind Traefik with Let's Encrypt certificates. Branches
 | `staging`    | https://staging.perfect-genlabs.com |
 | `production` | https://perfect-genlabs.com         |
 
-Both Dokploy apps use Dockerfile path `apps/web/Dockerfile`, build context `.` and watch paths `apps/web/**`,
-`package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`, so a push that only touches another app doesn't redeploy the site.
+Staging and production run the same image: the release deploys the digest that staging ran.
 Dashboards and account IDs for every outside service are in [`docs/tools.md`](docs/tools.md).
 
 ```bash
-# from the repo root: the image Dokploy runs
+# from the repo root: the image that CI pushes to GHCR
 docker build -f apps/web/Dockerfile -t perfect-genlabs . && docker run -p 3000:3000 perfect-genlabs
 ```
 
