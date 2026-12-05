@@ -16,7 +16,7 @@
     "test:comments": "node --test scripts/comment-ratchet.test.ts",
     "test:gates": "node --test scripts/pr-evidence-gate.test.ts scripts/ai-review-report.test.ts scripts/asvs-map.test.ts scripts/audit-gate.test.ts",
     "test:lint": "node --test scripts/lint-strict.test.ts scripts/oxlint-exceptions.test.ts scripts/env-lint.test.ts",
-    "test:gate": "node --test scripts/health-gate.test.ts scripts/dokploy-deploy.test.ts",
+    "test:gate": "node --test scripts/health-gate.test.ts scripts/dokploy-deploy.test.ts scripts/uptime-check.test.ts",
     "asvs:counts": "node scripts/asvs-counts.ts",
     "test:e2e": "pnpm -r --workspace-concurrency=1 run test:e2e"
   },
