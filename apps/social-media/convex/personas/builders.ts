@@ -7,4 +7,4 @@ export const {
   internalQuery: personasInternalQuery,
   internalMutation: personasInternalMutation,
   internalAction: personasInternalAction,
-} = makeBuilders<'personas' | 'channels'>()
+} = makeBuilders<'personas' | 'channels' | 'channelTokens' | 'oauthStates'>()

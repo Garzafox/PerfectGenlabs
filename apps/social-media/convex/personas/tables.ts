@@ -33,4 +33,21 @@ export const personasTables = {
   })
     .index('by_platform_and_handle', ['platform', 'handle'])
     .index('by_personaId', ['personaId']),
+  channelTokens: defineTable({
+    channelId: v.id('channels'),
+    token: secretBoxValidator,
+    instagramAccountIds: v.array(v.string()),
+    connectedBy: v.string(),
+    connectedAt: v.number(),
+  }).index('by_channelId', ['channelId']),
+  oauthStates: defineTable({
+    stateHash: v.string(),
+    userId: v.string(),
+    sessionId: v.string(),
+    channelId: v.id('channels'),
+    expiresAt: v.number(),
+  })
+    .index('by_stateHash', ['stateHash'])
+    .index('by_userId', ['userId'])
+    .index('by_channelId', ['channelId']),
 }

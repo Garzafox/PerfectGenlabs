@@ -22,6 +22,20 @@ describe('scrubText', () => {
     expect(text).not.toContain('abcdefghijklmnopqrstuvwxyz')
   })
 
+  it('removes a Meta access token, alone, in a header and in a URL', () => {
+    const token = `EAAGm0PX4ZCpsBA${'Zx9'.repeat(60)}`
+    const texts = [
+      `token ${token} failed`,
+      `Authorization: Bearer ${token}`,
+      `GET https://graph.facebook.com/v27.0/me?access_token=${token}&fields=id`,
+    ]
+    for (const text of texts) {
+      const scrubbed = scrubText(text)
+      expect(scrubbed).not.toContain(token.slice(0, 24))
+      expect(scrubbed).toContain('[redacted]')
+    }
+  })
+
   it('cuts the value that a validator error puts after the marker', () => {
     expect(scrubText('ArgumentValidationError: got `secret-value`')).toBe('ArgumentValidationError: ')
   })

@@ -31,6 +31,12 @@ type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
   readonly CHANNEL_SECRET_KEY: string | undefined;
+  readonly CHANNEL_SECRET_KEY_VERSION: string | undefined;
+  readonly CHANNEL_SECRET_PREVIOUS_KEY: string | undefined;
+  readonly META_APP_ID: string | undefined;
+  readonly META_APP_SECRET: string | undefined;
+  readonly META_CONFIG_ID: string | undefined;
+  readonly META_REDIRECT_URI: string | undefined;
   readonly OPENROUTER_API_KEY: string | undefined;
   readonly POSTHOG_PROJECT_TOKEN: string | undefined;
   readonly STALWART_API_KEY: string | undefined;

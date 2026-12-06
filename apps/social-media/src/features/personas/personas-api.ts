@@ -64,6 +64,35 @@ export function useSetSentHandle() {
   return useMutation({ mutationFn: useConvexMutation(api.personas.personas.setSentHandle) })
 }
 
+export function useStartConnect() {
+  return useMutation({ mutationFn: useConvexAction(api.personas.connectActions.start) })
+}
+
+export function useCompleteConnect() {
+  return useMutation({ mutationFn: useConvexAction(api.personas.connectActions.complete) })
+}
+
+export function useDisconnect() {
+  return useMutation({ mutationFn: useConvexMutation(api.personas.channelTokens.disconnect) })
+}
+
+export function connectErrorText(error: unknown): string {
+  const code = error instanceof ConvexError ? readField(error.data, 'code') : undefined
+  switch (code) {
+    case 'INVALID':
+    case 'UNAUTHENTICATED':
+      return m.connect_error_session()
+    case 'PROVIDER_FAILED':
+      return m.connect_error_provider()
+    case 'NOT_CONFIGURED':
+      return m.connect_error_setup()
+    case 'DISABLED':
+      return m.connect_error_disabled()
+    default:
+      return m.error_generic()
+  }
+}
+
 const CODE_POLL_MS = 5000
 
 /* The newest Instagram code in the Persona inbox. It asks again every 5 seconds while `isActive`. Only for admins. */

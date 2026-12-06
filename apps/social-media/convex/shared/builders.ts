@@ -148,7 +148,6 @@ export const config = {
   get openRouterApiKey(): string {
     return required('OPENROUTER_API_KEY', env.OPENROUTER_API_KEY)
   },
-  /* 32 random bytes in base64. Never change it: the Channel passwords are encrypted with it. */
   /* The JMAP key of the Persona mailbox. The same key is in secrets.sops.env for `pnpm inbox`. */
   get mailApiKey(): string {
     return required('STALWART_API_KEY', env.STALWART_API_KEY)
@@ -156,10 +155,24 @@ export const config = {
   get posthogProjectToken(): string | undefined {
     return env.POSTHOG_PROJECT_TOKEN
   },
-  get channelSecretKey(): string {
-    return required('CHANNEL_SECRET_KEY', env.CHANNEL_SECRET_KEY)
+  get channelSecretKeys(): { key: string; version: string | undefined; previousKey: string | undefined } {
+    return {
+      key: required('CHANNEL_SECRET_KEY', env.CHANNEL_SECRET_KEY),
+      version: env.CHANNEL_SECRET_KEY_VERSION,
+      previousKey: env.CHANNEL_SECRET_PREVIOUS_KEY,
+    }
+  },
+  get metaApp(): MetaAppConfig {
+    return {
+      appId: required('META_APP_ID', env.META_APP_ID),
+      configId: required('META_CONFIG_ID', env.META_CONFIG_ID),
+      appSecret: required('META_APP_SECRET', env.META_APP_SECRET),
+      redirectUri: required('META_REDIRECT_URI', env.META_REDIRECT_URI),
+    }
   },
 }
+
+export type MetaAppConfig = { appId: string; configId: string; appSecret: string; redirectUri: string }
 
 function required(name: string, value: string | undefined): string {
   if (!value) {

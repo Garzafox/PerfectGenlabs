@@ -11,22 +11,26 @@ import { TextField } from '#/ui/TextField'
 import { BirthdayField } from './BirthdayField'
 import styles from './Personas.module.css'
 import {
+  connectErrorText,
   personaErrorText,
+  useDisconnect,
   useRemovePersona,
   useRevealPassword,
+  useStartConnect,
   useUpdatePersona,
   isGender,
   type Gender,
   type PersonaRow,
 } from './personas-api'
 
-export const PERSONA_ACTIONS = ['edit', 'delete', 'password'] as const
+export const PERSONA_ACTIONS = ['edit', 'delete', 'password', 'connect', 'disconnect'] as const
 export type PersonaAction = (typeof PERSONA_ACTIONS)[number]
 export const isPersonaAction = oneOf(PERSONA_ACTIONS)
 
-/* The dialog for one action on one Persona: edit its fields, delete it with its Channel, or show its password. */
 export function PersonaActionDialog({ action, persona, onClose }: { action: PersonaAction; persona: PersonaRow; onClose: () => void }) {
   if (action === 'password') return <PasswordDialog persona={persona} onClose={onClose} />
+  if (action === 'connect') return <ConnectDialog persona={persona} onClose={onClose} />
+  if (action === 'disconnect') return <DisconnectDialog persona={persona} onClose={onClose} />
   return action === 'edit' ? <EditDialog persona={persona} onClose={onClose} /> : <DeleteDialog persona={persona} onClose={onClose} />
 }
 
@@ -146,6 +150,62 @@ function PasswordDialog({ persona, onClose }: { persona: PersonaRow; onClose: ()
           )}
         </DialogActions>
       </div>
+    </Dialog>
+  )
+}
+
+function ConnectDialog({ persona, onClose }: { persona: PersonaRow; onClose: () => void }) {
+  const start = useStartConnect()
+  const submit = () => start.mutate({ personaId: persona.id }, { onSuccess: (url) => window.location.assign(url) })
+
+  return (
+    <Dialog title={m.personas_connect_title({ name: persona.name })} isOpen onOpenChange={(open) => !open && onClose()}>
+      <Form className={styles.form} onSubmit={submit}>
+        <p className={styles.help}>{m.personas_connect_lead({ handle: persona.channel?.handle ?? '—' })}</p>
+        {start.error && (
+          <p className={styles.alert} role="alert">
+            {connectErrorText(start.error)}
+          </p>
+        )}
+        <DialogActions>
+          <Button variant="ghost" onPress={onClose}>
+            {m.users_cancel()}
+          </Button>
+          <Button type="submit" variant="primary" isPending={start.isPending || start.isSuccess}>
+            {m.personas_connect_submit()}
+          </Button>
+        </DialogActions>
+      </Form>
+    </Dialog>
+  )
+}
+
+function DisconnectDialog({ persona, onClose }: { persona: PersonaRow; onClose: () => void }) {
+  const disconnect = useDisconnect()
+
+  return (
+    <Dialog
+      title={m.personas_disconnect_title({ name: persona.name })}
+      isOpen
+      onOpenChange={(open) => !open && onClose()}
+      role="alertdialog"
+    >
+      <Form className={styles.form} onSubmit={() => disconnect.mutate({ personaId: persona.id }, { onSuccess: onClose })}>
+        <p>{m.personas_disconnect_lead({ handle: persona.channel?.handle ?? '—' })}</p>
+        {disconnect.error && (
+          <p className={styles.alert} role="alert">
+            {connectErrorText(disconnect.error)}
+          </p>
+        )}
+        <DialogActions>
+          <Button variant="ghost" onPress={onClose}>
+            {m.users_cancel()}
+          </Button>
+          <Button type="submit" variant="danger" isPending={disconnect.isPending}>
+            {m.personas_disconnect()}
+          </Button>
+        </DialogActions>
+      </Form>
     </Dialog>
   )
 }

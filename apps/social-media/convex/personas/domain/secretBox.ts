@@ -1,13 +1,8 @@
-/* Channel secrets: generated passwords, encrypted with AES-256-GCM before they go into the database.
-   The key is CHANNEL_SECRET_KEY (32 random bytes in base64), only in the Convex env of each deployment.
-   Each value gets a new random 12-byte IV. The Channel ID is the additional data, so an encrypted value copied to
-   another Channel does not decrypt. Use these functions only in actions: queries and mutations have a seeded
-   random generator. */
-
-/* The key version of new values. Increase it when you add key rotation. */
-export const KEY_VERSION = 1
-
 export type SecretBox = { ciphertext: string; iv: string; keyVersion: number }
+
+export type SecretKey = { version: number; key: string }
+
+export type Keyring = { current: SecretKey; previous?: SecretKey }
 
 const KEY_BYTES = 32
 const IV_BYTES = 12
@@ -55,6 +50,29 @@ export function generatePassword(): string {
   return chars.join('')
 }
 
+export function keyringOf(source: { key: string; version?: string | undefined; previousKey?: string | undefined }): Keyring {
+  const version = source.version === undefined || source.version === '' ? 1 : Number(source.version)
+  if (!Number.isInteger(version) || version < 1) {
+    throw new Error('CHANNEL_SECRET_KEY_VERSION must be a whole number of 1 or more.')
+  }
+  const current = { version, key: source.key }
+  if (!source.previousKey) return { current }
+  if (version < 2) {
+    throw new Error('CHANNEL_SECRET_PREVIOUS_KEY needs CHANNEL_SECRET_KEY_VERSION 2 or more.')
+  }
+  return { current, previous: { version: version - 1, key: source.previousKey } }
+}
+
+function keyFor(keyring: Keyring, version: number): string {
+  if (keyring.current.version === version) return keyring.current.key
+  if (keyring.previous?.version === version) return keyring.previous.key
+  throw new Error(`This secret uses key version ${version}. The keyring has no key for it.`)
+}
+
+export function isStale(box: SecretBox, keyring: Keyring): boolean {
+  return box.keyVersion !== keyring.current.version
+}
+
 async function importKey(keyBase64: string): Promise<CryptoKey> {
   const raw = fromBase64(keyBase64)
   if (raw.length !== KEY_BYTES) {
@@ -63,27 +81,27 @@ async function importKey(keyBase64: string): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt'])
 }
 
-export async function encryptSecret(plaintext: string, keyBase64: string, additionalData: string): Promise<SecretBox> {
-  const key = await importKey(keyBase64)
+export async function encryptSecret(plaintext: string, keyring: Keyring, additionalData: string): Promise<SecretBox> {
+  const key = await importKey(keyring.current.key)
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
   const sealed = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv, additionalData: encoder.encode(additionalData) },
     key,
     encoder.encode(plaintext),
   )
-  return { ciphertext: toBase64(new Uint8Array(sealed)), iv: toBase64(iv), keyVersion: KEY_VERSION }
+  return { ciphertext: toBase64(new Uint8Array(sealed)), iv: toBase64(iv), keyVersion: keyring.current.version }
 }
 
-/* Throws when the key, the IV or the additional data is wrong, or when someone changed the ciphertext. */
-export async function decryptSecret(box: SecretBox, keyBase64: string, additionalData: string): Promise<string> {
-  if (box.keyVersion !== KEY_VERSION) {
-    throw new Error(`This secret uses key version ${box.keyVersion}. Only version ${KEY_VERSION} is known.`)
-  }
-  const key = await importKey(keyBase64)
+export async function decryptSecret(box: SecretBox, keyring: Keyring, additionalData: string): Promise<string> {
+  const key = await importKey(keyFor(keyring, box.keyVersion))
   const opened = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: fromBase64(box.iv), additionalData: encoder.encode(additionalData) },
     key,
     fromBase64(box.ciphertext),
   )
   return decoder.decode(opened)
+}
+
+export async function reencryptSecret(box: SecretBox, keyring: Keyring, additionalData: string): Promise<SecretBox> {
+  return encryptSecret(await decryptSecret(box, keyring, additionalData), keyring, additionalData)
 }

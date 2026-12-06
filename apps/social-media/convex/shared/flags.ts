@@ -4,6 +4,7 @@ import { eventOf } from './wideEvent'
 export const FLAGS = {
   'name-suggestions': { default: true, purpose: 'The OpenRouter call that suggests Persona names. It spends money.' },
   'instagram-code-read': { default: true, purpose: 'The read of the Persona inbox for an Instagram confirmation code.' },
+  'instagram-connect': { default: true, purpose: 'The Meta sign-in that connects a Channel and stores its access token.' },
 } as const satisfies Record<string, { default: boolean; purpose: string }>
 
 export type FlagName = keyof typeof FLAGS

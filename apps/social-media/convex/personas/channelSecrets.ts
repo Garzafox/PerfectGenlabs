@@ -2,10 +2,10 @@ import { v } from 'convex/values'
 
 import { internal } from '../_generated/api'
 import type { Id } from '../_generated/dataModel'
-import { config } from '../shared/builders'
 import { appError } from '../shared/errors'
 import { personasAction, personasInternalAction, personasInternalMutation, personasInternalQuery } from './builders'
 import { decryptSecret, encryptSecret, generatePassword, type SecretBox } from './domain/secretBox'
+import { channelKeyring } from './keyring'
 import { secretBoxValidator } from './tables'
 
 /* The Instagram password of each Channel. Generation and encryption run in actions, because only actions have real
@@ -19,7 +19,7 @@ export const issuePassword = personasInternalAction({
     ctx.event.enrich({ channel: { id: args.channelId } })
     const existing = await ctx.runQuery(internal.personas.channelSecrets.passwordOf, { channelId: args.channelId })
     if (existing !== null) return null
-    const box = await encryptSecret(generatePassword(), config.channelSecretKey, args.channelId)
+    const box = await encryptSecret(generatePassword(), channelKeyring(), args.channelId)
     await ctx.runMutation(internal.personas.channelSecrets.savePassword, { channelId: args.channelId, password: box })
     return null
   },
@@ -72,6 +72,6 @@ export const revealPassword = personasAction({
     if (!channel?.password) {
       throw appError('INVALID', 'This Persona has no Channel password yet.')
     }
-    return decryptSecret(channel.password, config.channelSecretKey, channel.id)
+    return decryptSecret(channel.password, channelKeyring(), channel.id)
   },
 })

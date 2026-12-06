@@ -163,5 +163,22 @@
   "error_password_too_short": "Usa 8 caracteres o más.",
   "error_password_wrong": "La contraseña actual no es correcta.",
   "error_temporary_password_expired": "La contraseña temporal venció. Pide una nueva a un admin.",
-  "error_too_many_attempts": "Demasiados intentos. Espera un minuto e intenta otra vez."
+  "error_too_many_attempts": "Demasiados intentos. Espera un minuto e intenta otra vez.",
+  "personas_connect": "Conectar Instagram",
+  "personas_connect_title": "Conectar la cuenta de Instagram de {name}",
+  "personas_connect_lead": "Se abre Meta. Inicia sesión con la cuenta que administra @{handle} y da los permisos. El portal guarda el token de acceso cifrado y nunca lo muestra.",
+  "personas_connect_submit": "Continuar a Meta",
+  "personas_disconnect": "Desconectar Instagram",
+  "personas_disconnect_title": "Desconectar la cuenta de Instagram de {name}",
+  "personas_disconnect_lead": "El portal borra el token de acceso de @{handle}. Para detener el token también en Meta, quita la app en la configuración de Meta Business.",
+  "personas_connected": "Conectado",
+  "connect_callback_title": "Conexión de Instagram",
+  "connect_callback_pending": "El portal revisa la respuesta de Meta.",
+  "connect_callback_done": "La cuenta de Instagram está conectada.",
+  "connect_callback_denied": "Meta no dio acceso. Inicia la conexión otra vez desde la página de Personas.",
+  "connect_callback_back": "Volver a Personas",
+  "connect_error_session": "Esta conexión no empezó en esta sesión o ya expiró. Iníciala otra vez desde la página de Personas.",
+  "connect_error_provider": "Meta no aceptó la conexión. Intenta otra vez.",
+  "connect_error_setup": "La app de Meta todavía no está configurada en este portal.",
+  "connect_error_disabled": "El dueño desactivó las conexiones de Instagram."
 }

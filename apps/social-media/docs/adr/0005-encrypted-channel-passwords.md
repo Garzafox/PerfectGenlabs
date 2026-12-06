@@ -23,6 +23,6 @@ browser script needs the plain password later, so we encrypt it. We do not hash 
 
 ## Consequences
 
-- Never change `CHANNEL_SECRET_KEY` on a deployment. Without key rotation, the stored passwords then do not decrypt.
+- Change `CHANNEL_SECRET_KEY` only with the rotation procedure in [ADR 0006](0006-meta-token-storage-and-key-rotation.md). A key change without it makes the stored passwords unreadable.
 - Keep a copy of the production key in a password manager. If the variable is lost, all Channel passwords are lost.
 - A Persona has a birthday (age 18 to 80), because Instagram asks for it at sign-up.
