@@ -2,6 +2,7 @@
 /.github/actions/ @gggfox
 /.github/CODEOWNERS @gggfox
 /.github/dependabot.yml @gggfox
+/SECURITY.md @gggfox
 
 /.sops.yaml @gggfox
 /apps/social-media/secrets.sops.env @gggfox
