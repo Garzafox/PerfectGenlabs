@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppBrowserRouteImport } from './routes/_app/browser'
 import { Route as AppPersonasRouteImport } from './routes/_app/personas'
 import { Route as ApiCspReportRouteImport } from './routes/api/csp-report'
+import { Route as AppInstagramCallbackRouteImport } from './routes/_app/instagram/callback'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -59,6 +60,11 @@ const ApiCspReportRoute = ApiCspReportRouteImport.update({
   path: '/api/csp-report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppInstagramCallbackRoute = AppInstagramCallbackRouteImport.update({
+  id: '/instagram/callback',
+  path: '/instagram/callback',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsUsersRoute = AppSettingsUsersRouteImport.update({
   id: '/settings/users',
   path: '/settings/users',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/browser': typeof AppBrowserRoute
   '/personas': typeof AppPersonasRoute
   '/api/csp-report': typeof ApiCspReportRoute
+  '/instagram/callback': typeof AppInstagramCallbackRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/personas': typeof AppPersonasRoute
   '/api/csp-report': typeof ApiCspReportRoute
   '/': typeof AppIndexRoute
+  '/instagram/callback': typeof AppInstagramCallbackRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/_app/personas': typeof AppPersonasRoute
   '/api/csp-report': typeof ApiCspReportRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/instagram/callback': typeof AppInstagramCallbackRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/browser'
     | '/personas'
     | '/api/csp-report'
+    | '/instagram/callback'
     | '/settings/users'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/personas'
     | '/api/csp-report'
     | '/'
+    | '/instagram/callback'
     | '/settings/users'
     | '/api/auth/$'
   id:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/_app/personas'
     | '/api/csp-report'
     | '/_app/'
+    | '/_app/instagram/callback'
     | '/_app/settings/users'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
@@ -209,6 +221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCspReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/instagram/callback': {
+      id: '/_app/instagram/callback'
+      path: '/instagram/callback'
+      fullPath: '/instagram/callback'
+      preLoaderRoute: typeof AppInstagramCallbackRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/users': {
       id: '/_app/settings/users'
       path: '/settings/users'
@@ -230,6 +249,7 @@ interface AppRouteChildren {
   AppBrowserRoute: typeof AppBrowserRoute
   AppPersonasRoute: typeof AppPersonasRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppInstagramCallbackRoute: typeof AppInstagramCallbackRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
 }
 
@@ -237,6 +257,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBrowserRoute: AppBrowserRoute,
   AppPersonasRoute: AppPersonasRoute,
   AppIndexRoute: AppIndexRoute,
+  AppInstagramCallbackRoute: AppInstagramCallbackRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
 }
 

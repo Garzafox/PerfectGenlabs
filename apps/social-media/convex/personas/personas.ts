@@ -112,6 +112,12 @@ export const remove = personasMutation({
       return null
     }
     for await (const channel of ctx.db.query('channels').withIndex('by_personaId', (q) => q.eq('personaId', args.personaId))) {
+      for await (const token of ctx.db.query('channelTokens').withIndex('by_channelId', (q) => q.eq('channelId', channel._id))) {
+        await ctx.db.delete('channelTokens', token._id)
+      }
+      for await (const state of ctx.db.query('oauthStates').withIndex('by_channelId', (q) => q.eq('channelId', channel._id))) {
+        await ctx.db.delete('oauthStates', state._id)
+      }
       await ctx.db.delete('channels', channel._id)
     }
     await ctx.db.delete('personas', args.personaId)
@@ -130,6 +136,12 @@ export const list = personasQuery({
           .query('channels')
           .withIndex('by_personaId', (q) => q.eq('personaId', persona._id))
           .first()
+        const token = channel
+          ? await ctx.db
+              .query('channelTokens')
+              .withIndex('by_channelId', (q) => q.eq('channelId', channel._id))
+              .first()
+          : null
         return {
           id: persona._id,
           name: persona.name,
@@ -143,6 +155,7 @@ export const list = personasQuery({
                 mailAddress: channel.mailAddress,
                 status: channel.status,
                 hasPassword: channel.password !== undefined,
+                isConnected: token !== null,
               }
             : null,
         }

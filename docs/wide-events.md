@@ -15,18 +15,22 @@ Each Convex mutation and action writes one wide event. A query writes none. A qu
 
 ## Fields
 
-| Field                         | Meaning                                        |
-| ----------------------------- | ---------------------------------------------- |
-| `wide_event`, `service`       | Schema version and service name                |
-| `kind`, `visibility`          | `mutation` or `action`; `public` or `internal` |
-| `outcome`                     | `success`, `client_error` or `error`           |
-| `timestamp`, `duration_ms`    | Start time. Duration is for actions only       |
-| `user.id`, `user.role`        | The signed-in user, by ID                      |
-| `error.code`                  | The code of an app error (`client_error`)      |
-| `error.type`, `error.message` | The class and a scrubbed message (`error`)     |
-| `persona.id`, `channel.id`    | The records that the function works on         |
-| `suggestions.count`           | Number of name suggestions                     |
-| `instagram_code.found`        | Whether the inbox had a code. Never the code   |
+| Field                                           | Meaning                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------- |
+| `wide_event`, `service`                         | Schema version and service name                                           |
+| `kind`, `visibility`                            | `mutation` or `action`; `public` or `internal`                            |
+| `outcome`                                       | `success`, `client_error` or `error`                                      |
+| `timestamp`, `duration_ms`                      | Start time. Duration is for actions only                                  |
+| `user.id`, `user.role`                          | The signed-in user, by ID                                                 |
+| `error.code`                                    | The code of an app error (`client_error`)                                 |
+| `error.type`, `error.message`                   | The class and a scrubbed message (`error`)                                |
+| `persona.id`, `channel.id`                      | The records that the function works on                                    |
+| `suggestions.count`                             | Number of name suggestions                                                |
+| `instagram_code.found`                          | Whether the inbox had a code. Never the code                              |
+| `meta_connect.step`                             | `start`, `complete` or `disconnect`                                       |
+| `meta_connect.state_problem`                    | Why a `state` failed: `unknown`, `expired`, `other_session`               |
+| `meta_connect.instagram_accounts`               | Number of Instagram accounts of a new token. Never the token              |
+| `key_rotation.reencrypted`, `key_rotation.more` | Values that one rotation run re-encrypted, and whether a next run follows |
 
 A mutation has no `duration_ms`, because Convex freezes the clock in a mutation. The Convex `function_execution` event holds the timing.
 
@@ -52,9 +56,10 @@ The HTTP routes of Better Auth in `convex/http.ts` and the functions of the Bett
 3. When the flag is off, the action throws the code `DISABLED`. The event records the `flag` group (`name`, `value`, `source`).
 4. When PostHog does not answer, or the token is not set, the default in the registry applies. All defaults are `true`, so a PostHog outage never stops an action.
 
-| Flag                  | Action                                        |
-| --------------------- | --------------------------------------------- |
-| `name-suggestions`    | `personas.nameActions.suggest` (spends money) |
-| `instagram-code-read` | `personas.inboxActions.latestInstagramCode`   |
+| Flag                  | Action                                         |
+| --------------------- | ---------------------------------------------- |
+| `name-suggestions`    | `personas.nameActions.suggest` (spends money)  |
+| `instagram-code-read` | `personas.inboxActions.latestInstagramCode`    |
+| `instagram-connect`   | `personas.connectActions.start` and `complete` |
 
-Owner steps: create both flags in PostHog, then run `npx convex env set POSTHOG_PROJECT_TOKEN <token>` on each deployment.
+Owner steps: create the flags in PostHog, then run `npx convex env set POSTHOG_PROJECT_TOKEN <token>` on each deployment.

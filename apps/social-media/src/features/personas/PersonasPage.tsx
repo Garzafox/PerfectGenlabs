@@ -5,6 +5,7 @@ import { meQuery } from '#/lib/me'
 import { m } from '#/paraglide/messages'
 import { Page } from '#/shell/PageHeader'
 import { Button } from '#/ui/Button'
+import { Chip } from '#/ui/Chip'
 import { Icon } from '#/ui/Icon'
 import { ActionMenu, type MenuAction } from '#/ui/Menu'
 import { Panel } from '#/ui/Panel'
@@ -22,9 +23,17 @@ export function PersonasPage() {
   const [isCreating, setCreating] = useState(false)
   const [open, setOpen] = useState<{ action: PersonaAction; persona: PersonaRow } | null>(null)
   const me = useQuery(meQuery)
-  const actions: MenuAction[] = [
+  const isAdmin = me.data?.role === 'admin'
+  const actionsFor = (persona: PersonaRow): MenuAction[] => [
     { id: 'edit', label: m.personas_edit() },
-    ...(me.data?.role === 'admin' ? [{ id: 'password', label: m.personas_password_show() }] : []),
+    ...(isAdmin ? [{ id: 'password', label: m.personas_password_show() }] : []),
+    ...(isAdmin && persona.channel
+      ? [
+          persona.channel.isConnected
+            ? { id: 'disconnect', label: m.personas_disconnect() }
+            : { id: 'connect', label: m.personas_connect() },
+        ]
+      : []),
     { id: 'delete', label: m.personas_delete(), tone: 'danger' },
   ]
 
@@ -80,11 +89,18 @@ export function PersonasPage() {
                       </span>
                     )}
                   </Cell>
-                  <Cell>{persona.channel && <ChannelStatusChip status={persona.channel.status} />}</Cell>
+                  <Cell>
+                    {persona.channel && (
+                      <span className={styles.chips}>
+                        <ChannelStatusChip status={persona.channel.status} />
+                        {persona.channel.isConnected && <Chip tone="ok">{m.personas_connected()}</Chip>}
+                      </span>
+                    )}
+                  </Cell>
                   <Cell>
                     <ActionMenu
                       label={m.personas_actions_for({ name: persona.name })}
-                      actions={actions}
+                      actions={actionsFor(persona)}
                       onAction={(id) => isPersonaAction(id) && setOpen({ action: id, persona })}
                     />
                   </Cell>

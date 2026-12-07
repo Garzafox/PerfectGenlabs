@@ -15,6 +15,8 @@ export type Enrichment = {
   suggestions?: { count: number }
   instagram_code?: { found: boolean }
   flag?: { name: string; value: boolean; source: string }
+  meta_connect?: { step: 'start' | 'complete' | 'disconnect'; state_problem?: string; instagram_accounts?: number }
+  key_rotation?: { reencrypted: number; more: boolean }
 }
 
 export type WideEvent = Enrichment & {

@@ -50,6 +50,7 @@ Any `FAIL` line means: run `down`, then `up`.
 | Flow | App | What it proves |
 | --- | --- | --- |
 | `web-cart` | `web` | Add a product, change the quantity, remove it. Header count follows. |
+| `studio-connect` | `social-media` | Admin menu "Conectar Instagram", Meta sign-in URL with `state`, forged, denied, valid and reused `state` on the callback. |
 | `studio-sign-in` | `social-media` | Route guard, wrong password refused, sign-in, users page lists the admin. |
 
 A flow is a file in `scripts/flows/<name>.mjs` that exports `{ app, run }`. `run` receives `{ page, base, stateDir, shot, check }`. `shot(label)` saves a PNG. `check(label, ok, detail)` records a pass or a fail.

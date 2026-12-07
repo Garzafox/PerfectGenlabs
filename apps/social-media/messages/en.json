@@ -163,5 +163,22 @@
   "error_password_too_short": "Use 8 characters or more.",
   "error_password_wrong": "The current password is not correct.",
   "error_temporary_password_expired": "The temporary password expired. Ask an admin for a new one.",
-  "error_too_many_attempts": "Too many attempts. Wait one minute and try again."
+  "error_too_many_attempts": "Too many attempts. Wait one minute and try again.",
+  "personas_connect": "Connect Instagram",
+  "personas_connect_title": "Connect the Instagram account of {name}",
+  "personas_connect_lead": "Meta opens. Sign in with the account that manages @{handle}, then give the permissions. The portal keeps the access token encrypted and never shows it.",
+  "personas_connect_submit": "Continue to Meta",
+  "personas_disconnect": "Disconnect Instagram",
+  "personas_disconnect_title": "Disconnect the Instagram account of {name}",
+  "personas_disconnect_lead": "The portal deletes the access token of @{handle}. To stop the token at Meta too, remove the app in the Meta Business settings.",
+  "personas_connected": "Connected",
+  "connect_callback_title": "Instagram connection",
+  "connect_callback_pending": "The portal checks the answer from Meta.",
+  "connect_callback_done": "The Instagram account is connected.",
+  "connect_callback_denied": "Meta did not give access. Start the connection again from the Personas page.",
+  "connect_callback_back": "Back to Personas",
+  "connect_error_session": "This connection did not start in this session, or it expired. Start it again from the Personas page.",
+  "connect_error_provider": "Meta did not accept the connection. Try again.",
+  "connect_error_setup": "The Meta app is not set up on this portal yet.",
+  "connect_error_disabled": "The owner switched off Instagram connections."
 }

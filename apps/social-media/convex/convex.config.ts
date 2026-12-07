@@ -9,6 +9,12 @@ const app = defineApp({
   env: {
     OPENROUTER_API_KEY: v.optional(v.string()),
     CHANNEL_SECRET_KEY: v.optional(v.string()),
+    CHANNEL_SECRET_KEY_VERSION: v.optional(v.string()),
+    CHANNEL_SECRET_PREVIOUS_KEY: v.optional(v.string()),
+    META_APP_ID: v.optional(v.string()),
+    META_CONFIG_ID: v.optional(v.string()),
+    META_APP_SECRET: v.optional(v.string()),
+    META_REDIRECT_URI: v.optional(v.string()),
     STALWART_API_KEY: v.optional(v.string()),
     POSTHOG_PROJECT_TOKEN: v.optional(v.string()),
   },
