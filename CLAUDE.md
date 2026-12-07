@@ -71,8 +71,24 @@ Fix each finding, or reply with the reason you do not fix it. Do not report the 
 
 ## Merge rule
 
-Agents do not merge pull requests in this repo. The owner merges.
-Do not use `gh pr merge`. Do not use `--admin`. Do not enable auto-merge.
+An agent never merges a pull request in this repo. The owner merges.
+Do not use `gh pr merge`. Do not use `--admin`. Do not enable auto-merge. Do not add the pull request to a merge queue.
+When all checks are green and each finding has a fix or a reply, add the label `owner-merge`. Keep the checks green until the owner merges.
+Issue #122 tracks the change that allows agent merges. Until it closes, this rule holds.
+
+## Agent work rules
+
+These rules apply to each agent. They hold even when your prompt does not repeat them.
+
+1. Create a worktree only under `.claude/worktrees/<name>` in this checkout. Never create it next to the checkout, for example `git worktree add ../<name>`.
+2. Put temporary files (PR bodies, comment bodies, notes) only in a folder that no other agent uses. Run `scripts/pr-body.sh dir` to get one. Never use a fixed shared path such as `/tmp/pr-body.md`. Other agents run at the same time and overwrite it.
+3. Change a PR description with `scripts/pr-body.sh edit <PR> <file>`. The script refuses a file in a shared folder. It also refuses a PR number that is not the PR of your current branch.
+4. After you open a PR, watch it until the owner merges it. Fix each failed check and each conflict. Read the `AI review` comment and each review comment after every push. Fix each finding, or reply on the PR with the reason. Do not report the PR as done while a check runs or fails.
+5. Other agents work in this repo at the same time. If `main` changes, rebase your branch and fix the conflicts.
+6. Do not push to `main`, `staging` or `production`. Do not use `--admin`.
+7. Staging and production are read-only for an agent.
+   - Do not write data to staging or production.
+   - Do not read the Environment of a Dokploy application. Do not call the Dokploy MCP tool `application-one`.
 
 ## Convex plan
 
