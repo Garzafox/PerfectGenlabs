@@ -21,7 +21,7 @@
     "test:e2e": "pnpm -r --workspace-concurrency=1 run test:e2e"
   },
   "devDependencies": {
-    "@babel/parser": "7.29.9",
+    "@babel/parser": "8.1.5",
     "@total-typescript/shoehorn": "0.1.2",
     "eslint-plugin-sonarjs": "4.2.2",
     "oxfmt": "0.77.0",
