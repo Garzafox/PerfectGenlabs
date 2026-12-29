@@ -18,25 +18,25 @@
     "test:e2e": "pnpm run build && playwright test"
   },
   "dependencies": {
-    "@tanstack/react-router": "1.171.0",
-    "@tanstack/react-start": "1.170.1",
-    "nitro": "3.0.260610-beta",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "nitro": "3.0.26122300",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.187.0",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@tanstack/router-cli": "^1.168.2",
+    "@tanstack/router-cli": "^1.168.4",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.0",
-    "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
